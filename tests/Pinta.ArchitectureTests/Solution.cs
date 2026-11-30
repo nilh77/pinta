@@ -11,7 +11,7 @@ public static class Solution
     public const string ContractsSuffix = ".Contracts";
 
     public static readonly string[] Modules =
-        ["Identity", "Catalog", "Quoting", "Jobs", "Painters", "Payments", "Media", "Notifications", "Finance"];
+        ["Identity", "Catalog", "Quoting", "Jobs", "Painters", "Payments", "Media", "Notifications", "Finance", "Support"];
 
     public static readonly string Root = FindRoot();
 

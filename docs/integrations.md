@@ -156,6 +156,9 @@ Desde 2026-11-17, además de los emails, cada evento importante crea un **aviso*
 | `account_deletion_requested` | ✓ | | | Un cliente pide la supresión de su cuenta |
 | `reviews_overdue` | ✓ | | | Hay solicitudes con el plazo de revisión vencido |
 | `painter_documents_expiring` | ✓ | | | Documentos de pintor que caducan en 30 días |
+| `ticket_opened` | ✓ | | | Un cliente o pintor reporta un problema (T1.1) |
+| `ticket_replied` | ✓ | | | El usuario contesta en su ticket (A6.1) |
+| `ticket_answered` | | ✓ | ✓ | Pinta responde a su ticket; también por email (T1.2) |
 
 ## Tareas programadas y observabilidad
 

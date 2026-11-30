@@ -65,7 +65,9 @@
     "painterJobs": "Trabajos",
     "account": "Cuenta",
     "accountMenu": "Cuenta de {name}",
-    "payouts": "Pagos"
+    "payouts": "Pagos",
+    "reportProblem": "Reportar un problema",
+    "myTickets": "Mis tickets"
   },
   "home": {
     "badge": "Distrito de Lisboa",
@@ -251,7 +253,8 @@
       "coverage": "Cobertura",
       "painters": "Pintores",
       "finance": "Finanzas",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "tickets": "Tickets"
     },
     "forbidden": {
       "title": "Área reservada",
@@ -989,6 +992,32 @@
         "done": "Datos de demo restablecidos.",
         "unavailable": "Solo disponible en el entorno local."
       }
+    },
+    "tickets": {
+      "title": "Tickets",
+      "loading": "Cargando…",
+      "retry": "Reintentar",
+      "tabs": {
+        "open": "Abiertos",
+        "closed": "Cerrados"
+      },
+      "empty": {
+        "open": "Ningún ticket abierto.",
+        "closed": "Ningún ticket cerrado."
+      },
+      "pick": "Elige un ticket para ver la conversación.",
+      "messages": "{count, plural, one {# mensaje} other {# mensajes}}",
+      "roles": {
+        "client": "Cliente",
+        "painter": "Pintor"
+      },
+      "page": "Página",
+      "browser": "Navegador",
+      "answer": "Responder",
+      "answered": "Respuesta enviada.",
+      "close": "Cerrar",
+      "reopen": "Reabrir",
+      "closeDetail": "Cerrar el detalle"
     }
   },
   "quote": {
@@ -1962,7 +1991,41 @@
       "payoutPaid": "Pago de {code} transferido",
       "accountDeletionRequested": "{name} pidió borrar su cuenta",
       "reviewsOverdue": "{count} solicitudes con la revisión vencida",
-      "painterDocumentsExpiring": "{count} documentos de pintor caducan pronto"
+      "painterDocumentsExpiring": "{count} documentos de pintor caducan pronto",
+      "ticketOpened": "{name} reportó un problema",
+      "ticketReplied": "{name} contestó en su ticket",
+      "ticketAnswered": "Pinta respondió a tu reporte"
+    }
+  },
+  "support": {
+    "title": "Mis tickets",
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "back": "Volver a mis tickets",
+    "empty": "Todavía no has reportado nada.",
+    "you": "Tú",
+    "pinta": "Pinta",
+    "screenshot": "Captura de pantalla",
+    "send": "Enviar",
+    "reply": "Tu respuesta",
+    "closedNote": "Este ticket está cerrado. Si el problema sigue, reporta uno nuevo.",
+    "status": {
+      "open": "Abierto",
+      "closed": "Cerrado"
+    },
+    "report": {
+      "open": "Reportar un problema",
+      "title": "Reportar un problema",
+      "body": "Cuéntanos qué ha pasado. También enviamos la página y el navegador para resolverlo antes.",
+      "message": "¿Qué ha pasado?",
+      "hint": "Mínimo {min} caracteres",
+      "addScreenshot": "Añadir captura",
+      "removeScreenshot": "Quitar captura",
+      "invalidScreenshot": "La captura debe ser JPG, PNG o WebP de hasta 10 MB.",
+      "submit": "Enviar",
+      "cancel": "Cancelar",
+      "sent": "¡Gracias! Lo revisamos y te respondemos aquí y por email.",
+      "limit": "Has llegado al máximo de 5 reportes por día. Prueba mañana o escríbenos por email."
     }
   }
 }

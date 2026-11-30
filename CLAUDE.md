@@ -30,7 +30,7 @@ Visual reference for screens: design canvas at https://claude.ai/artifact/QXmJ1w
 
 ## Architecture rules (enforced by `tests/Pinta.ArchitectureTests`)
 
-1. Modular monolith. Modules: Identity, Catalog, Quoting, Jobs, Painters, Payments, Media, Notifications, Finance, plus the pure library `Pinta.Pricing` and `Pinta.SharedKernel`.
+1. Modular monolith. Modules: Identity, Catalog, Quoting, Jobs, Painters, Payments, Media, Notifications, Finance, Support, plus the pure library `Pinta.Pricing` and `Pinta.SharedKernel`.
 2. Each module = `Pinta.Modules.X.Contracts` (public interfaces, DTOs, integration events) + `Pinta.Modules.X` (private: Domain, Data, Features).
 3. A module may reference only other modules' `.Contracts`, `Pinta.SharedKernel` and `Pinta.Pricing`. Never another module's internals.
 4. One PostgreSQL schema and one DbContext per module. No foreign keys across schemas: reference by ID, integrity in code.

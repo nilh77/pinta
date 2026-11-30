@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardCheck, LayoutList, MapPinned, PaintRoller, Settings, Tags, Wallet } from "lucide-react";
+import { ClipboardCheck, LayoutList, LifeBuoy, MapPinned, PaintRoller, Settings, Tags, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, type ReactNode } from "react";
 import { AppHeader } from "@/components/app-header";
@@ -17,6 +17,7 @@ const SECTIONS = [
   { href: "/admin/pintores", key: "painters", icon: PaintRoller },
   { href: "/admin/cobertura", key: "coverage", icon: MapPinned },
   { href: "/admin/finanzas", key: "finance", icon: Wallet },
+  { href: "/admin/tickets", key: "tickets", icon: LifeBuoy },
   { href: "/admin/ajustes", key: "settings", icon: Settings },
 ] as const;
 

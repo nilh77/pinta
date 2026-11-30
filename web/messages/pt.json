@@ -65,7 +65,9 @@
     "painterJobs": "Trabalhos",
     "account": "Conta",
     "accountMenu": "Conta de {name}",
-    "payouts": "Pagamentos"
+    "payouts": "Pagamentos",
+    "reportProblem": "Reportar um problema",
+    "myTickets": "Os meus pedidos de suporte"
   },
   "home": {
     "badge": "Distrito de Lisboa",
@@ -251,7 +253,8 @@
       "coverage": "Cobertura",
       "painters": "Pintores",
       "finance": "Finanças",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "tickets": "Suporte"
     },
     "forbidden": {
       "title": "Área reservada",
@@ -989,6 +992,32 @@
         "done": "Dados de demonstração restabelecidos.",
         "unavailable": "Só disponível no ambiente local."
       }
+    },
+    "tickets": {
+      "title": "Suporte",
+      "loading": "A carregar…",
+      "retry": "Tentar de novo",
+      "tabs": {
+        "open": "Abertos",
+        "closed": "Fechados"
+      },
+      "empty": {
+        "open": "Nenhum pedido aberto.",
+        "closed": "Nenhum pedido fechado."
+      },
+      "pick": "Escolha um pedido para ver a conversa.",
+      "messages": "{count, plural, one {# mensagem} other {# mensagens}}",
+      "roles": {
+        "client": "Cliente",
+        "painter": "Pintor"
+      },
+      "page": "Página",
+      "browser": "Navegador",
+      "answer": "Responder",
+      "answered": "Resposta enviada.",
+      "close": "Fechar",
+      "reopen": "Reabrir",
+      "closeDetail": "Fechar o detalhe"
     }
   },
   "quote": {
@@ -1962,7 +1991,41 @@
       "payoutPaid": "Pagamento de {code} transferido",
       "accountDeletionRequested": "{name} pediu para apagar a conta",
       "reviewsOverdue": "{count} pedidos com a revisão vencida",
-      "painterDocumentsExpiring": "{count} documentos de pintores expiram em breve"
+      "painterDocumentsExpiring": "{count} documentos de pintores expiram em breve",
+      "ticketOpened": "{name} reportou um problema",
+      "ticketReplied": "{name} respondeu ao seu pedido de suporte",
+      "ticketAnswered": "A Pinta respondeu ao seu pedido de suporte"
+    }
+  },
+  "support": {
+    "title": "Os meus pedidos de suporte",
+    "loading": "A carregar…",
+    "retry": "Tentar de novo",
+    "back": "Voltar aos pedidos",
+    "empty": "Ainda não reportou nenhum problema.",
+    "you": "Você",
+    "pinta": "Pinta",
+    "screenshot": "Captura de ecrã",
+    "send": "Enviar",
+    "reply": "A sua resposta",
+    "closedNote": "Este pedido está fechado. Se o problema continuar, reporte um novo.",
+    "status": {
+      "open": "Aberto",
+      "closed": "Fechado"
+    },
+    "report": {
+      "open": "Reportar um problema",
+      "title": "Reportar um problema",
+      "body": "Conte-nos o que aconteceu. Enviamos também a página e o navegador para o resolvermos mais depressa.",
+      "message": "O que aconteceu?",
+      "hint": "Mínimo {min} caracteres",
+      "addScreenshot": "Adicionar captura",
+      "removeScreenshot": "Remover captura",
+      "invalidScreenshot": "A captura tem de ser JPG, PNG ou WebP de até 10 MB.",
+      "submit": "Enviar",
+      "cancel": "Cancelar",
+      "sent": "Obrigado! Vamos rever e responder-lhe aqui e por email.",
+      "limit": "Chegou ao máximo de 5 reportes por dia. Tente amanhã ou escreva-nos por email."
     }
   }
 }

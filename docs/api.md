@@ -305,6 +305,17 @@ Toda respuesta de error es ProblemDetails con un `code` estable. El frontend tra
 
 Todas las respuestas incluyen `traceId` para cruzarlas con los logs de Serilog.
 
+## Soporte
+
+| Método | Ruta | Uso |
+| --- | --- | --- |
+| POST | `/api/support/screenshot-url` | Cliente o pintor. URL firmada para una captura (`contentType`, `sizeBytes`; imagen de hasta 10 MB). |
+| POST | `/api/support/tickets` | Cliente o pintor. `{ message (10–2000), page?, userAgent?, screenshotFileId? }` → 201 con el ticket. Máximo 5 por usuario y día en Lisboa: `429 rate_limited` (T1.1). |
+| GET | `/api/support/tickets` y `/{id}` | Sus tickets y el detalle con la conversación; los de otro usuario son 404 (T1.2). |
+| POST | `/api/support/tickets/{id}/messages` | `{ text (1–2000) }`. En un ticket cerrado, `409 invalid_transition`. |
+| GET | `/api/admin/tickets?status=open\|closed` y `/{id}` | Admin. Lista del más antiguo al más reciente y detalle (A6.1). |
+| POST | `/api/admin/tickets/{id}/messages`, `/close` y `/reopen` | Admin. Responder, cerrar y reabrir; cerrar o reabrir dos veces no cambia nada. |
+
 ## Protocolo de trabajo y entrega
 
 | Método | Ruta | Uso |

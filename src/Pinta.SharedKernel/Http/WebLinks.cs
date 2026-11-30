@@ -23,5 +23,7 @@ public sealed class WebLinks(IConfiguration configuration)
 
     public string PainterVisit(Guid jobId, Locale locale) => $"{Web}/{Lang(locale)}/pintor/visitas/{jobId}";
 
+    public string Support(Locale locale) => $"{Web}/{Lang(locale)}/soporte";
+
     private static string Lang(Locale locale) => locale.ToString().ToLowerInvariant();
 }

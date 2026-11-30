@@ -255,6 +255,28 @@ Zona `/{locale}/admin`, rol `admin`, pensada para escritorio (usable en tablet).
 - **Ruta**: `/{locale}/admin/ajustes`.
 - **Datos y acciones**: desde H7, la cola de «Supresión de cuentas» (C5.8): clientes que la pidieron, con «Anonimizar» y una confirmación que lista los trabajos que se cancelarán y sus reembolsos. Desde H8, solo en Development, «Restablecer datos de demo» con confirmación (`POST /api/admin/demo/reset`). Más adelante: datos de la empresa para facturas, teléfono del cliente visible al pintor (sí o no), plazo de revisión, días de antelación mínimos y plantillas de email por idioma (solo lectura en el MVP).
 
+## Soporte (no dibujado)
+
+### Reportar un problema (T1.1)
+
+- **Dónde**: «Reportar un problema» en el menú de cuenta de clientes y pintores; abre un diálogo, no una página.
+- **Datos y acciones**: «Qué ha pasado» (textarea, 10–2000, contador), «Añadir captura» (una imagen JPG, PNG o WebP de hasta 10 MB, subida con URL firmada) y «Enviar». La URL de la página y el navegador se envían sin mostrarse.
+- **Estados**: enviando; enviado (toast «Gracias, lo revisamos» con enlace a Mis tickets); 429 con el mensaje del límite; error con reintento.
+
+### Mis tickets (T1.2)
+
+- **Ruta**: `/{locale}/soporte`, para clientes y pintores.
+- **Datos**: `GET /api/support/tickets` y el detalle `GET /api/support/tickets/{id}`. Lista con estado (Abierto, Cerrado), fecha y primera línea; detalle con la conversación (mensajes del usuario a la derecha, de Pinta a la izquierda) y la captura.
+- **Acciones**: «Responder» mientras está abierto (`POST /api/support/tickets/{id}/messages`); «Reportar un problema».
+- **Estados**: vacío («Todavía no has reportado nada»), cargando, error con reintento.
+
+### Admin › Tickets (A6.1)
+
+- **Ruta**: `/{locale}/admin/tickets`; entrada «Tickets» en la navegación lateral.
+- **Datos**: `GET /api/admin/tickets?status=open|closed`, del más antiguo al más reciente. Detalle `GET /api/admin/tickets/{id}` con usuario (nombre, email, rol), página, navegador, captura y conversación.
+- **Acciones**: «Responder», «Cerrar» y «Reabrir».
+- **Estados**: vacío por pestaña, cargando y error con reintento.
+
 ## Escritorio, componentes y estados globales
 
 ### Puntos de corte

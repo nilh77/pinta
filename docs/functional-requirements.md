@@ -224,6 +224,26 @@ La numeración de C3–C4 se ha revisado respecto a la Fase 3, porque la estimac
 
 **P4.1 · Mis pagos.** Entonces ve el total pendiente y lo pagado en el mes, la lista de pagos pendientes por trabajo y la de pagados con fecha y referencia.
 
+## Soporte
+
+Decisión de 2026-11-30: clientes y pintores reportan errores desde la app; el admin los gestiona como tickets.
+
+**T1.1 · Reportar un problema.** Como cliente o pintor quiero avisar de un error sin salir de la app.
+
+- Cuando pulsa «Reportar un problema» (menú de cuenta), entonces se abre un diálogo con «Qué ha pasado» (10 a 2000 caracteres) y una captura opcional (una imagen, como las fotos del trabajo). La página y el navegador se adjuntan solos.
+- Cuando lo envía, entonces se crea un ticket abierto y los admins reciben un aviso.
+- Dados 5 tickets en el mismo día (Europe/Lisbon), cuando intenta enviar otro, entonces ve «Has llegado al máximo de 5 reportes por día» (`429 rate_limited`) y no se crea.
+
+**T1.2 · Mis tickets.** Como cliente o pintor quiero seguir lo que reporté.
+
+- Entonces ve en `/{locale}/soporte` sus tickets, los abiertos primero, y en cada uno la conversación con la captura. Puede contestar mientras está abierto.
+- Cuando el admin responde, entonces recibe un aviso y un email con la respuesta.
+
+**A6.1 · Tickets.** Como admin quiero atender los reportes.
+
+- Entonces ve en Admin › Tickets las pestañas «Abiertos» y «Cerrados», del más antiguo al más reciente, con quién lo envió (nombre, email y rol), la fecha y la primera línea.
+- En el detalle ve la conversación, la captura, la página y el navegador, y puede «Responder», «Cerrar» y «Reabrir». Cuando el usuario contesta, los admins reciben un aviso.
+
 ## Sistema
 
 **S1 · Autenticación.**

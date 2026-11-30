@@ -37,4 +37,7 @@
   <data name="AccountDeletionRequested" xml:space="preserve"><value>{name} asked to delete their account</value></data>
   <data name="ReviewsOverdue" xml:space="preserve"><value>{count} requests past their review deadline</value></data>
   <data name="PainterDocumentsExpiring" xml:space="preserve"><value>{count} painter documents expire soon</value></data>
+  <data name="TicketOpened" xml:space="preserve"><value>{name} reported a problem</value></data>
+  <data name="TicketReplied" xml:space="preserve"><value>{name} replied to their ticket</value></data>
+  <data name="TicketAnswered" xml:space="preserve"><value>Pinta answered your report</value></data>
 </root>

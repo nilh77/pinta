@@ -317,6 +317,13 @@ Esta tabla es la especificación de la máquina de estados: cualquier transició
 
 Cada transición escribe una fila en el historial (quién, cuándo, motivo) y publica un evento interno que dispara emails y pagos.
 
+## Soporte
+
+Esquema `support` (módulo Support, T1.1–A6.1):
+
+- `support.tickets`: `id`, `user_id` (referencia a Identity, sin FK), `role` (`client` o `painter` al enviarlo), `status` (`open`, `closed`), `page` (≤500), `user_agent` (≤500), `screenshot_file_id` (Media, sin FK), `created_at`, `updated_at`, `closed_at`. Índices por `status, created_at` y por `user_id, created_at` (límite diario).
+- `support.ticket_messages`: `id`, `ticket_id` (FK), `author_id`, `from_staff` (bool), `text` (≤2000), `created_at`. El primer mensaje es la descripción del usuario.
+
 ## Protocolo de trabajo y entrega
 
 `jobs.job_protocols` guarda un PDF por trabajo, asociado al pintor que aceptó la oferta. El original se genera junto con la aceptación y permanece fijo. La recepción guarda el usuario, su nombre en ese momento, la fecha y los identificadores de los archivos cuando hay entrega por la app. Los archivos se guardan en Media con el contexto privado `signed_protocol`. La primera recepción queda registrada y un reintento de la misma operación devuelve el registro existente.

@@ -17,6 +17,9 @@ export function notificationHref(n: NotificationDto, role: Role): string {
   // An offer is not the painter's job yet (its detail answers «not found»), and a withdrawn or cancelled one no longer
   // is: they open the painter's jobs, which start on the Ofertas tab when there are offers.
   if (role === "painter" && PAINTER_LIST_KINDS.includes(n.kind)) return "/pintor";
+  // T1.2, A6.1: support tickets have no job; they open the ticket itself.
+  if (n.kind === "ticket_opened" || n.kind === "ticket_replied") return `/admin/tickets${n.data?.ticketId ? `?id=${n.data.ticketId}` : ""}`;
+  if (n.kind === "ticket_answered") return `/soporte${n.data?.ticketId ? `?id=${n.data.ticketId}` : ""}`;
   if (n.jobId) {
     if (role === "admin") return `/admin/trabajos/${n.jobId}`;
     if (role === "painter") return n.kind === "site_visit_assigned" ? `/pintor/visitas/${n.jobId}` : `/pintor/trabajos/${n.jobId}`;

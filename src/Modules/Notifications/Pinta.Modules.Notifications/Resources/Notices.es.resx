@@ -37,4 +37,7 @@
   <data name="AccountDeletionRequested" xml:space="preserve"><value>{name} pidió borrar su cuenta</value></data>
   <data name="ReviewsOverdue" xml:space="preserve"><value>{count} solicitudes con la revisión vencida</value></data>
   <data name="PainterDocumentsExpiring" xml:space="preserve"><value>{count} documentos de pintor caducan pronto</value></data>
+  <data name="TicketOpened" xml:space="preserve"><value>{name} reportó un problema</value></data>
+  <data name="TicketReplied" xml:space="preserve"><value>{name} contestó en su ticket</value></data>
+  <data name="TicketAnswered" xml:space="preserve"><value>Pinta respondió a tu reporte</value></data>
 </root>

@@ -41,6 +41,7 @@ En la interfaz del cliente, «Rechazado» se muestra con una palabra suave («N�
 | Trabajo / solicitud | `Job` | Trabalho / pedido | Job / request | Lo que pide un cliente, desde el envío hasta el cierre |
 | Código de solicitud | `Job.Code` | Código do pedido | Request code | `PT-AAAA-NNNN`, correlativo por año |
 | Cotización / presupuesto | `Quote` | Orçamento | Quote | Precio calculado de un trabajo |
+| Ticket de soporte | `SupportTicket` | Pedido de suporte | Support ticket | Un error o problema que un cliente o pintor reporta desde la app (T1.1) |
 | Aviso | `Notification` | Aviso | Notification | Lo que aparece en la campanita (y, si está activado, como push) cuando pasa algo que afecta al usuario |
 | Suscripción push | `PushSubscription` | — | — | Un dispositivo y navegador registrado para recibir notificaciones push |
 | Versión de cotización | `QuoteVersion` | Versão do orçamento | Quote version | Cada cálculo guardado con su foto de precios |
@@ -129,5 +130,7 @@ Los diagramas del documento 5.3 usan nombres descriptivos en español; esta es s
 | PAGO\_PINTOR | `finance.painter_payouts` | `PainterPayout` | Finance |
 | COSTE\_OPERACION | `finance.operating_costs` | `OperatingCost` | Finance |
 | CIERRE\_MENSUAL | `finance.monthly_closes` | `MonthlyClose` | Finance |
+| (ticket de soporte) | `support.tickets` | `SupportTicket` | Support |
+| (mensaje de ticket) | `support.ticket_messages` | `TicketMessage` | Support |
 
 Las filas entre paréntesis no aparecen en los diagramas del 5.3 y las añade el PRD (documentos 6.2 y 6.5). Hangfire crea su propio esquema `hangfire`.
