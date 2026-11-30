@@ -17,6 +17,7 @@ import { useJobPayments, type Payment } from "@/lib/payments/use-payments";
 import { PaymentsList } from "@/components/payments/payments-list";
 import { daysUntil, formatArea, formatCents, formatDate, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { ClientJobProtocol } from "./job-protocol";
 import { JobProgress } from "./job-progress";
 import { JobStatusBadge } from "./job-status-badge";
 
@@ -76,6 +77,11 @@ export function MyJobScreen({ id }: { id: string }) {
           <div className="order-1">
             <StatusSection job={data} payments={payments.data ?? []} />
           </div>
+          {["scheduled", "in_progress", "finished", "closed"].includes(data.status) && (
+            <div className="order-1">
+              <ClientJobProtocol id={data.id} />
+            </div>
+          )}
           <div className="order-4">
             <Timeline job={data} />
           </div>

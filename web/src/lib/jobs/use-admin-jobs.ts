@@ -13,9 +13,11 @@ export type AdminJobsFilters = {
   premium: "" | "yes" | "no";
   from: string;
   to: string;
+  /** P2.3: only jobs with a protocol signature due and not received. */
+  missingProtocol: boolean;
 };
 
-export const EMPTY_FILTERS: AdminJobsFilters = { status: [], q: "", municipality: "", premium: "", from: "", to: "" };
+export const EMPTY_FILTERS: AdminJobsFilters = { status: [], q: "", municipality: "", premium: "", from: "", to: "", missingProtocol: false };
 
 /** Query string of A3.1 (status repeats); empty filters are left out. */
 export function filtersToQuery(filters: AdminJobsFilters, page?: number, pageSize?: number) {
@@ -26,6 +28,7 @@ export function filtersToQuery(filters: AdminJobsFilters, page?: number, pageSiz
     ...(filters.premium ? { premium: filters.premium === "yes" } : {}),
     ...(filters.from ? { from: filters.from } : {}),
     ...(filters.to ? { to: filters.to } : {}),
+    ...(filters.missingProtocol ? { missingProtocol: true } : {}),
     ...(page ? { page: page } : {}),
     ...(pageSize ? { pageSize: pageSize } : {}),
   };

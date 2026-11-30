@@ -6,21 +6,38 @@
       "uploaded": "Recibido por la app",
       "received_in_person": "Recibido en persona"
     },
-    "signing": "Imprime el PDF y recoge las firmas antes de empezar y al entregar el trabajo. Después, sube el documento a la app o entrega el papel a Pinta.",
+    "signing": "Imprime el PDF. El cliente firma antes de empezar y al entregar; sube una foto de cada firma o entrega el papel a Pinta.",
     "download": "Descargar PDF",
     "recorded": "Registrado por {name} el {date}",
     "signedPdf": "Ver PDF firmado",
     "signedPhoto": "Ver foto {number}",
-    "choose": "Documento firmado",
     "fileHelp": "Un PDF o hasta cuatro fotos JPG, PNG o WebP, de hasta 10 MB por archivo.",
     "invalidFiles": "Revisa el formato, el número y el tamaño de los archivos.",
-    "upload": "Subir documento firmado",
+    "upload": {
+      "start": "Subir firma de inicio",
+      "delivery": "Subir firma de entrega"
+    },
     "markReceived": "Marcar como recibido en persona",
     "confirmReceipt": "Confirma que recibiste en papel el documento con las firmas.",
     "confirm": "Confirmar recepción",
     "cancel": "Cancelar",
     "loading": "Cargando el protocolo…",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "stages": {
+      "start": "Firma de inicio",
+      "delivery": "Firma de entrega"
+    },
+    "help": {
+      "start": "Fotografía la página firmada antes de empezar.",
+      "delivery": "Fotografía la página de entrega firmada por el cliente."
+    },
+    "missing": {
+      "painter": "Falta subir: {stages}. No bloquea el trabajo, pero es obligatorio.",
+      "admin": "Falta recibir: {stages}."
+    },
+    "clientTitle": "Protocolo firmado",
+    "signedOn": "Firmado el {date}",
+    "notYet": "Todavía no"
   },
   "metadata": {
     "title": "Pinta — pintura de viviendas en el distrito de Lisboa",
@@ -746,7 +763,9 @@
         "painter": "Pintor",
         "scheduled": "Fecha programada",
         "activity": "Última actividad"
-      }
+      },
+      "missingProtocol": "Sin protocolo",
+      "protocolMissing": "Sin protocolo"
     },
     "coverage": {
       "title": "Cobertura",
@@ -1011,6 +1030,19 @@
         "cancel": "Volver",
         "done": "Datos de demo restablecidos.",
         "unavailable": "Solo disponible en el entorno local."
+      },
+      "catalog": {
+        "title": "Catálogo de precios",
+        "body": "Descarga todo el catálogo (pinturas, superficies, tallas, ocupación, partidas extra, cobertura y configuración) en un archivo JSON, o carga uno exportado en otro entorno.",
+        "export": "Exportar catálogo",
+        "import": "Importar catálogo",
+        "importing": "Importando…",
+        "invalidFile": "El archivo no es un catálogo exportado de Pinta.",
+        "confirmTitle": "¿Importar el catálogo?",
+        "confirmBody": "Se actualizarán los precios, la cobertura y la configuración con los del archivo ({paints} pinturas, {areas} prefijos). No se borra nada.",
+        "confirm": "Importar",
+        "cancel": "Volver",
+        "done": "Catálogo importado: {created} creados, {updated} actualizados."
       }
     }
   },
@@ -1736,7 +1768,8 @@
         "confirmTitle": "¿Terminar el trabajo?",
         "confirmBody": "Enviamos las fotos al cliente y le pedimos el pago del resto.",
         "cancel": "Volver",
-        "finished": "Trabajo terminado. ¡Gracias!"
+        "finished": "Trabajo terminado. ¡Gracias!",
+        "deliveryReminder": "No olvides subir la firma de entrega del protocolo."
       },
       "progress": {
         "title": "Fotos de avance",
@@ -1753,6 +1786,12 @@
         "submit": "Enviar incidencia",
         "cancel": "Volver",
         "sent": "Incidencia enviada a Pinta."
+      },
+      "startReminder": {
+        "title": "¿Tienes la firma de inicio?",
+        "body": "Antes de empezar, el cliente firma el protocolo. Sube la foto en la sección «Protocolo» (también puedes hacerlo después).",
+        "confirm": "Empezar igualmente",
+        "cancel": "Volver"
       }
     },
     "nav": {
@@ -1985,7 +2024,9 @@
       "payoutPaid": "Pago de {code} transferido",
       "accountDeletionRequested": "{name} pidió borrar su cuenta",
       "reviewsOverdue": "{count} solicitudes con la revisión vencida",
-      "painterDocumentsExpiring": "{count} documentos de pintor caducan pronto"
+      "painterDocumentsExpiring": "{count} documentos de pintor caducan pronto",
+      "protocolStartMissing": "{code}: falta la firma de inicio del protocolo",
+      "protocolDeliveryMissing": "{code}: falta la firma de entrega del protocolo"
     }
   }
 }

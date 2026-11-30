@@ -1,8 +1,9 @@
 "use client";
 
-import { CheckCircle2, Loader2, RotateCcw, UserX } from "lucide-react";
+import { CheckCircle2, Download, Loader2, RotateCcw, Upload, UserX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useExportCatalog, useImportCatalog, type CatalogFile } from "@/lib/admin/use-pricing";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -54,10 +55,100 @@ export function SettingsScreen() {
           </ul>
         )}
       </section>
+      <CatalogTransfer />
       <DemoReset />
     </div>
   );
 }
+
+/** A1.9: move the price catalog between environments as a JSON file. */
+function CatalogTransfer() {
+  const t = useTranslations("admin.settings.catalog");
+  const errorText = useErrorText();
+  const exporter = useExportCatalog();
+  const importer = useImportCatalog();
+  const input = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<CatalogFile | null>(null);
+
+  const download = () =>
+    exporter.mutate(undefined, {
+      onSuccess: (file) => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `catalogo-pinta-${todayInLisbon()}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      onError: (e) => toast.error(errorText(e)),
+    });
+
+  const choose = async (files: FileList | null) => {
+    const chosen = files?.[0];
+    if (input.current) input.current.value = "";
+    if (!chosen) return;
+    try {
+      const parsed = JSON.parse(await chosen.text()) as CatalogFile;
+      if (parsed?.format !== 1 || !Array.isArray(parsed.paints)) throw new Error("format");
+      setPending(parsed);
+    } catch {
+      toast.error(t("invalidFile"));
+    }
+  };
+
+  const busy = exporter.isPending || importer.isPending;
+  return (
+    <section aria-labelledby="catalog-title" className="flex flex-col items-start gap-3 rounded-[20px] border border-border bg-card p-4">
+      <div>
+        <h2 id="catalog-title" className="font-bold">
+          {t("title")}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t("body")}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" disabled={busy} onClick={download}>
+          {exporter.isPending ? <Loader2 aria-hidden="true" className="animate-spin" /> : <Download aria-hidden="true" />}
+          {t("export")}
+        </Button>
+        <Button variant="outline" disabled={busy} onClick={() => input.current?.click()}>
+          {importer.isPending ? <Loader2 aria-hidden="true" className="animate-spin" /> : <Upload aria-hidden="true" />}
+          {importer.isPending ? t("importing") : t("import")}
+        </Button>
+        <input
+          ref={input}
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          tabIndex={-1}
+          aria-label={t("import")}
+          onChange={(e) => void choose(e.target.files)}
+        />
+      </div>
+      <ConfirmDialog
+        open={pending !== null}
+        onOpenChange={(open) => !open && setPending(null)}
+        title={t("confirmTitle")}
+        description={t("confirmBody", { paints: pending?.paints.length ?? 0, areas: pending?.coverageAreas?.length ?? 0 })}
+        confirmLabel={t("confirm")}
+        cancelLabel={t("cancel")}
+        onConfirm={() => {
+          if (!pending) return;
+          importer.mutate(pending, {
+            onSuccess: (r) => toast.success(t("done", { created: r.created, updated: r.updated })),
+            // A 422 names the fields that fail (e.g. paints[0].coats), so the file can be fixed.
+            onError: (e) => {
+              const fields = e instanceof ApiError ? Object.entries(e.problem?.errors ?? {}).slice(0, 3) : [];
+              toast.error([errorText(e), ...fields.map(([field, messages]) => `${field}: ${messages[0]}`)].join("\n"));
+            },
+          });
+          setPending(null);
+        }}
+      />
+    </section>
+  );
+}
+
+const todayInLisbon = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Lisbon" });
 
 /** Development only: the API answers 404 elsewhere and the page says so. */
 function DemoReset() {

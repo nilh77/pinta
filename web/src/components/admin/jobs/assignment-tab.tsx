@@ -72,7 +72,7 @@ export function AssignmentTab({ job }: { job: AdminJobDetail }) {
       )}
       {job.assignments.some((offer) => offer.status === "accepted" || offer.status === "completed") && (
         <div className="lg:col-span-2">
-          <JobProtocol id={job.id} audience="admin" finished={job.status === "finished" || job.status === "closed"} />
+          <JobProtocol id={job.id} audience="admin" status={job.status} />
         </div>
       )}
     </div>

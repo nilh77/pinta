@@ -253,7 +253,7 @@ Zona `/{locale}/admin`, rol `admin`, pensada para escritorio (usable en tablet).
 ### Ajustes (no dibujado)
 
 - **Ruta**: `/{locale}/admin/ajustes`.
-- **Datos y acciones**: desde H7, la cola de «Supresión de cuentas» (C5.8): clientes que la pidieron, con «Anonimizar» y una confirmación que lista los trabajos que se cancelarán y sus reembolsos. Desde H8, solo en Development, «Restablecer datos de demo» con confirmación (`POST /api/admin/demo/reset`). Más adelante: datos de la empresa para facturas, teléfono del cliente visible al pintor (sí o no), plazo de revisión, días de antelación mínimos y plantillas de email por idioma (solo lectura en el MVP).
+- **Datos y acciones**: desde H7, la cola de «Supresión de cuentas» (C5.8): clientes que la pidieron, con «Anonimizar» y una confirmación que lista los trabajos que se cancelarán y sus reembolsos. Desde H8, solo en Development, «Restablecer datos de demo» con confirmación (`POST /api/admin/demo/reset`). Bloque «Catálogo» (A1.9): «Exportar catálogo» descarga `catalogo-pinta-AAAA-MM-DD.json` (`GET /api/admin/catalog/export`); «Importar catálogo» elige un archivo `.json`, pide confirmación («Se actualizarán los precios, la cobertura y la configuración con los del archivo. No se borra nada.») y llama a `POST /api/admin/catalog/import`; al terminar, «Catálogo importado: N creados, M actualizados». Un archivo que no es JSON o un 422 muestran el error sin cambiar nada. Más adelante: datos de la empresa para facturas, teléfono del cliente visible al pintor (sí o no), plazo de revisión, días de antelación mínimos y plantillas de email por idioma (solo lectura en el MVP).
 
 ## Escritorio, componentes y estados globales
 
@@ -319,4 +319,9 @@ Zona `/{locale}/admin`, rol `admin`, pensada para escritorio (usable en tablet).
 
 Al aceptar la oferta se genera el PDF de Pinta en el idioma del cliente con el trabajo, la fecha prevista, las partes, la dirección, el alcance y el total aprobado con IVA. Se firma antes de arrancar y otra vez al entregar, con una lista de comprobación y espacio para observaciones. El pintor puede descargarlo desde el detalle de su trabajo. El administrador puede descargarlo en la pestaña Asignación.
 
-Tras finalizar el trabajo, el pintor puede adjuntar un PDF o hasta cuatro fotos del documento firmado (10 MB por archivo). Si lo entrega en papel, un administrador confirma «Recibido en persona». La ficha muestra el canal, quién lo registró y cuándo, y permite abrir los archivos subidos. La recepción es independiente del ciclo del trabajo, incluidos el cierre y el cobro del saldo. Se aplica a las nuevas aceptaciones.
+El documento se firma dos veces y cada firma se registra aparte (P2.3): **Inicio**, desde «Programado», y **Entrega**, desde «En curso». Para cada una, el pintor puede adjuntar un PDF o hasta cuatro fotos del documento firmado (10 MB por archivo). Si lo entrega en papel, un administrador confirma «Recibido en persona». La ficha muestra el canal, quién lo registró y cuándo, y permite abrir los archivos subidos. La recepción es independiente del ciclo del trabajo, incluidos el cierre y el cobro del saldo. Se aplica a las nuevas aceptaciones.
+
+Avisos sin bloqueo (P2.3):
+- **Pintor:** banda ámbar en la tarjeta mientras falte una firma que ya toca (inicio desde «En curso», entrega desde «Finalizado»). Al pulsar «Empezar trabajo» sin la de inicio, un diálogo con «Descargar PDF» y «Empezar igualmente». El diálogo de «Marcar como terminado» recuerda subir la de entrega si falta.
+- **Admin:** en Trabajos, insignia «Sin protocolo» en la fila y filtro del mismo nombre (`missingProtocol=true`). En la pestaña Asignación, el estado de cada firma.
+- **Cliente:** en `/mis-trabajos/{id}`, la tarjeta «Protocolo firmado» con los archivos de inicio y de entrega cuando existen; no aparece si el trabajo no tiene protocolo.

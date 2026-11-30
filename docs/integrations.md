@@ -69,7 +69,9 @@ Los archivos van directamente del móvil al almacenamiento; la API solo firma lo
 - `Smtp` (por defecto): en local hacia Mailpit (se ven todos sin enviar nada real). La cadena de conexión `mailpit` es `Endpoint=smtp://host:puerto` con `Username` y `Password` opcionales; si el servidor ofrece STARTTLS se usa, y si hay usuario se autentica.
 - `MailtrapApi`: por HTTPS a la API de envío del Sandbox de Mailtrap (`POST https://sandbox.api.mailtrap.io/api/send/{inbox}` con token Bearer), que deja los emails en un buzón de pruebas sin entregarlos a nadie. Es el del entorno Demo, porque Railway bloquea el SMTP saliente en sus planes de entrada. Se configura con `Email:MailtrapApi:Token` y `Email:MailtrapApi:InboxId`; cada envío espera como máximo 30 s y una respuesta que no sea 2xx cuenta como fallo, así que Hangfire reintenta igual que con SMTP.
 
-En producción irá un proveedor transaccional. Las plantillas son componentes Razor renderizados a HTML, en el idioma del usuario, y todos los envíos pasan por Hangfire con reintentos.
+- `ResendApi`: entrega real por HTTPS con Resend (`POST https://api.resend.com/emails` con la API key como Bearer), para producción (decisión de 2026-11-30). Se configura con `Email:ResendApi:ApiKey` y el remitente `Email:From` (por ejemplo `Pinta <ola@olapinta.pt>`), que debe ser de un dominio verificado en Resend. Para verificar `olapinta.pt`, Resend da unos registros DNS (MX y TXT de SPF en un subdominio de envío, TXT de DKIM y, recomendado, TXT de DMARC) que se crean en Cloudflare. Igual que con Mailtrap: 30 s como máximo por envío, y una respuesta que no sea 2xx cuenta como fallo y Hangfire reintenta.
+
+Las plantillas son componentes Razor renderizados a HTML, en el idioma del usuario, y todos los envíos pasan por Hangfire con reintentos.
 
 | Email | Destinatario | Cuándo |
 | --- | --- | --- |
@@ -154,6 +156,8 @@ Desde 2026-11-17, además de los emails, cada evento importante crea un **aviso*
 | `account_deletion_requested` | ✓ | | | Un cliente pide la supresión de su cuenta |
 | `reviews_overdue` | ✓ | | | Hay solicitudes con el plazo de revisión vencido |
 | `painter_documents_expiring` | ✓ | | | Documentos de pintor que caducan en 30 días |
+| `protocol_start_missing` | ✓ | ✓ | | El trabajo empieza sin la firma de inicio del protocolo subida (P2.3) |
+| `protocol_delivery_missing` | ✓ | ✓ | | El trabajo termina sin la firma de entrega del protocolo subida (P2.3) |
 
 ## Tareas programadas y observabilidad
 

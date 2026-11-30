@@ -114,6 +114,8 @@ Todas las rutas exigen rol Admin.
 | GET / POST / PUT | `/api/admin/catalog/extras[/{id}]` | Catálogo de partidas extra | A1.5 |
 | GET / PUT | `/api/admin/settings` | Configuración global, incluidos los datos de la empresa para los justificantes (nombre, NIF y dirección) | A1.6 |
 | GET / POST / PUT | `/api/admin/coverage[/{id}]` | Zonas de cobertura | A1.7 |
+| GET | `/api/admin/catalog/export` | El catálogo de precios entero en un JSON `{ format: 1, exportedAt, paints, surfaceTypes, roomTypes, modifiers, extraItems, coverageAreas, settings }`; sin ids ni versiones, cada elemento por su `key` y la pintura sugerida por `suggestedPaintKey` | A1.9 |
+| POST | `/api/admin/catalog/import` | Recibe ese mismo JSON: crea o actualiza por `key` (cobertura por `postalPrefix`), sobrescribe la configuración y no borra nada, todo en una transacción. Responde `{ created, updated }`; un archivo inválido es `422 validation_failed` con campos como `paints[0].coats` y no guarda nada. No aplica las comprobaciones de la edición una a una (desactivar una pintura sugerida o una superficie de estancia): el archivo se trata como un catálogo completo | A1.9 |
 | POST | `/api/admin/quotes/simulate` | Simulador con desglose completo | A1.8 |
 | GET | `/api/admin/reviews` | Bandeja de revisión con semáforo | A2.1 |
 | GET | `/api/admin/jobs` | Lista o tablero con filtros (`status` repetible en `snake_case`, `from`, `to`, `municipality`, `premium`) y búsqueda `q` por código, nombre o email | A3.1 |
@@ -309,10 +311,11 @@ Todas las respuestas incluyen `traceId` para cruzarlas con los logs de Serilog.
 
 | Método | Ruta | Uso |
 | --- | --- | --- |
-| GET | `/api/{admin o painter}/jobs/{id}/protocol` | Estado `pending`, `uploaded` o `received_in_person`, momento, responsable y URLs temporales de los archivos. |
+| GET | `/api/{admin o painter}/jobs/{id}/protocol` | Firma de entrega: estado `pending`, `uploaded` o `received_in_person`, momento, responsable, URLs temporales de los archivos, `canReceive` y `missing`. El objeto `start` tiene la misma forma para la firma de inicio (P2.3). |
+| GET | `/api/jobs/{id}/protocol` | El cliente dueño del trabajo: para `start` y `delivery`, estado, fecha y URLs temporales de los archivos subidos. Sin responsable ni acciones. |
 | GET | `/api/{admin o painter}/jobs/{id}/protocol/pdf` | PDF A4 generado al aceptar la oferta. |
-| POST | `/api/painter/jobs/{id}/protocol/upload-url` | Sube por URL firmada con `contentType` y `sizeBytes`. Admite PDF, JPEG, PNG y WebP de hasta 10 MB por archivo. |
+| POST | `/api/painter/jobs/{id}/protocol/upload-url?stage=start` | `stage` es `start` o `delivery` (por defecto) en este y en los dos POST siguientes. Sube por URL firmada con `contentType` y `sizeBytes`. Admite PDF, JPEG, PNG y WebP de hasta 10 MB por archivo. |
 | POST | `/api/painter/jobs/{id}/protocol/submit` | Registra `fileIds` propios del trabajo. Admite un PDF o hasta cuatro fotos. |
 | POST | `/api/admin/jobs/{id}/protocol/receive-in-person` | Registra la recepción presencial. |
 
-El protocolo y sus archivos son privados para el pintor asignado y administración. Los trabajos sin protocolo devuelven 404. Solo se registra la recepción en trabajos terminados o cerrados. Un canal distinto al registrado devuelve 409 `concurrency_conflict`.
+El protocolo y sus archivos son del pintor asignado, de administración y, solo para ver los archivos firmados, del cliente dueño del trabajo. Los trabajos sin protocolo devuelven 404. La firma de inicio se registra desde «Programado» y la de entrega desde «En curso» (P2.3); antes, `409 invalid_transition`. Ninguna bloquea el trabajo. Un canal distinto al registrado devuelve 409 `concurrency_conflict`.

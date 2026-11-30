@@ -36,6 +36,8 @@ public enum NotificationKind
     AccountDeletionRequested,
     ReviewsOverdue,
     PainterDocumentsExpiring,
+    ProtocolStartMissing,
+    ProtocolDeliveryMissing,
 }
 
 /// <summary>Whose area the notice opens in: the push links to the matching screen of the job.</summary>
