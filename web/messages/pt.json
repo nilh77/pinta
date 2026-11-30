@@ -2130,5 +2130,20 @@
     "thanks": "Obrigado pela sua avaliação!",
     "already": "Obrigado, já avaliou este trabalho.",
     "myJobs": "Ir para os meus trabalhos"
+  },
+  "legal": {
+    "nav": "Informação legal",
+    "termos": {
+      "title": "Termos e condições"
+    },
+    "privacidade": {
+      "title": "Política de privacidade"
+    },
+    "cookies": {
+      "title": "Política de cookies"
+    },
+    "complaints": "Livro de Reclamações",
+    "company": "{name} · NIF {taxId} · {address}",
+    "pending": "Este texto está em preparação. Se precisar dele, escreva-nos através de «Reportar um problema» ou para o email da Pinta."
   }
 }

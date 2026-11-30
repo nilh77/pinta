@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { CoverageCheck } from "@/components/coverage-check";
 import { EmailConfirmationBanner } from "@/components/email-confirmation-banner";
 import { HouseIllustration } from "@/components/house-illustration";
-import { Logo } from "@/components/logo";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -130,12 +130,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="mt-4 lg:mt-0 lg:shrink-0">{quoteButton("dark")}</div>
         </section>
       </main>
-      <footer className="border-t border-border">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 sm:px-6">
-          <Logo />
-          <p className="text-[13px] text-muted-foreground">{t("footer")}</p>
-        </div>
-      </footer>
+      <SiteFooter tagline={t("footer")} />
     </>
   );
 }

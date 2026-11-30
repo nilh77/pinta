@@ -77,7 +77,7 @@ Los dos socios tienen el rol Admin con los mismos permisos. El modelo admite dif
 | Panel pintor mínimo | Calendario de disponibilidad de pintores |
 | Emails transaccionales (Mailpit en local) | SMS y WhatsApp |
 | Avisos en la app (campanita) y notificaciones push del navegador para admin, pintor y cliente (decisión de 2026-11-17) | Preferencias de avisos por tipo; push nativo fuera de la PWA |
-| Datos de demo y reset; entorno Demo público en Railway (Stripe en modo test, emails a un buzón de pruebas) | Despliegue en producción y Sentry |
+| Datos de demo y reset; entorno Demo público en Railway (Stripe en modo test, emails a un buzón de pruebas). Entorno de producción en Railway con Resend, Stripe live, páginas legales y Livro de Reclamações (decisión de 2026-11-30) | Sentry |
 | Tickets de soporte: clientes y pintores reportan errores con captura; el admin responde y los cierra (decisión de 2026-11-30) | — |
 | Valoraciones de los clientes a los pintores, visibles para los clientes (decisión de 2026-11-30) | Chat, cuentas B2B con varias propiedades |
 

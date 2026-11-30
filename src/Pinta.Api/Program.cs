@@ -114,10 +114,19 @@ app.MapFinanceEndpoints();
 app.MapSupportEndpoints();
 DemoReset.Map(app);
 
-if (app.Environment.HasDemoData())
+// Every environment migrates at startup (one API instance); only Development and Demo get demo data
+// (docs/architecture.md, «Entornos»). The build-time OpenAPI generator runs this without a database and skips it.
+if (!OpenApiGeneration.IsRunning)
 {
     await app.Services.MigrateModulesAsync();
-    await DemoSeeder.SeedAsync(app.Services);
+    if (app.Environment.HasDemoData())
+    {
+        await DemoSeeder.SeedAsync(app.Services);
+    }
+    else
+    {
+        await ProductionBootstrap.RunAsync(app.Services);
+    }
 }
 
 app.Services.ScheduleRecurringJobs();

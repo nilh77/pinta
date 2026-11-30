@@ -1,6 +1,6 @@
 # Pinta — guidance for Claude Code
 
-Pinta is a mobile-first PWA for booking interior and exterior painting in the Lisbon district (Portugal). A client builds a quote with a simple visual schema of their home, a human admin reviews and confirms the price, the client pays a 30% deposit (card, MB WAY or Multibanco via Stripe), and a curated painter does the job. The software is owned by NHIT-DEV. Current goal: a complete MVP for a demo to the business partner, running **locally** with Aspire and as a public **Demo** environment on Railway (`docs/deploy-railway.md`).
+Pinta is a mobile-first PWA for booking interior and exterior painting in the Lisbon district (Portugal). A client builds a quote with a simple visual schema of their home, a human admin reviews and confirms the price, the client pays a 30% deposit (card, MB WAY or Multibanco via Stripe), and a curated painter does the job. The software is owned by NHIT-DEV. Current goal: version 1.0 in production at `olapinta.pt` (`docs/deploy-production.md`), with the public **Demo** environment on Railway kept at `demo.olapinta.pt` (`docs/deploy-railway.md`) and local development with Aspire.
 
 The full PRD lives in `docs/` (written in Spanish). Read the files a task names before writing code. If code and docs disagree, the docs win until they are updated. Never change a product rule silently: update the doc first, then the code.
 
@@ -18,6 +18,7 @@ The full PRD lives in `docs/` (written in Spanish). Read the files a task names 
 | `docs/architecture.md`, `docs/structure.md`, `docs/stack.md`, `docs/integrations.md` | Architecture, repo layout, stack, Stripe/S3/email/auth details |
 | `docs/plan.md` | Milestones H0–H8 with exit criteria, definition of done, demo seed, demo script |
 | `docs/deploy-railway.md` | The Demo environment on Railway: services, variables, deploy steps |
+| `docs/deploy-production.md` | The Production environment: variables, Resend, Stripe live, domains, bootstrap admins, backups, checks |
 
 Visual reference for screens: design canvas at https://claude.ai/artifact/QXmJ1wZgXMpmRUHx6pHXKz (board names are given in `docs/screens.md`).
 
@@ -68,7 +69,7 @@ cd web && pnpm lint && pnpm typecheck && pnpm test
 cd web && pnpm api:generate                 # regenerate the typed client after API changes
 ```
 
-Local tools: Mailpit UI for emails, MinIO console for files, `/hangfire` (admin only) for jobs, Stripe CLI forwards webhooks to `/api/webhooks/stripe`. Migrations run at startup and demo data is seeded on an empty DB in `Development` and `Demo` (never in `Production`); Admin → Ajustes → "Restablecer datos de demo" resets it with dates relative to today.
+Local tools: Mailpit UI for emails, MinIO console for files, `/hangfire` (admin only) for jobs, Stripe CLI forwards webhooks to `/api/webhooks/stripe`. Migrations run at startup in every environment; demo data is seeded on an empty DB in `Development` and `Demo` (never in `Production`, which gets the base catalog and the `Bootstrap__Admins` accounts); Admin → Ajustes → "Restablecer datos de demo" resets it with dates relative to today.
 
 ## How we work
 
