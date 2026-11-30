@@ -1,5 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Pinta.Modules.Media.Data;
+using Pinta.Modules.Media.Contracts;
+using Pinta.Modules.Payments.Data;
 
 namespace Pinta.Api.IntegrationTests;
 
@@ -52,14 +57,30 @@ public class AdminSessionTests(SecureHost host) : IClassFixture<SecureHost>
         Assert.Equal(HttpStatusCode.Forbidden, (await admin.GetAsync("/hangfire")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/auth/2fa")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/auth/me")).StatusCode);
+        // Endpoints shared with clients do not count the admin role either (seeded file and receipt).
+        var (fileUrl, receiptUrl) = await SeededFileAndReceiptAsync();
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync(fileUrl)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync(receiptUrl)).StatusCode);
 
         await TwoFactor.EnrolAsync(admin);
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync(fileUrl)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync(receiptUrl)).StatusCode);
 
         // The same session goes on, also after the security stamp check (every minute) rebuilds it.
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/admin/jobs")).StatusCode);
         host.Clock.Advance(TimeSpan.FromMinutes(2));
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/admin/jobs")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/hangfire")).StatusCode);
+    }
+
+    private async Task<(string FileUrl, string ReceiptUrl)> SeededFileAndReceiptAsync()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var file = await scope.ServiceProvider.GetRequiredService<MediaDbContext>().Files.AsNoTracking()
+            .FirstAsync(f => f.Confirmed && f.Context != MediaContext.SignedProtocol);
+        var payment = await scope.ServiceProvider.GetRequiredService<PaymentsDbContext>().Payments.AsNoTracking()
+            .FirstAsync(p => p.PaidAt != null && p.ReceiptNumber != null);
+        return ($"/api/media/{file.Id}/url", $"/api/jobs/{payment.JobId}/payments/{payment.Id}/receipt");
     }
 
     [Fact]

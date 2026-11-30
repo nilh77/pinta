@@ -25,11 +25,11 @@ internal static class ReadUrlEndpoint
             .ProducesProblem(StatusCodes.Status404NotFound);
 
     private static async Task<Results<Ok<ReadUrlResponse>, ProblemHttpResult>> HandleAsync(
-        Guid fileId, ClaimsPrincipal user, MediaDbContext db, ObjectStorage storage, IJobAccess jobs, CancellationToken cancellationToken)
+        Guid fileId, ClaimsPrincipal user, MediaDbContext db, ObjectStorage storage, IJobAccess jobs, IAdminAccess admins, CancellationToken cancellationToken)
     {
         var file = await db.Files.AsNoTracking().SingleOrDefaultAsync(f => f.Id == fileId && f.Confirmed, cancellationToken);
         var userId = user.GetUserId();
-        if (file is null || file.Context == MediaContext.SignedProtocol || userId is null || !await MayReadAsync(user, userId.Value, file.JobId, file.Context, jobs, cancellationToken))
+        if (file is null || file.Context == MediaContext.SignedProtocol || userId is null || !await MayReadAsync(user, userId.Value, file.JobId, file.Context, jobs, admins, cancellationToken))
         {
             return ApiProblem.Create(StatusCodes.Status404NotFound, ErrorCodes.NotFound);
         }
@@ -39,14 +39,14 @@ internal static class ReadUrlEndpoint
     }
 
     /// <summary>
-    /// SEC-04: who may read which file here. Admins: any file except signed protocols (those go through the protocol
+    /// SEC-04: who may read which file here. Admins (with two-step verification on, SEC-08): any file except signed protocols (those go through the protocol
     /// endpoints). The job's client: only what their job screen shows them, i.e. their own photos and the painter's
     /// progress and result photos; never incidents, site visits, painter documents or support screenshots.
     /// </summary>
     public static readonly MediaContext[] ClientReadable = [MediaContext.Element, MediaContext.JobGeneral, MediaContext.Progress, MediaContext.Result];
 
     private static async Task<bool> MayReadAsync(
-        ClaimsPrincipal user, Guid userId, Guid? jobId, MediaContext context, IJobAccess jobs, CancellationToken cancellationToken) =>
-        user.IsInRole(RoleNames.Admin)
+        ClaimsPrincipal user, Guid userId, Guid? jobId, MediaContext context, IJobAccess jobs, IAdminAccess admins, CancellationToken cancellationToken) =>
+        admins.Allows(user)
         || (ClientReadable.Contains(context) && jobId is { } id && await jobs.IsClientOfAsync(id, userId, cancellationToken));
 }

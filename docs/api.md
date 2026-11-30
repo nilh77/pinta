@@ -32,8 +32,8 @@ Contrato HTTP de la API de Pinta: convenciones comunes, todos los endpoints por 
 | POST | `/api/auth/reauthenticate` | Sesión | `{ password }` o `{ code }` (app o recuperación): confirma la identidad para las operaciones sensibles de los 10 minutos siguientes (204). Los fallos cuentan para el bloqueo; error → `422 validation_failed` | S1, SEC-08 |
 | GET | `/api/auth/2fa` | Admin (también sin 2FA) | `{ enabled, recoveryCodesLeft }` | S1, SEC-08 |
 | POST | `/api/auth/2fa/setup` | Admin sin 2FA, reautenticado | Clave nueva: `{ sharedKey, authenticatorUri, qrCodeSvg }` (la clave en grupos de 4 para escribirla a mano). Ya activa → `409 invalid_transition` | S1, SEC-08 |
-| POST | `/api/auth/2fa/enable` | Admin sin 2FA, reautenticado | `{ code }` de la app: activa la verificación y devuelve `{ recoveryCodes }` (10, solo esta vez). Código incorrecto → `422 validation_failed` en `code` | S1, SEC-08 |
-| POST | `/api/auth/2fa/recovery-codes` | Admin con 2FA, reautenticado | Sustituye los códigos de recuperación por 10 nuevos y los devuelve | S1, SEC-08 |
+| POST | `/api/auth/2fa/enable` | Admin sin 2FA, reautenticado | `{ code }` de la app: activa la verificación y devuelve `{ codes }` (10 códigos de recuperación, solo esta vez). Código incorrecto → `422 validation_failed` en `code` | S1, SEC-08 |
+| POST | `/api/auth/2fa/recovery-codes` | Admin con 2FA, reautenticado | Sustituye los códigos de recuperación por 10 nuevos y los devuelve en `{ codes }` | S1, SEC-08 |
 | POST | `/api/auth/logout` | Sesión | Cierre de sesión | C5.8 |
 | GET | `/api/auth/providers` | Público | Si el login con Google está configurado | C4.3 |
 | GET | `/api/auth/google?returnUrl=` | Público | Inicia el login con Google (404 si no hay credenciales) | C4.3 |
