@@ -307,6 +307,12 @@ Toda respuesta de error es ProblemDetails con un `code` estable. El frontend tra
 
 Todas las respuestas incluyen `traceId` para cruzarlas con los logs de Serilog.
 
+## Empresa
+
+| Método | Ruta | Uso |
+| --- | --- | --- |
+| GET | `/api/company` | Público. `{ name, taxId, address }` para el pie y las páginas legales (los de A1.6). |
+
 ## Soporte
 
 | Método | Ruta | Uso |

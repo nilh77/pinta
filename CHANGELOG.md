@@ -6,6 +6,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Listo para producción
+
+#### Añadido
+
+- Entorno `Production` (`docs/deploy-production.md`): al arrancar aplica las migraciones, crea el catálogo base si está vacío y las cuentas de admin de `Bootstrap__Admins` sin contraseña (cada socio la crea con «¿Olvidaste tu contraseña?»). Nunca datos de demo ni restablecimiento.
+- Pie en Inicio y en las páginas legales con enlaces a **Termos**, **Privacidade** y **Cookies** (`/{locale}/termos`, `/privacidade`, `/cookies`), los datos de la empresa y el enlace al **Livro de Reclamações**. Los textos se pegan en `web/src/content/legal/index.ts`; mientras falten, la página dice que están en preparación.
+- `GET /api/company`, público, con nombre, NIF y morada de la empresa.
+
+#### Cambiado
+
+- Todos los entornos aplican las migraciones al arrancar (antes, solo `Development` y `Demo`).
+- La Demo pasa a `demo.olapinta.pt` (`docs/deploy-railway.md`).
+
 ### Tickets de soporte
 
 #### Añadido

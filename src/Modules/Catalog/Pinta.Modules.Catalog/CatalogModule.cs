@@ -33,6 +33,7 @@ public static class CatalogModule
     public static IEndpointRouteBuilder MapCatalogEndpoints(this IEndpointRouteBuilder app)
     {
         GetCatalogEndpoint.Map(app);
+        CompanyEndpoint.Map(app);
         PublicCoverageEndpoints.Map(app);
 
         var catalog = app.MapGroup("/api/admin/catalog").WithTags("Admin catalog")

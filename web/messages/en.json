@@ -2130,5 +2130,20 @@
     "thanks": "Thank you for your rating!",
     "already": "Thanks, you already rated this job.",
     "myJobs": "Go to my jobs"
+  },
+  "legal": {
+    "nav": "Legal information",
+    "termos": {
+      "title": "Terms and conditions"
+    },
+    "privacidade": {
+      "title": "Privacy policy"
+    },
+    "cookies": {
+      "title": "Cookie policy"
+    },
+    "complaints": "Complaints book (Livro de Reclamações)",
+    "company": "{name} · NIF {taxId} · {address}",
+    "pending": "This text is being prepared. If you need it, write to us through «Report a problem» or to Pinta's email."
   }
 }

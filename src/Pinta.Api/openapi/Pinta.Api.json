@@ -25,6 +25,26 @@
         }
       }
     },
+    "/api/company": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "operationId": "GetCompany",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/quotes/estimate": {
       "post": {
         "tags": [
@@ -8326,6 +8346,25 @@
         "type": "object",
         "properties": {
           "month": {
+            "type": "string"
+          }
+        }
+      },
+      "CompanyDetails": {
+        "required": [
+          "name",
+          "taxId",
+          "address"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "taxId": {
+            "type": "string"
+          },
+          "address": {
             "type": "string"
           }
         }

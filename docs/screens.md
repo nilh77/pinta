@@ -65,6 +65,11 @@ Reglas comunes a todas las pantallas:
 - **Validaciones**: si `overMax`, no hay rango: se muestra «Este trabajo necesita un presupuesto a medida» y se puede enviar igualmente.
 - **Estados**: el rango nunca se muestra desactualizado; durante el recálculo aparece atenuado.
 
+### Pie y páginas legales (no dibujado)
+
+- **Pie**: en Inicio y en las páginas legales. Enlaces a Termos, Privacidade y Cookies; datos de la empresa (nombre, NIF y morada, de `GET /api/company`, los de Admin › Precios › Empresa) y el enlace obligatorio al **Livro de Reclamações** electrónico (`https://www.livroreclamacoes.pt`).
+- **Rutas**: `/{locale}/termos`, `/{locale}/privacidade` y `/{locale}/cookies`, públicas e indexables. El texto de cada una está en `web/src/content/legal/{termos,privacidade,cookies}.ts`, uno por idioma, en Markdown sencillo (títulos `#`/`##`, párrafos y listas `-`); lo aportan los socios y su asesor. Mientras falte, la página dice que el texto está en preparación y cómo contactar.
+
 ## Cliente · detalles y envío
 
 ### 5 · Fotos y detalles

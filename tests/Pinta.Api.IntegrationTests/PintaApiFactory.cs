@@ -27,6 +27,9 @@ public sealed class PintaApiFactory : WebApplicationFactory<Program>, IAsyncLife
 
     public string EnvironmentName { get; init; } = "Development";
 
+    /// <summary>Extra configuration for one test's own host (e.g. <c>Bootstrap:Admins:0:Email</c> in Production).</summary>
+    public IReadOnlyDictionary<string, string> Settings { get; init; } = new Dictionary<string, string>();
+
     public InMemoryEmailQueue Emails { get; } = new();
 
     public FakeStripe Stripe { get; } = new();
@@ -56,6 +59,11 @@ public sealed class PintaApiFactory : WebApplicationFactory<Program>, IAsyncLife
         // Push on, with a transport that records instead of calling the push services.
         builder.UseSetting("Push:PublicKey", "test-public-key");
         builder.UseSetting("Push:PrivateKey", "test-private-key");
+        foreach (var (key, value) in Settings)
+        {
+            builder.UseSetting(key, value);
+        }
+
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEmailQueue>(Emails);
