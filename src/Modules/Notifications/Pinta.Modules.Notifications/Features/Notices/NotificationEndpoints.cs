@@ -28,7 +28,8 @@ internal sealed class PushSubscriptionRequestValidator : AbstractValidator<PushS
 {
     public PushSubscriptionRequestValidator()
     {
-        RuleFor(r => r.Endpoint).NotEmpty().MaximumLength(1000).Must(e => Uri.TryCreate(e, UriKind.Absolute, out var uri) && uri.Scheme == "https");
+        // SEC-01: only the browsers' push services; any other URL would make the server connect there.
+        RuleFor(r => r.Endpoint).NotEmpty().MaximumLength(1000).Must(Push.PushServices.IsAllowed).WithMessage("Not a known push service.");
         RuleFor(r => r.P256dh).NotEmpty().MaximumLength(200);
         RuleFor(r => r.Auth).NotEmpty().MaximumLength(100);
     }
@@ -106,6 +107,14 @@ internal static class NotificationEndpoints
         var existing = await db.PushSubscriptions.SingleOrDefaultAsync(s => s.Endpoint == request.Endpoint, cancellationToken);
         if (existing is null)
         {
+            // A cap per user: the oldest devices make room for the new one.
+            var mine = await db.PushSubscriptions.Where(s => s.UserId == userId).OrderBy(s => s.CreatedAt).Select(s => s.Id).ToListAsync(cancellationToken);
+            if (mine.Count >= Push.PushServices.MaxPerUser)
+            {
+                var drop = mine.Take(mine.Count - Push.PushServices.MaxPerUser + 1).ToList();
+                await db.PushSubscriptions.Where(s => drop.Contains(s.Id)).ExecuteDeleteAsync(cancellationToken);
+            }
+
             db.PushSubscriptions.Add(new PushSubscription
             {
                 UserId = userId,

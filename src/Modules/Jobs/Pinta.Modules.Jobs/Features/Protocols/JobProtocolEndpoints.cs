@@ -205,6 +205,13 @@ internal static class JobProtocolEndpoints
             return JobProblems.NotFound();
         }
 
+        // SEC-03: a file is the evidence of one signature only.
+        var other = stage == ProtocolStage.Start ? ProtocolStage.Delivery : ProtocolStage.Start;
+        if (fileIds.Intersect(protocol.FileIdsFor(other)).Any())
+        {
+            return ApiProblem.Validation(new Dictionary<string, string[]> { ["fileIds"] = ["These files are already the other signature."] });
+        }
+
         var files = fileIds.Length == 0
             ? []
             : await media.ConfirmOwnedAsync(fileIds, userId, id, null, MediaContext.SignedProtocol, ct);

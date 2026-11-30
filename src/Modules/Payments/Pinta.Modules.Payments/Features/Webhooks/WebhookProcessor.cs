@@ -57,6 +57,13 @@ internal sealed class WebhookProcessor(
             return;
         }
 
+        // SEC-09: the intent must be for exactly what Pinta asked; otherwise the payment stays pending for the admins.
+        if (intent.Amount != Money.ToCents(payment.Amount) || !string.Equals(intent.Currency, "eur", StringComparison.OrdinalIgnoreCase))
+        {
+            logger.LogError("Stripe intent for payment {PaymentId} does not match: {Amount} {Currency}", payment.Id, intent.Amount, intent.Currency);
+            return;
+        }
+
         var now = clock.GetUtcNow();
         payment.Status = PaymentStatus.Succeeded;
         payment.Method = PaymentRules.FromStripeType(await stripe.GetPaidMethodTypeAsync(intent.Id, cancellationToken)) ?? payment.Method;

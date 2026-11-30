@@ -67,8 +67,8 @@ public class NotificationTests(PintaApiFactory factory)
     {
         var (ana, anaId) = await UserAsync(locale: "es");
         var key = await (await ana.GetAsync("/api/push/public-key")).ReadJsonAsync();
-        var phone = $"https://push.example/{Guid.NewGuid()}";
-        var laptop = $"https://push.example/{Guid.NewGuid()}";
+        var phone = $"https://fcm.googleapis.com/fcm/send/{Guid.NewGuid()}";
+        var laptop = $"https://fcm.googleapis.com/fcm/send/{Guid.NewGuid()}";
         var invalid = await ana.PostAsJsonAsync("/api/push/subscriptions", new { endpoint = "http://insecure.example", p256dh = "k", auth = "a" }, ApiClient.Json);
         foreach (var endpoint in new[] { phone, laptop, phone })
         {
@@ -97,11 +97,47 @@ public class NotificationTests(PintaApiFactory factory)
             (payload.GetProperty("title").GetString(), payload.GetProperty("body").GetString(), payload.GetProperty("url").GetString()));
     }
 
+    [Theory]
+    [InlineData("https://internal.railway.internal/hook")]
+    [InlineData("https://169.254.169.254/latest/meta-data")]
+    [InlineData("https://fcm.googleapis.com.attacker.example/x")]
+    [InlineData("https://fcm.googleapis.com:8443/fcm/send/x")]
+    [InlineData("https://user@fcm.googleapis.com/fcm/send/x")]
+    [InlineData("http://fcm.googleapis.com/fcm/send/x")]
+    public async Task SEC_01_push_endpoints_outside_the_browsers_push_services_are_rejected(string endpoint)
+    {
+        var (ana, _) = await UserAsync();
+        var response = await ana.PostAsJsonAsync("/api/push/subscriptions", new { endpoint, p256dh = "BKey", auth = "secret" }, ApiClient.Json);
+        await ProblemAssert.HasCodeAsync(response, HttpStatusCode.UnprocessableEntity, "validation_failed");
+    }
+
+    [Theory]
+    [InlineData("https://fcm.googleapis.com/fcm/send/abc")]
+    [InlineData("https://updates.push.services.mozilla.com/wpush/v2/abc")]
+    [InlineData("https://web.push.apple.com/QAbc")]
+    [InlineData("https://wns2-db5p.notify.windows.com/w/?token=abc")]
+    public void SEC_01_the_browsers_push_services_are_allowed(string endpoint) =>
+        Assert.True(Pinta.Modules.Notifications.Features.Push.PushServices.IsAllowed(endpoint));
+
+    [Fact]
+    public async Task SEC_01_a_user_keeps_at_most_ten_devices()
+    {
+        var (ana, anaId) = await UserAsync();
+        for (var i = 0; i < 12; i++)
+        {
+            (await ana.PostAsJsonAsync("/api/push/subscriptions",
+                new { endpoint = $"https://fcm.googleapis.com/fcm/send/{Guid.NewGuid()}", p256dh = "BKey", auth = "secret" }, ApiClient.Json)).EnsureSuccessStatusCode();
+        }
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        Assert.Equal(10, await scope.ServiceProvider.GetRequiredService<NotificationsDbContext>().PushSubscriptions.CountAsync(s => s.UserId == anaId));
+    }
+
     [Fact]
     public async Task Turning_push_off_removes_only_this_device()
     {
         var (ana, anaId) = await UserAsync();
-        var endpoint = $"https://push.example/{Guid.NewGuid()}";
+        var endpoint = $"https://fcm.googleapis.com/fcm/send/{Guid.NewGuid()}";
         await ana.PostAsJsonAsync("/api/push/subscriptions", new { endpoint, p256dh = "BKey", auth = "secret" }, ApiClient.Json);
 
         var removed = await ana.DeleteAsync($"/api/push/subscriptions?endpoint={Uri.EscapeDataString(endpoint)}");

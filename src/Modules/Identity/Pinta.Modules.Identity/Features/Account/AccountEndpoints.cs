@@ -16,12 +16,16 @@ using Pinta.SharedKernel.Http;
 namespace Pinta.Modules.Identity.Features.Account;
 
 /// <summary>Screen 12 (C5.8): the client's own data; the invoice details are the defaults proposed in new requests.</summary>
+/// <param name="NewEmail">SEC-08: an email change waiting for the link sent to that address; <paramref name="Email"/> is still the account's.</param>
+/// <param name="HasPassword">Without a password (Google only) the email cannot be changed.</param>
 public sealed record AccountProfile(
     string Name, string Email, bool EmailConfirmed, string? Phone, Locale Locale, string? TaxId, string? CompanyName, bool MarketingConsent,
-    DateTimeOffset? DeletionRequestedAt);
+    DateTimeOffset? DeletionRequestedAt, string? NewEmail, bool HasPassword);
 
+/// <param name="CurrentPassword">Required only when <paramref name="Email"/> is a new address (SEC-08).</param>
 public sealed record UpdateAccountRequest(
-    string Name, string Email, string Phone, Locale Locale, string? TaxId, string? CompanyName, bool MarketingConsent);
+    string Name, string Email, string Phone, Locale Locale, string? TaxId, string? CompanyName, bool MarketingConsent,
+    string? CurrentPassword = null);
 
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
@@ -64,7 +68,7 @@ internal static class AccountEndpoints
         var admin = app.MapGroup("/api/admin/deletion-requests").WithTags("Admin settings")
             .RequireAuthorization(policy => policy.RequireRole(RoleNames.Admin));
         admin.MapGet("", ListAsync).WithName("ListDeletionRequests");
-        admin.MapPost("/{userId:guid}/execute", ExecuteAsync).WithName("ExecuteAccountDeletion")
+        admin.MapPost("/{userId:guid}/execute", ExecuteAsync).RequireRecentAuthentication().WithName("ExecuteAccountDeletion")
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
     }
 
@@ -74,9 +78,14 @@ internal static class AccountEndpoints
         return user is null ? ApiProblem.Create(StatusCodes.Status401Unauthorized, ErrorCodes.Unauthenticated) : TypedResults.Ok(ToProfile(user));
     }
 
-    /// <summary>A new email has to be confirmed again; a taken one is <c>email_taken</c>.</summary>
+    /// <summary>
+    /// SEC-08: a new email needs the current password and stays in <see cref="User.NewEmail"/> until the link sent to it is
+    /// opened (the current address is told). The current email cancels a pending change; the pending one again changes
+    /// nothing. A taken address is <c>email_taken</c>.
+    /// </summary>
     private static async Task<Results<Ok<AccountProfile>, ProblemHttpResult>> UpdateAsync(
-        UpdateAccountRequest request, HttpContext http, UserManager<User> users, ConfirmationEmailSender confirmation, CancellationToken cancellationToken)
+        UpdateAccountRequest request, HttpContext http, UserManager<User> users, SignInManager<User> signIn, EmailChangeSender emailChange,
+        CancellationToken cancellationToken)
     {
         var user = await users.GetUserAsync(http.User);
         if (user is null)
@@ -85,10 +94,26 @@ internal static class AccountEndpoints
         }
 
         var email = request.Email.Trim();
-        var emailChanged = !string.Equals(email, user.Email, StringComparison.OrdinalIgnoreCase);
-        if (emailChanged && await users.FindByEmailAsync(email) is not null)
+        var isCurrent = string.Equals(email, user.Email, StringComparison.OrdinalIgnoreCase);
+        var emailChanged = !isCurrent && !string.Equals(email, user.NewEmail, StringComparison.OrdinalIgnoreCase);
+        if (emailChanged)
         {
-            return ApiProblem.Create(StatusCodes.Status409Conflict, ErrorCodes.EmailTaken);
+            if (await users.FindByEmailAsync(email) is not null)
+            {
+                return ApiProblem.Create(StatusCodes.Status409Conflict, ErrorCodes.EmailTaken);
+            }
+
+            if (!await users.HasPasswordAsync(user))
+            {
+                return ApiProblem.Validation(new Dictionary<string, string[]> { ["currentPassword"] = ["This account has no password: set one before changing the email."] });
+            }
+
+            // Wrong passwords count towards the lockout, as at login.
+            if (string.IsNullOrEmpty(request.CurrentPassword)
+                || !(await signIn.CheckPasswordSignInAsync(user, request.CurrentPassword, lockoutOnFailure: true)).Succeeded)
+            {
+                return ApiProblem.Validation(new Dictionary<string, string[]> { ["currentPassword"] = ["The current password is not correct."] });
+            }
         }
 
         user.Name = request.Name.Trim();
@@ -99,9 +124,11 @@ internal static class AccountEndpoints
         user.MarketingConsent = request.MarketingConsent;
         if (emailChanged)
         {
-            user.Email = email;
-            user.UserName = email;
-            user.EmailConfirmed = false;
+            user.NewEmail = email;
+        }
+        else if (isCurrent)
+        {
+            user.NewEmail = null;
         }
 
         var saved = await users.UpdateAsync(user);
@@ -112,7 +139,7 @@ internal static class AccountEndpoints
 
         if (emailChanged)
         {
-            await confirmation.SendAsync(user, cancellationToken);
+            await emailChange.SendAsync(user, email, cancellationToken);
         }
 
         return TypedResults.Ok(ToProfile(user));
@@ -138,7 +165,13 @@ internal static class AccountEndpoints
             return ApiProblem.Validation(new Dictionary<string, string[]> { ["newPassword"] = [.. changed.Errors.Select(e => e.Description)] });
         }
 
-        // The security stamp changed: keep this session signed in, the others end.
+        // The security stamp changed, which also voids a pending email change link: keep this session signed in, the others end.
+        if (user.NewEmail is not null)
+        {
+            user.NewEmail = null;
+            await users.UpdateAsync(user);
+        }
+
         await signIn.RefreshSignInAsync(user);
         return TypedResults.NoContent();
     }
@@ -216,6 +249,7 @@ internal static class AccountEndpoints
         var anonymous = $"deleted-{user.Id:N}@anonymous.invalid";
         await emailLog.AnonymizeRecipientAsync(user.Email!, anonymous, cancellationToken);
         user.Name = "—";
+        user.NewEmail = null;
         user.Email = anonymous;
         user.UserName = anonymous;
         user.EmailConfirmed = false;
@@ -231,5 +265,6 @@ internal static class AccountEndpoints
     }
 
     private static AccountProfile ToProfile(User u) =>
-        new(u.Name, u.Email!, u.EmailConfirmed, u.PhoneNumber, u.Locale, u.TaxId, u.CompanyName, u.MarketingConsent, u.DeletionRequestedAt);
+        new(u.Name, u.Email!, u.EmailConfirmed, u.PhoneNumber, u.Locale, u.TaxId, u.CompanyName, u.MarketingConsent, u.DeletionRequestedAt,
+            u.NewEmail, u.PasswordHash is not null);
 }

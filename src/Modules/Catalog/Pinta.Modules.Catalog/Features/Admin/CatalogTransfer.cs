@@ -83,7 +83,7 @@ internal static class CatalogTransfer
     public static void Map(RouteGroupBuilder catalog)
     {
         catalog.MapGet("/export", ExportAsync).WithName("ExportCatalog");
-        catalog.MapPost("/import", ImportAsync).WithValidation<CatalogFileDto>().WithName("ImportCatalog");
+        catalog.MapPost("/import", ImportAsync).RequireRecentAuthentication().WithValidation<CatalogFileDto>().WithName("ImportCatalog");
     }
 
     private static async Task<Ok<CatalogFileDto>> ExportAsync(CatalogDbContext db, TimeProvider clock, CancellationToken cancellationToken)

@@ -101,7 +101,7 @@ Cada push a la rama conectada redespliega el servicio cuyos archivos cambian (wa
 
 - `https://<web>/pt` abre a 390 px y a 1440 px; `https://<web>/api/catalog` responde JSON.
 - Cotizar con fotos (suben a MinIO), crear la cuenta y confirmar el email desde Mailtrap.
-- Entrar como `nathan@demo.pinta.pt` con `Seed__DemoPassword`, revisar la solicitud y confirmar el precio.
+- Entrar como `nathan@demo.pinta.pt` con `Seed__DemoPassword` (la primera vez pide configurar la verificación en dos pasos, SEC-08; «Restablecer datos de demo» la conserva), revisar la solicitud y confirmar el precio.
 - Como cliente, aceptar y pagar la señal con la tarjeta `4242 4242 4242 4242`: el webhook aparece con 200 en Stripe y el trabajo pasa a señal pagada; el email del pago está en Mailtrap.
 - Ajustes → «Restablecer datos de demo» deja el guion listo otra vez; `/hangfire` solo abre como admin.
 

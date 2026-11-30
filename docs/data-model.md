@@ -175,6 +175,7 @@ erDiagram
     text contexto
     text tipo
     text clave_storage
+    text sha256
     bool confirmado
   }
   PINTOR {
@@ -199,6 +200,8 @@ erDiagram
     uuid id PK
     text email
     bool email_confirmado
+    text email_nuevo
+    bool doble_factor
     text nombre
     text telefono
     text idioma
@@ -206,7 +209,7 @@ erDiagram
   }
 ```
 
-- **Usuario** es el usuario de ASP.NET Core Identity, ampliado con nombre, teléfono e idioma. Las tablas internas de Identity (roles, logins externos, tokens) no se muestran.
+- **Usuario** es el usuario de ASP.NET Core Identity, ampliado con nombre, teléfono e idioma. Las tablas internas de Identity (roles, logins externos, tokens) no se muestran. Desde 2026-11-30 (SEC-08): `email_nuevo` (`new_email`) guarda el email pedido en un cambio hasta que se confirma desde ese buzón, y `doble_factor` es el `two_factor_enabled` de Identity; la clave TOTP y los códigos de recuperación que quedan van en `identity.user_tokens`.
 - **Archivo.contexto** distingue fotos del cliente, de la visita técnica y del resultado final.
 - **Trabajo.estado** solo cambia a través de la máquina de estados, que escribe cada cambio en el historial.
 - **Actividad del trabajo** guarda cuándo se hizo algo por última vez con el trabajo, para ordenar la lista del admin (A3.1). Cuenta como actividad un cambio de estado, una oferta o la respuesta del pintor, una incidencia, las fotos de avance, el borrador de precio guardado, una pregunta del cliente y los pagos que cambian el estado. Va en una tabla aparte para que esas escrituras no choquen con el control de concurrencia del trabajo.
@@ -324,6 +327,10 @@ Esquema `support` (módulo Support, T1.1–A6.1):
 
 - `support.tickets`: `id`, `user_id` (referencia a Identity, sin FK), `role` (`client` o `painter` al enviarlo), `status` (`open`, `closed`), `page` (≤500), `user_agent` (≤500), `screenshot_file_id` (Media, sin FK), `created_at`, `updated_at`, `closed_at`. Índices por `status, created_at` y por `user_id, created_at` (límite diario).
 - `support.ticket_messages`: `id`, `ticket_id` (FK), `author_id`, `from_staff` (bool), `text` (≤2000), `created_at`. El primer mensaje es la descripción del usuario.
+
+## Archivos confirmados
+
+Al confirmar una subida propia (fotos del pintor, documentos, protocolo, capturas de soporte), el servidor copia el archivo a `sealed/…`, una clave que ninguna URL de subida cubre, borra el original y guarda su SHA-256 en `media.files.sha256` (SEC-03). Así nadie puede sustituir el contenido con la URL de subida mientras siga vigente, y el hash permite comprobar después que es el mismo. Un archivo del protocolo solo cuenta para una de sus dos firmas.
 
 ## Valoraciones
 

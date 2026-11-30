@@ -49,7 +49,7 @@ internal static class PayoutEndpoints
         var admin = app.MapGroup("/api/admin/payouts").WithTags("Admin finance")
             .RequireAuthorization(policy => policy.RequireRole(RoleNames.Admin));
         admin.MapGet("", AdminAsync).WithName("ListPayouts");
-        admin.MapPost("/{id:guid}/mark-paid", MarkPaidAsync).WithValidation<MarkPaidRequest>().WithName("MarkPayoutPaid")
+        admin.MapPost("/{id:guid}/mark-paid", MarkPaidAsync).RequireRecentAuthentication().WithValidation<MarkPaidRequest>().WithName("MarkPayoutPaid")
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
     }
 

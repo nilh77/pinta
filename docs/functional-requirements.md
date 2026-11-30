@@ -144,6 +144,7 @@ La numeración de C3–C4 se ha revisado respecto a la Fase 3, porque la estimac
 **C5.8 · Cuenta.** Como cliente quiero gestionar mis datos.
 
 - Puede editar nombre, teléfono, idioma, datos de facturación y avisos por email.
+- Puede cambiar su email dando la contraseña actual: el email actual sigue valiendo hasta que abre el enlace enviado al nuevo (48 h), y el actual recibe un aviso del cambio pedido. Al confirmarlo se cierran sus demás sesiones (SEC-08).
 - Puede cerrar sesión.
 - Puede pedir la supresión de su cuenta: los admins reciben el aviso y la ejecutan desde Ajustes; entonces sus datos personales se anonimizan, sus trabajos activos se cancelan con la política habitual y los registros contables se conservan.
 
@@ -281,6 +282,10 @@ Decisión de 2026-11-30: clientes y pintores reportan errores desde la app; el a
 - Dados 5 intentos fallidos, entonces la cuenta se bloquea 15 minutos.
 - Cuando pide recuperar la contraseña, entonces recibe un enlace válido 2 horas; la respuesta es la misma exista o no el email.
 - Dado un rol sin permiso o un recurso ajeno, entonces la API responde 403 o 404 sin revelar si el recurso existe.
+- Dado un admin con la verificación en dos pasos activa, cuando da su contraseña correcta, entonces se le pide el código de la app o uno de recuperación, que solo vale una vez; sin código no hay sesión (SEC-08).
+- Dado un admin sin la verificación en dos pasos, cuando entra, entonces solo puede configurarla: el resto del área admin responde `403 two_factor_setup_required`. Al activarla ve 10 códigos de recuperación una sola vez.
+- Dada una operación sensible del admin (anonimizar una cuenta, restablecer la demo, importar el catálogo, marcar pagado a un pintor o cancelar con reembolso) sin contraseña ni código en los últimos 10 minutos, entonces la API responde `403 reauthentication_required` y la web pide confirmarlo antes de repetirla.
+- Una sesión de admin termina 12 horas después del login aunque se use; las de clientes y pintores duran 14 días renovables.
 
 **S2 · Emails.** Cuando ocurre cada evento de la tabla de emails (Integraciones, 5.4), entonces se encola un email en el idioma del destinatario, con reintentos hasta 5 veces, y queda registrado. Un fallo de envío nunca deshace la operación que lo originó.
 

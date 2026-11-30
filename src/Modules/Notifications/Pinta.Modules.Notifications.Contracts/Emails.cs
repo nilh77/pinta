@@ -14,6 +14,12 @@ public abstract record Email(string To, Locale Locale)
 /// <summary>Email confirmation link after registration (C4.5).</summary>
 public sealed record ConfirmEmailEmail(string To, Locale Locale, string Name, string ConfirmationUrl) : Email(To, Locale);
 
+/// <summary>SEC-08: the link that confirms a new email, sent to the new address (valid 48 h).</summary>
+public sealed record EmailChangeEmail(string To, Locale Locale, string Name, string ConfirmationUrl) : Email(To, Locale);
+
+/// <summary>SEC-08: the current address learns that a change to <see cref="NewEmail"/> was asked for.</summary>
+public sealed record EmailChangeRequestedEmail(string To, Locale Locale, string Name, string NewEmail) : Email(To, Locale);
+
 /// <summary>
 /// The request was received (C4.4): code, area and range, and the confirmation link when the email is not confirmed yet
 /// (the request waits in "pending email" until then).

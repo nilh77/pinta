@@ -81,6 +81,11 @@ namespace Pinta.Modules.Media.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("quote_element_id");
 
+                    b.Property<string>("Sha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sha256");
+
                     b.Property<long>("SizeBytes")
                         .HasColumnType("bigint")
                         .HasColumnName("size_bytes");

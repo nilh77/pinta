@@ -43,6 +43,29 @@ public class PaymentTests(PintaApiFactory factory)
         (await (await job.Client.GetAsync($"/api/jobs/{job.JobId}")).ReadJsonAsync()).GetProperty("status").GetString()!;
 
     [Fact]
+    public async Task SEC_09_an_intent_for_another_amount_or_currency_does_not_pay_the_deposit()
+    {
+        var job = await TestJobs.SendAsync(factory);
+        await TestReview.ConfirmAsync(factory, job.JobId);
+        var intent = TestPayments.IntentId(await (await TestPayments.CreateAsync(job.Client, job.JobId)).ReadJsonAsync());
+
+        var cheaper = await FakeStripe.SendAsync(factory.CreateClient(), "payment_intent.succeeded", FakeStripe.Succeeded(intent, 100));
+        var dollars = await FakeStripe.SendAsync(factory.CreateClient(), "payment_intent.succeeded",
+            new { id = intent, @object = "payment_intent", amount = 14768, currency = "usd", status = "succeeded" });
+
+        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (cheaper.StatusCode, dollars.StatusCode));
+        Assert.Equal("quoted", await StatusAsync(job));
+    }
+
+    [Fact]
+    public async Task SEC_09_a_webhook_without_signature_is_rejected_before_reading_it()
+    {
+        using var content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json");
+        var response = await factory.CreateClient().PostAsync("/api/webhooks/stripe", content);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task C5_3_S4_TC01_deposit_moves_the_job_only_after_the_webhook_and_a_replay_changes_nothing()
     {
         var job = await TestJobs.SendAsync(factory);

@@ -48,7 +48,7 @@ export function trackSession(path: string, status: number) {
     sessionSeen = false;
     return expired;
   }
-  if (path === "/api/auth/me" || path === "/api/auth/login" || path === "/api/auth/register") {
+  if (path === "/api/auth/me" || path === "/api/auth/login" || path === "/api/auth/login/2fa" || path === "/api/auth/register") {
     sessionSeen = status >= 200 && status < 300;
   }
   return false;
@@ -61,24 +61,51 @@ export function onSessionExpired(listener: () => void) {
   };
 }
 
+type Reauthenticate = () => Promise<boolean>;
+let reauthenticate: Reauthenticate | null = null;
+
+/**
+ * Global state «Confirmar identidad» (SEC-08, docs/screens.md): a sensitive operation answered with 403
+ * `reauthentication_required` asks the handler (the dialog) for the password or a code, and when it resolves true the
+ * same request is sent again, so the caller sees the operation's own answer.
+ */
+export function onReauthenticationRequired(handler: Reauthenticate) {
+  reauthenticate = handler;
+  return () => {
+    if (reauthenticate === handler) reauthenticate = null;
+  };
+}
+
+/** A copy of each request that changes data, taken before its body is sent, to replay it after a confirmation. */
+const replays = new Map<string, Request>();
+
 const headers: Middleware = {
-  async onRequest({ request }) {
+  async onRequest({ request, id }) {
     request.headers.set("Accept-Language", language);
     if (!SAFE_METHODS.has(request.method)) {
       request.headers.set(XSRF_HEADER, await antiforgeryToken());
+      replays.set(id, request.clone());
     }
     return request;
   },
-  async onResponse({ request, response }) {
+  async onResponse({ request, response, id }) {
+    const replay = replays.get(id);
+    replays.delete(id);
     if (trackSession(new URL(request.url, "http://localhost").pathname, response.status)) {
       expiredListeners.forEach((listener) => listener());
     }
     if (response.status === 403) {
-      // A stale token (e.g. the session expired) is replaced on the next attempt.
       const body = await response.clone().json().catch(() => null);
+      // A stale token (e.g. the session expired) is replaced on the next attempt.
       if (body?.code === "antiforgery_failed") resetAntiforgeryToken();
+      if (body?.code === "reauthentication_required" && replay && reauthenticate && (await reauthenticate())) {
+        return fetch(replay);
+      }
     }
     return response;
+  },
+  onError({ id }) {
+    replays.delete(id);
   },
 };
 

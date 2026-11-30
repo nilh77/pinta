@@ -76,8 +76,15 @@ if (!OpenApiGeneration.IsRunning)
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    // SEC-06: one hop (the web app) and, when ForwardedHeaders:KnownNetworks lists them (CIDRs separated by commas, e.g.
+    // Railway's private network), only from those addresses. Unset, any source is trusted, as the API is not public.
+    options.ForwardLimit = 1;
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
+    foreach (var cidr in (builder.Configuration["ForwardedHeaders:KnownNetworks"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    {
+        options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(cidr));
+    }
 });
 
 var app = builder.Build();

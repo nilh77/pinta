@@ -1,6 +1,6 @@
 // Pinta service worker (docs/screens.md, PWA): caches the app shell and its texts, never the API.
 // Static build files and icons are cache-first; pages are network-first with the cached copy as the offline fallback.
-const VERSION = "pinta-v3";
+const VERSION = "pinta-v4";
 const LANDINGS = ["/pt", "/es", "/en"];
 
 self.addEventListener("install", (event) => {
@@ -44,10 +44,14 @@ async function cacheFirst(request) {
   return response;
 }
 
+// SEC-07: pages that carry a token or personal parameters (rating links, password reset, email confirmation,
+// invitations) are never kept: anything with a query string, and the rating pages whose token is in the path.
+const isPrivatePage = (url) => url.search !== "" || /^\/(pt|es|en)\/valorar\//.test(url.pathname);
+
 async function networkFirst(request, url) {
   try {
     const response = await fetch(request);
-    if (response.ok && response.type === "basic") (await caches.open(VERSION)).put(request, response.clone());
+    if (response.ok && response.type === "basic" && !isPrivatePage(url)) (await caches.open(VERSION)).put(request, response.clone());
     return response;
   } catch {
     const locale = LANDINGS.find((path) => url.pathname === path || url.pathname.startsWith(`${path}/`)) ?? "/pt";

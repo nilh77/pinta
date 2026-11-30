@@ -72,6 +72,12 @@ internal sealed class WebPushTransport(HttpClient http, PushOptions options) : I
 
     public async Task<PushOutcome> SendAsync(PushSubscription subscription, string payload, CancellationToken cancellationToken)
     {
+        // SEC-01: a subscription saved before the allowlist, or edited in the database, is never called; it is dropped.
+        if (!PushServices.IsAllowed(subscription.Endpoint))
+        {
+            return PushOutcome.Gone;
+        }
+
         var target = new Lib.Net.Http.WebPush.PushSubscription { Endpoint = subscription.Endpoint };
         target.SetKey(PushEncryptionKeyName.P256DH, subscription.P256dh);
         target.SetKey(PushEncryptionKeyName.Auth, subscription.Auth);

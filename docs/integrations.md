@@ -10,10 +10,13 @@ La autenticación es propia, con ASP.NET Core Identity, para no depender de un s
 
 | Pieza | Diseño |
 | --- | --- |
-| Sesión | Cookie HttpOnly, Secure, SameSite=Lax; token antiforgery en las peticiones que modifican datos |
-| Login | Email y contraseña, o Google (login externo de Identity) |
+| Sesión | Cookie HttpOnly, Secure, SameSite=Lax; token antiforgery en las peticiones que modifican datos. Clientes y pintores: 14 días que se renuevan con el uso. Admins: 12 horas desde el login, sin renovación (SEC-08, decisión de 2026-11-30) |
+| Login | Email y contraseña, o Google (login externo de Identity). Un login de Google se une a la cuenta con el mismo email solo si no es de admin; si esa cuenta nunca confirmó su email, antes se le quitan la contraseña y las sesiones, porque Google acaba de probar quién es el dueño (SEC-02, decisión de 2026-11-30) |
 | Confirmación de email | Se puede enviar la solicitud sin confirmar; el admin no la revisa hasta que el email está confirmado |
-| Recuperación | Restablecer contraseña por email |
+| Verificación en dos pasos | TOTP (RFC 6238, 6 dígitos, 30 s) con cualquier app de autenticación. **Obligatoria para admins** (SEC-08, decisión de 2026-11-30): un admin sin ella entra, pero el resto del área admin y `/hangfire` responden `403 two_factor_setup_required` hasta que la activa. Se activa con el QR o la clave manual y un primer código; entonces se muestran una sola vez 10 códigos de recuperación de un solo uso, que se pueden regenerar. No se puede desactivar. Si un socio pierde la app y los códigos, se restablece en la base (`two_factor_enabled = false` y su `AuthenticatorKey` en `identity.user_tokens`) y la configura de nuevo al entrar. Los fallos de código cuentan para el bloqueo de 5 intentos. Clientes y pintores no la usan. Solo los tests la desactivan (`Identity:AdminTwoFactorRequired=false`); en Production se ignora |
+| Reautenticación | Las operaciones sensibles del admin exigen contraseña o código de la app dados en los últimos 10 minutos (el login cuenta): anonimizar una cuenta, restablecer la demo, importar el catálogo, marcar pagado a un pintor y cancelar un trabajo con reembolso (por «Cancelar» o por el cambio de estado manual). Si no, `403 reauthentication_required`; la web pide la contraseña o el código en un diálogo (`POST /api/auth/reauthenticate`) y repite la operación |
+| Recuperación | Restablecer contraseña por email. Nunca abre sesión |
+| Cambio de email | Pide la contraseña actual (una cuenta sin contraseña, solo con Google, no puede cambiarlo). El email actual sigue valiendo para entrar y recibir avisos hasta que se abre el enlace enviado al nuevo (válido 48 h); el actual recibe un aviso del cambio pedido. Al confirmarlo se cierran las demás sesiones |
 | Roles | Cliente (al registrarse), Pintor (solo por invitación, enlace válido 72 h), Admin (semilla: los dos socios, mismos permisos) |
 | Protección | Bloqueo tras 5 intentos fallidos; claves de Data Protection guardadas en PostgreSQL |
 | Autorización | Políticas por rol y comprobación por recurso: un cliente solo ve sus trabajos; un pintor solo los asignados |
@@ -27,7 +30,7 @@ Un solo proveedor cubre los tres métodos de pago de la demo: tarjeta, MB WAY y 
 | --- | --- |
 | Interfaz | Payment Element de Stripe incrustado en la pantalla de pago |
 | Importe | Calculado siempre en el servidor, en céntimos y en EUR |
-| Confirmación | Solo por webhook (`payment_intent.succeeded` / `payment_failed`), con firma verificada y tabla de eventos contra repeticiones |
+| Confirmación | Solo por webhook (`payment_intent.succeeded` / `payment_failed`), con firma verificada y tabla de eventos contra repeticiones. Sin cabecera de firma se rechaza antes de leer el cuerpo (máximo 256 KB); una clave live solo acepta eventos live y una de test solo de test; un intent con otro importe o moneda que el pago esperado no lo marca como pagado y queda en el log (SEC-09) |
 | Webhooks en local | Stripe CLI (`stripe listen`), arrancado por Aspire |
 | Reembolsos | Por API con la política de cancelación aplicada en el servidor |
 | Disputas | Se escucha `charge.dispute.created` y se avisa al admin |
@@ -87,6 +90,8 @@ Las plantillas son componentes Razor renderizados a HTML, en el idioma del usuar
 | Nueva asignación | Pintor | Al ofrecerle un trabajo |
 | Nueva solicitud y rechazos | Admin | Nueva solicitud; pintor rechaza |
 | Recuperar contraseña | Todos | A petición |
+| Confirmar el email nuevo | Cliente (email nuevo) | Al pedir un cambio de email |
+| Cambio de email pedido | Cliente (email actual) | Al pedir un cambio de email |
 
 **Idiomas.**
 
@@ -109,6 +114,7 @@ Desde 2026-11-17, además de los emails, cada evento importante crea un **aviso*
   - El aviso se guarda en la misma operación que lo origina (`notifications.notifications`).
   - El push se envía después, en Hangfire, con 5 reintentos. Un fallo nunca deshace la operación.
   - Las suscripciones que el servicio de push da por caducadas (404 o 410) se borran.
+  - **Solo los servicios de push de los navegadores** (SEC-01): `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `*.push.apple.com` y `*.notify.windows.com`, por HTTPS y puerto estándar, sin seguir redirecciones. Otra URL se rechaza al suscribirse (422) y, si ya estaba guardada, se borra sin llamarla. Máximo 10 dispositivos por usuario: el más antiguo deja sitio al nuevo.
 - **Web Push estándar.**
   - Con claves VAPID: `Push__PublicKey`, `Push__PrivateKey` y `Push__Subject` (un `mailto:` o `https:` de contacto; un email sin `mailto:` se completa solo, y un valor no válido se cambia por `mailto:hello@pinta.pt`). En local van en `dotnet user-secrets`; en el entorno Demo, en las variables de Railway.
   - Sin claves, el push queda desactivado y la campanita funciona igual.

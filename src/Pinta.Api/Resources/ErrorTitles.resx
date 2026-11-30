@@ -31,4 +31,8 @@
   <data name="rate_limited" xml:space="preserve"><value>Demasiados pedidos</value></data>
   <data name="payment_provider_error" xml:space="preserve"><value>Erro do fornecedor de pagamentos</value></data>
   <data name="internal_error" xml:space="preserve"><value>Erro inesperado</value></data>
+  <data name="two_factor_required" xml:space="preserve"><value>Falta o código de verificação</value></data>
+  <data name="invalid_two_factor_code" xml:space="preserve"><value>Código de verificação incorreto</value></data>
+  <data name="two_factor_setup_required" xml:space="preserve"><value>Ative a verificação em dois passos</value></data>
+  <data name="reauthentication_required" xml:space="preserve"><value>Confirme a sua identidade</value></data>
 </root>

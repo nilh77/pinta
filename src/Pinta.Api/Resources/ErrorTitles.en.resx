@@ -31,4 +31,8 @@
   <data name="rate_limited" xml:space="preserve"><value>Too many requests</value></data>
   <data name="payment_provider_error" xml:space="preserve"><value>Payment provider error</value></data>
   <data name="internal_error" xml:space="preserve"><value>Unexpected error</value></data>
+  <data name="two_factor_required" xml:space="preserve"><value>Verification code required</value></data>
+  <data name="invalid_two_factor_code" xml:space="preserve"><value>Incorrect verification code</value></data>
+  <data name="two_factor_setup_required" xml:space="preserve"><value>Turn on two-step verification</value></data>
+  <data name="reauthentication_required" xml:space="preserve"><value>Confirm your identity</value></data>
 </root>
