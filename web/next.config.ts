@@ -32,7 +32,7 @@ const securityHeaders = [
 ];
 
 /** Pages that carry a token in the address: no referrer leaves them. */
-const tokenPages = ["/:locale/valorar/:token*", "/:locale/restablecer", "/:locale/confirmar-email"];
+const tokenPages = ["/:locale/valorar/:token*", "/:locale/restablecer", "/:locale/confirmar-email", "/:locale/confirmar-cambio-email"];
 
 const nextConfig: NextConfig = {
   async headers() {

@@ -1,10 +1,11 @@
 "use client";
 
-import { ClipboardCheck, LayoutList, LifeBuoy, MapPinned, PaintRoller, Settings, Tags, Wallet } from "lucide-react";
+import { ClipboardCheck, LayoutList, LifeBuoy, MapPinned, PaintRoller, Settings, ShieldAlert, Tags, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AppHeader } from "@/components/app-header";
 import { Logo } from "@/components/logo";
+import { TwoFactorSetupScreen } from "@/components/security/two-factor-setup";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -27,6 +28,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const me = useMe();
   const router = useRouter();
   const pathname = usePathname();
+  // Keeps the setup on screen while it shows the recovery codes, even once `me` says two-step verification is on.
+  const [showingCodes, setShowingCodes] = useState(false);
 
   useEffect(() => {
     if (me.data === null) router.replace(signedOut() ? "/" : `/entrar?next=${encodeURIComponent(pathname)}`);
@@ -63,6 +66,22 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <Link href="/">{t("forbidden.home")}</Link>
         </Button>
       </main>
+    );
+  }
+
+  // SEC-08: two-step verification is mandatory; until it is on, the area is only its setup, under a fixed band.
+  if (!me.data.twoFactorEnabled || showingCodes) {
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <p role="status" className="sticky top-0 z-30 flex items-center justify-center gap-2 bg-accent px-4 py-2 text-center text-sm font-semibold text-accent-foreground">
+          <ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
+          {t("twoFactorBanner")}
+        </p>
+        <AppHeader leading={<Logo className="min-h-0 text-xl" />} />
+        <main id="main" className="min-w-0 flex-1 px-4 pt-2 pb-6 sm:px-6 lg:px-8 lg:pb-7">
+          <TwoFactorSetupScreen onCodesShown={() => setShowingCodes(true)} onDone={() => setShowingCodes(false)} />
+        </main>
+      </div>
     );
   }
 

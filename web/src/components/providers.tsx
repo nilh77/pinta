@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { setApiLanguage } from "@/lib/api/client";
 import { startPwa } from "@/lib/pwa/install";
 import { useThemeSync } from "@/lib/theme";
-import { CookieNotice, OfflineBanner, SessionExpiredDialog } from "./global-states";
+import { CookieNotice, OfflineBanner, ReauthenticationDialog, SessionExpiredDialog } from "./global-states";
 import { PushInvite } from "./notifications/push-invite";
 import { Toaster } from "./toaster";
 
@@ -21,6 +21,7 @@ export function Providers({ locale, children }: { locale: string; children: Reac
       {children}
       <Toaster />
       <SessionExpiredDialog />
+      <ReauthenticationDialog />
       <CookieNotice />
       <PushInvite />
     </QueryClientProvider>

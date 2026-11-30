@@ -5,11 +5,14 @@ import { WifiOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AlertDialog } from "radix-ui";
+import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { dialogMotion, overlayMotion, overlayStyle } from "@/components/ui/motion";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { onSessionExpired } from "@/lib/api/client";
-import { meQueryKey } from "@/lib/auth/use-auth";
+import { onReauthenticationRequired, onSessionExpired } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/problem";
+import { meQueryKey, useMe, useReauthenticate } from "@/lib/auth/use-auth";
 import { useReturnFocus } from "@/lib/use-return-focus";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +76,84 @@ export function SessionExpiredDialog() {
         </AlertDialog.Content>
       </AlertDialog.Portal>
     </AlertDialog.Root>
+  );
+}
+
+/**
+ * «Confirmar identidad» (SEC-08, docs/screens.md): a sensitive operation without a password or code from the last 10
+ * minutes opens this dialog; once confirmed, the API client sends the operation again. «Cancelar» leaves it undone.
+ */
+export function ReauthenticationDialog() {
+  const t = useTranslations("globalStates.reauthenticate");
+  const me = useMe();
+  const confirm = useReauthenticate();
+  const [answer, setAnswer] = useState<((confirmed: boolean) => void) | null>(null);
+  const [useCode, setUseCode] = useState(false);
+  const [value, setValue] = useState("");
+
+  useEffect(
+    () =>
+      onReauthenticationRequired(
+        () =>
+          new Promise<boolean>((resolve) => {
+            setUseCode(false);
+            setValue("");
+            confirm.reset();
+            setAnswer(() => resolve);
+          }),
+      ),
+    // `confirm.reset` is stable; registering once keeps a single handler.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  const close = (confirmed: boolean) => {
+    answer?.(confirmed);
+    setAnswer(null);
+  };
+  const problem = confirm.error instanceof ApiError ? confirm.error : null;
+  const fieldError = problem?.problem?.errors ? { type: "server", message: useCode ? "globalStates.reauthenticate.wrongCode" : "globalStates.reauthenticate.wrongPassword" } : undefined;
+
+  return (
+    <FormDialog
+      open={answer !== null}
+      onOpenChange={(open) => !open && close(false)}
+      title={t("title")}
+      description={t("body")}
+      submitLabel={t("confirm")}
+      cancelLabel={t("cancel")}
+      pending={confirm.isPending}
+      submitDisabled={!value}
+      onSubmit={() =>
+        confirm.mutate(useCode ? { password: null, code: value.trim() } : { password: value, code: null }, { onSuccess: () => close(true) })
+      }
+    >
+      {problem && !fieldError && <p role="alert" className="text-sm text-destructive">{t(`errors.${problem.code === "rate_limited" ? "rateLimited" : "generic"}`)}</p>}
+      <FormField
+        key={useCode ? "code" : "password"}
+        id="reauthenticate-value"
+        type={useCode ? "text" : "password"}
+        inputMode={useCode ? "numeric" : undefined}
+        autoComplete={useCode ? "one-time-code" : "current-password"}
+        label={useCode ? t("code") : t("password")}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        error={fieldError}
+      />
+      {me.data?.twoFactorEnabled && (
+        <button
+          type="button"
+          className="self-start text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          onClick={() => {
+            setUseCode(!useCode);
+            setValue("");
+            confirm.reset();
+          }}
+        >
+          {useCode ? t("usePassword") : t("useCode")}
+        </button>
+      )}
+    </FormDialog>
   );
 }
 
