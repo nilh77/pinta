@@ -6,6 +6,7 @@ using Pinta.Api.Infrastructure;
 using Pinta.Api.Seed;
 using Pinta.Modules.Catalog;
 using Pinta.Modules.Finance;
+using Pinta.Modules.Support;
 using Pinta.Modules.Identity;
 using Pinta.Modules.Identity.Data;
 using Pinta.Modules.Jobs;
@@ -61,6 +62,7 @@ builder.AddPaymentsModule();
 builder.AddMediaModule();
 builder.AddNotificationsModule();
 builder.AddFinanceModule();
+builder.AddSupportModule();
 
 // Keys in PostgreSQL so sessions survive restarts (docs/integrations.md); not while the OpenAPI document is generated on build.
 var dataProtection = builder.Services.AddDataProtection().SetApplicationName("Pinta");
@@ -109,6 +111,7 @@ app.MapPaymentsEndpoints();
 app.MapMediaEndpoints();
 app.MapNotificationsEndpoints();
 app.MapFinanceEndpoints();
+app.MapSupportEndpoints();
 DemoReset.Map(app);
 
 if (app.Environment.HasDemoData())

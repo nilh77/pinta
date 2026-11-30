@@ -2,14 +2,14 @@
 
 > Fuente: documento 5.2 del PRD de Pinta (https://claude.ai/artifact/FHgNUvyWyDD2XxKhJXu5rx). Si este archivo y el documento difieren, manda el documento.
 
-Pinta es un monolito modular: una API ASP.NET Core con nueve módulos y una librería pura para el motor de precios, detrás de una única app Next.js que comparte dominio con la API.
+Pinta es un monolito modular: una API ASP.NET Core con diez módulos y una librería pura para el motor de precios, detrás de una única app Next.js que comparte dominio con la API.
 
 ## Vista general
 
 ```
 Navegador ──► web (Next.js, PWA) ──/api/*──► Pinta.Api (ASP.NET Core, Minimal APIs)
                                               ├─ Modules: Identity · Catalog · Quoting · Jobs · Painters
-                                              │           Payments · Media · Notifications · Finance
+                                              │           Payments · Media · Notifications · Finance · Support
                                               ├─ Pinta.Pricing (librería pura)
                                               └─► PostgreSQL (un esquema por módulo) · S3/MinIO · Email (SMTP/Mailpit o API de Mailtrap) · Stripe
 ```
@@ -33,6 +33,7 @@ Cada módulo tiene su propio esquema en PostgreSQL (nombre del código en inglé
 | Media | URLs firmadas para subir y ver fotos y vídeos |
 | Notificaciones (Notifications) | Emails en PT/ES/EN desde plantillas, con cola y reintentos |
 | Finanzas (Finance) | Costes de operación, margen por periodo, reparto 50/50 y cierres mensuales |
+| Soporte (Support) | Tickets de error de clientes y pintores, con captura, conversación y cierre por el admin (decisión de 2026-11-30) |
 | Motor de precios (Pricing) | Librería pura, sin dependencias: estancias + configuración → desglose. La usan Cotización y el simulador |
 
 ## Reglas entre módulos

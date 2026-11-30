@@ -87,6 +87,9 @@
   <data name="JobFinished.Body" xml:space="preserve"><value>O pintor terminou o trabalho. Veja as fotos do resultado e pague o restante para o fecharmos.</value></data>
   <data name="JobFinished.Balance" xml:space="preserve"><value>Restante a pagar</value></data>
   <data name="JobFinished.Button" xml:space="preserve"><value>Ver fotos e pagar</value></data>
+  <data name="TicketAnswered.Subject" xml:space="preserve"><value>Respondemos ao seu pedido de suporte</value></data>
+  <data name="TicketAnswered.Body" xml:space="preserve"><value>Obrigado por nos avisar. Esta é a nossa resposta:</value></data>
+  <data name="TicketAnswered.Button" xml:space="preserve"><value>Ver conversa</value></data>
   <data name="ReviewRequested.Subject" xml:space="preserve"><value>Como correu o trabalho com {0}?</value></data>
   <data name="ReviewRequested.Body" xml:space="preserve"><value>O seu trabalho está fechado. Diga-nos como correu com {0}: são só uns segundos e ajuda outros clientes a escolher.</value></data>
   <data name="ReviewRequested.Button" xml:space="preserve"><value>Avaliar o trabalho</value></data>

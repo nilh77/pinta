@@ -98,6 +98,8 @@ public sealed class EmailRenderer(IServiceProvider services)
                 paragraphs: [text["JobFinished.Body"]],
                 rows: [(text["Common.Code"], e.Code), (text["JobFinished.Balance"], Euros(text, e.BalanceCents))],
                 button: (text["JobFinished.Button"], e.JobUrl)),
+            TicketAnsweredEmail e => Notice(text, e, text["TicketAnswered.Subject"], greeting: e.Name,
+                paragraphs: [text["TicketAnswered.Body"]], quote: e.Answer, button: (text["TicketAnswered.Button"], e.Url)),
             ReviewRequestedEmail e => Notice(text, e, text.Format("ReviewRequested.Subject", e.PainterFirstName), greeting: e.Name,
                 paragraphs: [text.Format("ReviewRequested.Body", e.PainterFirstName)],
                 rows: [(text["Common.Code"], e.Code)],

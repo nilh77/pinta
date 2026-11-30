@@ -15,6 +15,10 @@
     <Project Path="src/Modules/Finance/Pinta.Modules.Finance.Contracts/Pinta.Modules.Finance.Contracts.csproj" />
     <Project Path="src/Modules/Finance/Pinta.Modules.Finance/Pinta.Modules.Finance.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Support/">
+    <Project Path="src/Modules/Support/Pinta.Modules.Support.Contracts/Pinta.Modules.Support.Contracts.csproj" />
+    <Project Path="src/Modules/Support/Pinta.Modules.Support/Pinta.Modules.Support.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Identity/">
     <Project Path="src/Modules/Identity/Pinta.Modules.Identity.Contracts/Pinta.Modules.Identity.Contracts.csproj" />
     <Project Path="src/Modules/Identity/Pinta.Modules.Identity/Pinta.Modules.Identity.csproj" />

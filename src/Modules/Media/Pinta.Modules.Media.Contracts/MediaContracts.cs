@@ -17,6 +17,9 @@ public enum MediaContext
 
     /// <summary>The signed work protocol, available only through the job protocol endpoints.</summary>
     SignedProtocol,
+
+    /// <summary>A screenshot attached to a support ticket (T1.1); read through the support endpoints.</summary>
+    SupportScreenshot,
 }
 
 /// <summary>Serialized as <c>image</c>, <c>video</c>, <c>document</c>.</summary>

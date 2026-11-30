@@ -6,6 +6,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Tickets de soporte
+
+#### Añadido
+
+- Módulo nuevo **Support** (esquema `support`, tablas `tickets` y `ticket_messages`; migración `AddSupportTickets`), con su entrada en los tests de arquitectura.
+- **Reportar un problema** en el menú de cuenta de clientes y pintores (T1.1): «Qué ha pasado» (10–2000 caracteres) y una captura opcional; la página y el navegador se adjuntan solos. Máximo 5 al día por usuario (hora de Lisboa); el sexto responde `429 rate_limited` con un mensaje claro.
+- **Mis tickets** en `/{locale}/soporte` (T1.2): sus tickets con la conversación y la captura, y respuesta mientras está abierto. Cuando Pinta responde, aviso `ticket_answered` y email `TicketAnsweredEmail`.
+- **Admin › Tickets** (A6.1): pestañas «Abiertos» y «Cerrados», del más antiguo al más reciente, y detalle con usuario, rol, página, navegador, captura y conversación; «Responder», «Cerrar» y «Reabrir». Avisos `ticket_opened` y `ticket_replied` a los admins.
+- API: `/api/support/*` (cliente y pintor) y `/api/admin/tickets/*` (`docs/api.md`). Contexto de media `support_screenshot`.
+
 ### Valoraciones de los clientes
 
 #### Añadido

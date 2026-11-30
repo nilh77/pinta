@@ -20,6 +20,7 @@ const ALL_KINDS: components["schemas"]["NotificationKind"][] = [
   "balance_paid", "offer_received", "offer_withdrawn", "offer_accepted", "offer_declined", "offer_unanswered", "job_scheduled",
   "job_started", "progress_photos", "incident_reported", "job_finished", "balance_due", "job_cancelled", "refund_issued",
   "refund_completed", "payment_dispute", "payout_paid", "account_deletion_requested", "reviews_overdue", "painter_documents_expiring",
+  "ticket_opened", "ticket_replied", "ticket_answered",
   "review_requested", "review_received",
   "protocol_start_missing", "protocol_delivery_missing",
 ];
@@ -40,6 +41,8 @@ describe("notices (docs/screens.md, «Avisos»)", () => {
     expect(notificationHref(notice({ kind: "job_cancelled" }), "painter")).toBe("/pintor");
     expect(notificationHref(notice({ kind: "reviews_overdue", jobId: null }), "admin")).toBe("/admin/revision");
     expect(notificationHref(notice({ kind: "account_deletion_requested", jobId: null }), "admin")).toBe("/admin/ajustes");
+    expect(notificationHref(notice({ kind: "ticket_opened", jobId: null, data: { ticketId: "t1" } }), "admin")).toBe("/admin/tickets?id=t1");
+    expect(notificationHref(notice({ kind: "ticket_answered", jobId: null, data: { ticketId: "t1" } }), "painter")).toBe("/soporte?id=t1");
   });
 
   it("says how long ago and caps the badge", () => {

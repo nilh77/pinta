@@ -40,7 +40,8 @@ pinta/
 │     ├─ Payments/
 │     ├─ Media/
 │     ├─ Notifications/
-│     └─ Finance/
+│     ├─ Finance/
+│     └─ Support/                    Tickets de soporte
 ├─ web/                              Next.js (PWA); Dockerfile del entorno Demo
 │  ├─ src/app/[locale]/(public)/     Landing con SSR
 │  ├─ src/app/[locale]/(cliente)/    Cotizar, mis trabajos, cuenta

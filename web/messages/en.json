@@ -82,7 +82,9 @@
     "painterJobs": "Jobs",
     "account": "Account",
     "accountMenu": "{name}'s account",
-    "payouts": "Payouts"
+    "payouts": "Payouts",
+    "reportProblem": "Report a problem",
+    "myTickets": "My tickets"
   },
   "home": {
     "badge": "Lisbon district",
@@ -268,7 +270,8 @@
       "coverage": "Coverage",
       "painters": "Painters",
       "finance": "Finance",
-      "settings": "Settings"
+      "settings": "Settings",
+      "tickets": "Tickets"
     },
     "forbidden": {
       "title": "Restricted area",
@@ -1054,6 +1057,32 @@
         "cancel": "Back",
         "done": "Catalog imported: {created} created, {updated} updated."
       }
+    },
+    "tickets": {
+      "title": "Tickets",
+      "loading": "Loading…",
+      "retry": "Try again",
+      "tabs": {
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "empty": {
+        "open": "No open tickets.",
+        "closed": "No closed tickets."
+      },
+      "pick": "Pick a ticket to see the conversation.",
+      "messages": "{count, plural, one {# message} other {# messages}}",
+      "roles": {
+        "client": "Client",
+        "painter": "Painter"
+      },
+      "page": "Page",
+      "browser": "Browser",
+      "answer": "Answer",
+      "answered": "Answer sent.",
+      "close": "Close",
+      "reopen": "Reopen",
+      "closeDetail": "Close the detail"
     }
   },
   "quote": {
@@ -2047,10 +2076,44 @@
       "accountDeletionRequested": "{name} asked to delete their account",
       "reviewsOverdue": "{count} requests past their review deadline",
       "painterDocumentsExpiring": "{count} painter documents expire soon",
+      "ticketOpened": "{name} reported a problem",
+      "ticketReplied": "{name} replied to their ticket",
+      "ticketAnswered": "Pinta answered your report",
       "reviewRequested": "How did job {code} go? Rate {name}",
       "reviewReceived": "{name} rated {code}",
       "protocolStartMissing": "{code}: the protocol's start signature is missing",
       "protocolDeliveryMissing": "{code}: the protocol's delivery signature is missing"
+    }
+  },
+  "support": {
+    "title": "My tickets",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "back": "Back to my tickets",
+    "empty": "You have not reported anything yet.",
+    "you": "You",
+    "pinta": "Pinta",
+    "screenshot": "Screenshot",
+    "send": "Send",
+    "reply": "Your reply",
+    "closedNote": "This ticket is closed. If the problem continues, report a new one.",
+    "status": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "report": {
+      "open": "Report a problem",
+      "title": "Report a problem",
+      "body": "Tell us what happened. We also send the page and browser so we can fix it sooner.",
+      "message": "What happened?",
+      "hint": "At least {min} characters",
+      "addScreenshot": "Add screenshot",
+      "removeScreenshot": "Remove screenshot",
+      "invalidScreenshot": "The screenshot must be a JPG, PNG or WebP of up to 10 MB.",
+      "submit": "Send",
+      "cancel": "Cancel",
+      "sent": "Thank you! We will look into it and answer here and by email.",
+      "limit": "You have reached the limit of 5 reports a day. Try tomorrow or email us."
     }
   },
   "review": {
