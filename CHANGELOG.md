@@ -6,6 +6,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Textos legales
+
+#### Añadido
+
+- Borrador de **Termos**, **Privacidade** y **Cookies** en pt, es y en (`web/src/content/legal/index.ts`), para revisar con el asesor: señal del 30 %, validez de 15 días, cancelación (100 % con 7 días o más, 50 % con menos), libre resolución, garantía legal, RAL (CACCL Lisboa), proveedores (Stripe, Railway, Resend, Cloudflare, Google), retención de 2 años y cookies técnicas reales. Contacto `ola@olapinta.pt`; morada y NIPC desde el pie.
+
 ### Seguridad: correcciones de la auditoría de 2026-11-30
 
 #### Corregido

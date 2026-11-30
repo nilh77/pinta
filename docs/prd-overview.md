@@ -112,7 +112,7 @@ Ninguno bloquea empezar a programar: las cifras se cambian en el admin y lo lega
 | Empresa del socio y seguro de responsabilidad civil | Estructura para el piloto | Socio | Pendiente |
 | Acuerdo de socios | Marco del negocio | Nathan y socio | Borrador por firmar |
 | IVA aplicable a obras en vivienda (6% o 23%) | Precio final al cliente | Contabilista (Fase 8) | Abierto. La demo usa 23% configurable |
-| Retención de fotos y datos | Política de privacidad | Fase 8 | Abierto. Propuesta: 2 años tras cerrar el trabajo |
+| Retención de fotos y datos | Política de privacidad | Fase 8 | Decidido 2026-11-30: 2 años tras cerrar el trabajo; facturas y contabilidad, 10 años. El borrado automático a los 2 años aún no está programado |
 | Proveedor de almacenamiento y email en producción | Coste y despliegue | Nathan (Fase 8) | Abierto. No afecta a la demo |
 | Límites de MB WAY | Pagos de más de 1.000 € | Resuelto | Aviso en pantalla y Multibanco disponible |
 | Tamaño del alcance para una persona | Plazo | Nathan | Mitigado con hitos que funcionan por sí solos (documento 6.6) |

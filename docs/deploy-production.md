@@ -71,7 +71,7 @@ Opcional, recomendado cuando se haya comprobado (SEC-06): `ForwardedHeaders__Kno
 5. **Cuentas.** Cada socio entra en `https://olapinta.pt/pt/recuperar`, pone su email y crea su contraseña con el enlace que le llega. Al entrar por primera vez configura la verificación en dos pasos con una app de autenticación y guarda sus 10 códigos de recuperación fuera del ordenador (SEC-08); sin ella el área admin no abre.
 6. **Webhook de Stripe live.** Developers › Webhooks (modo live) › endpoint `https://olapinta.pt/api/webhooks/stripe`, con los mismos eventos que en Demo. Copiar su `whsec_` a `Stripe__WebhookSecret`.
 7. **Precios reales.** Admin › Ajustes › «Importar catálogo» con el archivo exportado de la Demo. Después, en Admin › Precios, revisar los datos de la empresa (nombre, NIF y morada), que salen en los justificantes y en el pie.
-8. **Textos legales.** Pegar en `web/src/content/legal/index.ts` los textos de Termos, Privacidade y Cookies que preparen los socios con su asesor, y desplegar. Mientras falten, las páginas dicen que están en preparación.
+8. **Textos legales.** Desde 2026-11-30, `web/src/content/legal/index.ts` lleva un borrador de Termos, Privacidade y Cookies en pt, es y en (contacto `ola@olapinta.pt`, RAL: CACCL Lisboa, garantía legal, retención de 2 años). El asesor de los socios lo revisa y los cambios se pegan ahí. La morada y el NIPC no van en los textos: los toma el pie de Admin › Precios › Empresa, así que basta con rellenarlos allí cuando existan.
 9. **Comprobar** (abajo).
 
 ## Copias de seguridad
