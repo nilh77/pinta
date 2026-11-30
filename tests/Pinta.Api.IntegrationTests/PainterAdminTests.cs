@@ -133,6 +133,25 @@ public class PainterAdminTests(PintaApiFactory factory)
         Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/admin/painters/{painterId}/documents/{doc.GetProperty("id").GetGuid()}")).StatusCode);
     }
 
+    [Theory]
+    [InlineData("identification")]
+    [InlineData("tax_clearance")]
+    [InlineData("social_security_clearance")]
+    public async Task A4_3_identification_and_both_certidoes_are_document_kinds(string kind)
+    {
+        var admin = await ApiClient.CreateAdminAsync(factory);
+        var (painterId, _, _) = await TestPainterAccounts.CreateAsync(factory, admin);
+        var upload = await (await admin.PostAsJsonAsync($"/api/admin/painters/{painterId}/documents/upload-url", new { contentType = "image/jpeg", sizeBytes = 2048 }, ApiClient.Json)).ReadJsonAsync();
+        (await MediaTests.UploadToStorageAsync(upload, new byte[2048], "image/jpeg")).EnsureSuccessStatusCode();
+
+        var document = await admin.PostAsJsonAsync($"/api/admin/painters/{painterId}/documents",
+            new { fileId = upload.GetProperty("fileId").GetGuid(), kind, expiresOn = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(6) }, ApiClient.Json);
+
+        Assert.Equal(HttpStatusCode.OK, document.StatusCode);
+        var detail = await (await admin.GetAsync($"/api/admin/painters/{painterId}")).ReadJsonAsync();
+        Assert.Equal(kind, Assert.Single(detail.GetProperty("documents").EnumerateArray()).GetProperty("kind").GetString());
+    }
+
     [Fact]
     public async Task A4_2_the_painter_completes_the_profile_and_needs_the_password_to_change_the_iban()
     {

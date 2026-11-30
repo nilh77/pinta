@@ -40,4 +40,8 @@
   <data name="TicketOpened" xml:space="preserve"><value>{name} reportó un problema</value></data>
   <data name="TicketReplied" xml:space="preserve"><value>{name} contestó en su ticket</value></data>
   <data name="TicketAnswered" xml:space="preserve"><value>Pinta respondió a tu reporte</value></data>
+  <data name="ReviewRequested" xml:space="preserve"><value>¿Qué tal el trabajo {code}? Valora a {name}</value></data>
+  <data name="ReviewReceived" xml:space="preserve"><value>{name} valoró {code}</value></data>
+  <data name="ProtocolStartMissing" xml:space="preserve"><value>{code}: falta la firma de inicio del protocolo</value></data>
+  <data name="ProtocolDeliveryMissing" xml:space="preserve"><value>{code}: falta la firma de entrega del protocolo</value></data>
 </root>

@@ -368,6 +368,23 @@ namespace Pinta.Modules.Jobs.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("received_by_user_id");
 
+                    b.PrimitiveCollection<Guid[]>("StartFileIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("start_file_ids");
+
+                    b.Property<DateTimeOffset?>("StartReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("start_received_at");
+
+                    b.Property<string>("StartReceivedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("start_received_by");
+
+                    b.Property<Guid?>("StartReceivedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("start_received_by_user_id");
+
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -429,6 +446,72 @@ namespace Pinta.Modules.Jobs.Data.Migrations
                     b.ToTable("status_history", "jobs");
                 });
 
+            modelBuilder.Entity("Pinta.Modules.Jobs.Domain.Review", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("comment");
+
+                    b.Property<DateTimeOffset?>("CommentHiddenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("comment_hidden_at");
+
+                    b.Property<Guid?>("CommentHiddenBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("comment_hidden_by");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<Guid>("PainterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("painter_id");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("integer")
+                        .HasColumnName("rating");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reviews");
+
+                    b.HasIndex("JobId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_reviews_job_id");
+
+                    b.HasIndex("PainterId")
+                        .HasDatabaseName("ix_reviews_painter_id");
+
+                    b.HasIndex("Token")
+                        .IsUnique()
+                        .HasDatabaseName("ix_reviews_token");
+
+                    b.ToTable("reviews", "jobs");
+                });
+
             modelBuilder.Entity("Pinta.Modules.Jobs.Domain.Assignment", b =>
                 {
                     b.HasOne("Pinta.Modules.Jobs.Domain.Job", null)
@@ -477,6 +560,16 @@ namespace Pinta.Modules.Jobs.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_status_history_jobs_job_id");
+                });
+
+            modelBuilder.Entity("Pinta.Modules.Jobs.Domain.Review", b =>
+                {
+                    b.HasOne("Pinta.Modules.Jobs.Domain.Job", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_reviews_jobs_job_id");
                 });
 
             modelBuilder.Entity("Pinta.Modules.Jobs.Domain.Job", b =>

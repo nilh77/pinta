@@ -38,6 +38,9 @@ En la interfaz del cliente, «Rechazado» se muestra con una palabra suave («N�
 
 | Español (documentos) | Código | UI portugués | UI inglés | Definición |
 | --- | --- | --- | --- | --- |
+| Certidão de Finanças | `PainterDocumentKind.TaxClearance` | Certidão de não dívida (Finanças) | Tax clearance certificate | Certificado de que el pintor no debe a Hacienda (A4.3) |
+| Certidão de Segurança Social | `PainterDocumentKind.SocialSecurityClearance` | Certidão de não dívida (Segurança Social) | Social security clearance certificate | Certificado de que el pintor no debe a la Seguridad Social (A4.3) |
+| Identificación | `PainterDocumentKind.Identification` | Identificação (CC ou passaporte) | ID (citizen card or passport) | Documento de identidad del pintor (A4.3) |
 | Trabajo / solicitud | `Job` | Trabalho / pedido | Job / request | Lo que pide un cliente, desde el envío hasta el cierre |
 | Código de solicitud | `Job.Code` | Código do pedido | Request code | `PT-AAAA-NNNN`, correlativo por año |
 | Cotización / presupuesto | `Quote` | Orçamento | Quote | Precio calculado de un trabajo |

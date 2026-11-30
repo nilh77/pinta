@@ -25,5 +25,7 @@ public sealed class WebLinks(IConfiguration configuration)
 
     public string Support(Locale locale) => $"{Web}/{Lang(locale)}/soporte";
 
+    public string Review(string token, Locale locale) => $"{Web}/{Lang(locale)}/valorar/{token}";
+
     private static string Lang(Locale locale) => locale.ToString().ToLowerInvariant();
 }

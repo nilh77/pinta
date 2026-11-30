@@ -90,6 +90,9 @@
   <data name="TicketAnswered.Subject" xml:space="preserve"><value>We answered your report</value></data>
   <data name="TicketAnswered.Body" xml:space="preserve"><value>Thank you for letting us know. Here is our answer:</value></data>
   <data name="TicketAnswered.Button" xml:space="preserve"><value>See conversation</value></data>
+  <data name="ReviewRequested.Subject" xml:space="preserve"><value>How did the job with {0} go?</value></data>
+  <data name="ReviewRequested.Body" xml:space="preserve"><value>Your job is closed. Tell us how it went with {0}: it takes a few seconds and helps other clients choose.</value></data>
+  <data name="ReviewRequested.Button" xml:space="preserve"><value>Rate the job</value></data>
   <data name="SiteVisitAssigned.Subject" xml:space="preserve"><value>Site visit {0}</value></data>
   <data name="SiteVisitAssigned.Body" xml:space="preserve"><value>We have assigned you a site visit. Check the real measures, take photos and send the report in the app.</value></data>
   <data name="SiteVisitAssigned.When" xml:space="preserve"><value>When</value></data>

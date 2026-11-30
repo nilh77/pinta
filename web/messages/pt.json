@@ -6,21 +6,38 @@
       "uploaded": "Recebido pela app",
       "received_in_person": "Recebido em mão"
     },
-    "signing": "Imprima o PDF e recolha as assinaturas antes de começar e na entrega. Depois, envie o documento pela app ou entregue o papel à Pinta.",
+    "signing": "Imprime o PDF. O cliente assina antes de começar e na entrega; sobe uma foto de cada assinatura ou entrega o papel à Pinta.",
     "download": "Descarregar PDF",
     "recorded": "Registado por {name} em {date}",
     "signedPdf": "Ver PDF assinado",
     "signedPhoto": "Ver foto {number}",
-    "choose": "Documento assinado",
     "fileHelp": "Um PDF ou até quatro fotos em JPEG, PNG ou WebP, até 10 MB por ficheiro.",
     "invalidFiles": "Verifique o formato, o número e o tamanho dos ficheiros.",
-    "upload": "Enviar documento assinado",
+    "upload": {
+      "start": "Subir assinatura de início",
+      "delivery": "Subir assinatura de entrega"
+    },
     "markReceived": "Marcar como recebido em mão",
     "confirmReceipt": "Confirme que recebeu em papel o documento com as assinaturas.",
     "confirm": "Confirmar receção",
     "cancel": "Cancelar",
     "loading": "A carregar o protocolo…",
-    "retry": "Tentar novamente"
+    "retry": "Tentar novamente",
+    "stages": {
+      "start": "Assinatura de início",
+      "delivery": "Assinatura de entrega"
+    },
+    "help": {
+      "start": "Fotografa a página assinada antes de começar.",
+      "delivery": "Fotografa a página de entrega assinada pelo cliente."
+    },
+    "missing": {
+      "painter": "Falta subir: {stages}. Não bloqueia o trabalho, mas é obrigatório.",
+      "admin": "Falta receber: {stages}."
+    },
+    "clientTitle": "Protocolo assinado",
+    "signedOn": "Assinado a {date}",
+    "notYet": "Ainda não"
   },
   "metadata": {
     "title": "Pinta — pintura de casas no distrito de Lisboa",
@@ -749,7 +766,9 @@
         "painter": "Pintor",
         "scheduled": "Data marcada",
         "activity": "Última atividade"
-      }
+      },
+      "missingProtocol": "Sem protocolo",
+      "protocolMissing": "Sem protocolo"
     },
     "coverage": {
       "title": "Cobertura",
@@ -855,7 +874,10 @@
           "insurance": "Seguro",
           "activity": "Início de atividade",
           "contract": "Contrato",
-          "other": "Outro"
+          "other": "Outro",
+          "identification": "Identificação (CC ou passaporte)",
+          "tax_clearance": "Certidão de não dívida (Finanças)",
+          "social_security_clearance": "Certidão de não dívida (Segurança Social)"
         }
       },
       "jobs": {
@@ -873,6 +895,36 @@
           "paid": "Pago"
         },
         "markLater": "Marcar como pago chega com Finanças."
+      },
+      "reviews": {
+        "title": "Avaliações de clientes",
+        "empty": "Ainda sem avaliações.",
+        "summary": "{average} ★ · {count, plural, one {# avaliação} other {# avaliações}}",
+        "hide": "Ocultar comentário",
+        "show": "Mostrar comentário",
+        "hidden": "Comentário oculto",
+        "noComment": "Sem comentário",
+        "meta": "{client} · {code} · {date}"
+      },
+      "compliance": {
+        "title": "Para estar em regra",
+        "summary": "{ok} de {total} em dia",
+        "items": {
+          "tax_id": "NIF",
+          "iban": "IBAN",
+          "identification": "Identificação",
+          "insurance": "Seguro",
+          "activity": "Início de atividade",
+          "tax_clearance": "Certidão de Finanças",
+          "social_security_clearance": "Certidão de Segurança Social"
+        },
+        "states": {
+          "ok": "Em dia",
+          "expiring": "Expira em breve",
+          "expired": "Expirado",
+          "missing": "Falta"
+        },
+        "note": "Informativo: não impede ativar o pintor nem enviar-lhe ofertas."
       }
     },
     "finance": {
@@ -991,6 +1043,19 @@
         "cancel": "Voltar",
         "done": "Dados de demonstração restabelecidos.",
         "unavailable": "Só disponível no ambiente local."
+      },
+      "catalog": {
+        "title": "Catálogo de preços",
+        "body": "Descarrega todo o catálogo (tintas, superfícies, tamanhos, ocupação, extras, cobertura e configuração) num ficheiro JSON, ou carrega um ficheiro exportado noutro ambiente.",
+        "export": "Exportar catálogo",
+        "import": "Importar catálogo",
+        "importing": "A importar…",
+        "invalidFile": "O ficheiro não é um catálogo exportado do Pinta.",
+        "confirmTitle": "Importar o catálogo?",
+        "confirmBody": "Os preços, a cobertura e a configuração serão atualizados com os do ficheiro ({paints} tintas, {areas} prefixos). Nada é apagado.",
+        "confirm": "Importar",
+        "cancel": "Voltar",
+        "done": "Catálogo importado: {created} criados, {updated} atualizados."
       }
     },
     "tickets": {
@@ -1547,7 +1612,13 @@
       "resultPhotos": "Fotos do resultado",
       "resultPhoto": "Foto do resultado {n}",
       "progressPhotos": "Fotos de avanço",
-      "progressPhoto": "Foto de avanço {n}"
+      "progressPhoto": "Foto de avanço {n}",
+      "rate": "Avaliar {name}",
+      "rating": {
+        "summary": "{average} ★ · {count, plural, one {# avaliação} other {# avaliações}}",
+        "comments": "Comentários sobre {name}",
+        "by": "{name} · {rating} ★"
+      }
     }
   },
   "payment": {
@@ -1742,7 +1813,8 @@
         "confirmTitle": "Terminar o trabalho?",
         "confirmBody": "Enviamos as fotos ao cliente e pedimos o pagamento do restante.",
         "cancel": "Voltar",
-        "finished": "Trabalho terminado. Obrigado!"
+        "finished": "Trabalho terminado. Obrigado!",
+        "deliveryReminder": "Não te esqueças de subir a assinatura de entrega do protocolo."
       },
       "progress": {
         "title": "Fotos de avanço",
@@ -1759,6 +1831,18 @@
         "submit": "Enviar incidência",
         "cancel": "Voltar",
         "sent": "Incidência enviada à Pinta."
+      },
+      "askReview": {
+        "button": "Pedir avaliação",
+        "body": "Partilhe o link com o cliente para que avalie o trabalho.",
+        "copied": "Link copiado.",
+        "shareText": "Como correu o trabalho? Avalie aqui:"
+      },
+      "startReminder": {
+        "title": "Já tens a assinatura de início?",
+        "body": "Antes de começar, o cliente assina o protocolo. Sobe a foto na secção «Protocolo» (podes fazê-lo também depois).",
+        "confirm": "Começar mesmo assim",
+        "cancel": "Voltar"
       }
     },
     "nav": {
@@ -1994,7 +2078,11 @@
       "painterDocumentsExpiring": "{count} documentos de pintores expiram em breve",
       "ticketOpened": "{name} reportou um problema",
       "ticketReplied": "{name} respondeu ao seu pedido de suporte",
-      "ticketAnswered": "A Pinta respondeu ao seu pedido de suporte"
+      "ticketAnswered": "A Pinta respondeu ao seu pedido de suporte",
+      "reviewRequested": "Como correu o trabalho {code}? Avalie {name}",
+      "reviewReceived": "{name} avaliou {code}",
+      "protocolStartMissing": "{code}: falta a assinatura de início do protocolo",
+      "protocolDeliveryMissing": "{code}: falta a assinatura de entrega do protocolo"
     }
   },
   "support": {
@@ -2027,5 +2115,20 @@
       "sent": "Obrigado! Vamos rever e responder-lhe aqui e por email.",
       "limit": "Chegou ao máximo de 5 reportes por dia. Tente amanhã ou escreva-nos por email."
     }
+  },
+  "review": {
+    "title": "Avaliar o trabalho",
+    "loading": "A carregar…",
+    "retry": "Tentar de novo",
+    "invalid": "Este link não é válido. Abra o link do email ou do seu trabalho.",
+    "question": "Como correu o trabalho com {name}?",
+    "stars": "A sua nota",
+    "starLabel": "{count, plural, one {# estrela} other {# estrelas}}",
+    "comment": "Comentário (opcional)",
+    "commentHint": "Outros clientes vão vê-lo junto ao nome do pintor.",
+    "submit": "Enviar avaliação",
+    "thanks": "Obrigado pela sua avaliação!",
+    "already": "Obrigado, já avaliou este trabalho.",
+    "myJobs": "Ir para os meus trabalhos"
   }
 }

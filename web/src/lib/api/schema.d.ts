@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/jobs/{id}/protocol": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetClientJobProtocol"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/jobs/{id}/payments": {
         parameters: {
             query?: never;
@@ -558,6 +574,38 @@ export interface paths {
         get?: never;
         put: operations["UpdateExtraItem"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/catalog/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExportCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/catalog/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ImportCatalog"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1348,6 +1396,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reviews/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetReview"];
+        put?: never;
+        post: operations["SubmitReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/painter-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListPainterReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/painter-reviews/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HideReviewComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/painter-reviews/{id}/show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ShowReviewComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/painters": {
         parameters: {
             query?: never;
@@ -2059,6 +2171,14 @@ export interface components {
             painterOffered: boolean;
             /** Format: date-time */
             lastActivityAt: string;
+            protocolMissing: boolean;
+        };
+        AdminPainterReviews: {
+            /** Format: double */
+            average: null | number;
+            /** Format: int32 */
+            count: number;
+            items: components["schemas"]["AdminReview"][];
         };
         AdminQuote: {
             /** Format: uuid */
@@ -2084,6 +2204,20 @@ export interface components {
             /** Format: date-time */
             confirmedAt: null | string;
             breakdown: components["schemas"]["QuoteBreakdownDto"];
+        };
+        AdminReview: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            jobId: string;
+            jobCode: string;
+            clientName: string;
+            /** Format: int32 */
+            rating: number;
+            comment: null | string;
+            /** Format: date-time */
+            submittedAt: string;
+            commentHidden: boolean;
         };
         AdminTicketDetail: {
             /** Format: uuid */
@@ -2161,6 +2295,25 @@ export interface components {
             refundCents: number;
             /** Format: int32 */
             daysBeforeStart: null | number;
+        };
+        CatalogFileDto: {
+            /** Format: int32 */
+            format: number;
+            /** Format: date-time */
+            exportedAt: string;
+            paints: components["schemas"]["PaintRequest"][];
+            surfaceTypes: components["schemas"]["SurfaceTypeRequest"][];
+            roomTypes: components["schemas"]["RoomTypeExport"][];
+            modifiers: components["schemas"]["ModifierRequest"][];
+            extraItems: components["schemas"]["ExtraItemRequest"][];
+            coverageAreas: components["schemas"]["CoverageAreaRequest"][];
+            settings: components["schemas"]["SettingsDto"];
+        };
+        CatalogImportResultDto: {
+            /** Format: int32 */
+            created: number;
+            /** Format: int32 */
+            updated: number;
         };
         CatalogOption: {
             id: string;
@@ -2248,6 +2401,7 @@ export interface components {
             timeline: components["schemas"]["ClientTimelineEntry"][];
             canCancel: boolean;
             canRequote: boolean;
+            reviewUrl: null | string;
         };
         ClientJobForDeletion: {
             /** Format: uuid */
@@ -2285,8 +2439,19 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        ClientJobProtocol: {
+            start: components["schemas"]["ClientProtocolSignature"];
+            delivery: components["schemas"]["ClientProtocolSignature"];
+        };
         ClientPainter: {
             firstName: string;
+            rating: components["schemas"]["PainterRating"];
+        };
+        ClientProtocolSignature: {
+            status: components["schemas"]["ProtocolStatus"];
+            /** Format: date-time */
+            receivedAt: null | string;
+            files: components["schemas"]["StoredFile"][];
         };
         ClientQuote: {
             /** Format: uuid */
@@ -2601,7 +2766,9 @@ export interface components {
             receivedAt: null | string;
             receivedBy: null | string;
             canReceive: boolean;
+            missing: boolean;
             files: components["schemas"]["StoredFile"][];
+            start: components["schemas"]["ProtocolSignature"];
         };
         /** @enum {unknown} */
         JobStatus: "pending_email" | "in_review" | "site_visit" | "quoted" | "expired" | "rejected" | "deposit_paid" | "scheduled" | "in_progress" | "finished" | "closed" | "cancelled";
@@ -2718,7 +2885,7 @@ export interface components {
             readAt: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "request_received" | "client_question" | "quote_confirmed" | "quote_rejected" | "quote_expiring" | "quote_expired" | "request_rejected" | "site_visit_scheduled" | "site_visit_assigned" | "site_visit_reported" | "multibanco_reference" | "payment_received" | "deposit_paid" | "balance_paid" | "offer_received" | "offer_withdrawn" | "offer_accepted" | "offer_declined" | "offer_unanswered" | "job_scheduled" | "job_started" | "progress_photos" | "incident_reported" | "job_finished" | "balance_due" | "job_cancelled" | "refund_issued" | "refund_completed" | "payment_dispute" | "payout_paid" | "account_deletion_requested" | "reviews_overdue" | "painter_documents_expiring" | "ticket_opened" | "ticket_replied" | "ticket_answered";
+        NotificationKind: "request_received" | "client_question" | "quote_confirmed" | "quote_rejected" | "quote_expiring" | "quote_expired" | "request_rejected" | "site_visit_scheduled" | "site_visit_assigned" | "site_visit_reported" | "multibanco_reference" | "payment_received" | "deposit_paid" | "balance_paid" | "offer_received" | "offer_withdrawn" | "offer_accepted" | "offer_declined" | "offer_unanswered" | "job_scheduled" | "job_started" | "progress_photos" | "incident_reported" | "job_finished" | "balance_due" | "job_cancelled" | "refund_issued" | "refund_completed" | "payment_dispute" | "payout_paid" | "account_deletion_requested" | "reviews_overdue" | "painter_documents_expiring" | "ticket_opened" | "ticket_replied" | "ticket_answered" | "review_requested" | "review_received" | "protocol_start_missing" | "protocol_delivery_missing";
         /** @enum {unknown} */
         Occupancy: "empty" | "furnished" | "inhabited";
         OfferJobRequest: {
@@ -2809,7 +2976,7 @@ export interface components {
             file: null | components["schemas"]["StoredFile"];
         };
         /** @enum {unknown} */
-        PainterDocumentKind: "insurance" | "activity" | "contract" | "other";
+        PainterDocumentKind: "insurance" | "activity" | "contract" | "other" | "identification" | "tax_clearance" | "social_security_clearance";
         PainterElement: {
             /** Format: uuid */
             id: string;
@@ -2888,6 +3055,7 @@ export interface components {
             canStart: boolean;
             /** Format: int32 */
             minResultPhotos: number;
+            reviewUrl: null | string;
         };
         PainterJobItem: {
             /** Format: uuid */
@@ -2949,6 +3117,13 @@ export interface components {
             ibanMasked: null | string;
             status: components["schemas"]["PainterStatus"];
             availableMunicipalities: string[];
+        };
+        PainterRating: {
+            /** Format: double */
+            average: null | number;
+            /** Format: int32 */
+            count: number;
+            comments: components["schemas"]["ReviewComment"][];
         };
         /** @enum {unknown} */
         PainterStatus: "invited" | "active" | "inactive";
@@ -3099,6 +3274,15 @@ export interface components {
         ProgressRequest: {
             fileIds: string[];
         };
+        ProtocolSignature: {
+            status: components["schemas"]["ProtocolStatus"];
+            /** Format: date-time */
+            receivedAt: null | string;
+            receivedBy: null | string;
+            canReceive: boolean;
+            missing: boolean;
+            files: components["schemas"]["StoredFile"][];
+        };
         /** @enum {unknown} */
         ProtocolStatus: "pending" | "uploaded" | "received_in_person";
         ProtocolSubmission: {
@@ -3108,6 +3292,10 @@ export interface components {
             contentType: string;
             /** Format: int64 */
             sizeBytes: number;
+        };
+        PublicReview: {
+            painterFirstName: string;
+            submitted: boolean;
         };
         PushPublicKey: {
             publicKey: string;
@@ -3280,6 +3468,14 @@ export interface components {
             sizeBytes: number;
             context?: null | components["schemas"]["MediaContext"];
         };
+        ReviewComment: {
+            /** Format: int32 */
+            rating: number;
+            comment: string;
+            clientFirstName: string;
+            /** Format: date-time */
+            submittedAt: string;
+        };
         ReviewItem: {
             /** Format: uuid */
             id: string;
@@ -3335,6 +3531,13 @@ export interface components {
             version: number;
             /** Format: date-time */
             updatedAt: string;
+        };
+        RoomTypeExport: {
+            key: string;
+            name: components["schemas"]["LocalizedTextDto"];
+            sizes: components["schemas"]["RoomSizesDto"];
+            suggestedPaintKey: string;
+            isActive: boolean;
         };
         RoomTypeRequest: {
             key: null | string;
@@ -3502,6 +3705,11 @@ export interface components {
             id: string;
             code: string;
             status: components["schemas"]["JobStatus"];
+        };
+        SubmitReviewRequest: {
+            /** Format: int32 */
+            rating: number;
+            comment: null | string;
         };
         SurfaceTypeDto: {
             /** Format: uuid */
@@ -3715,6 +3923,37 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetClientJobProtocol: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientJobProtocol"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4968,6 +5207,59 @@ export interface operations {
             };
         };
     };
+    ExportCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogFileDto"];
+                };
+            };
+        };
+    };
+    ImportCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogFileDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogImportResultDto"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
     GetSettings: {
         parameters: {
             query?: never;
@@ -5620,6 +5912,7 @@ export interface operations {
                 municipality?: string;
                 premium?: boolean;
                 q?: string;
+                missingProtocol?: boolean;
                 page?: number;
                 pageSize?: number;
             };
@@ -5649,6 +5942,7 @@ export interface operations {
                 municipality?: string;
                 premium?: boolean;
                 q?: string;
+                missingProtocol?: boolean;
                 page?: number;
                 pageSize?: number;
             };
@@ -6876,7 +7170,9 @@ export interface operations {
     };
     ReceiveJobProtocolInPerson: {
         parameters: {
-            query?: never;
+            query?: {
+                stage?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -6951,7 +7247,9 @@ export interface operations {
     };
     CreateJobProtocolUpload: {
         parameters: {
-            query?: never;
+            query?: {
+                stage?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -7004,7 +7302,9 @@ export interface operations {
     };
     SubmitJobProtocol: {
         parameters: {
-            query?: never;
+            query?: {
+                stage?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -7033,6 +7333,168 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicReview"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SubmitReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ListPainterReviews: {
+        parameters: {
+            query: {
+                painterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPainterReviews"];
+                };
+            };
+        };
+    };
+    HideReviewComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ShowReviewComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

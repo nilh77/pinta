@@ -62,6 +62,7 @@ public static class JobsModule
         PainterJobEndpoints.Map(app);
         PainterVisitEndpoints.Map(app);
         JobProtocolEndpoints.Map(app);
+        Features.Reviews.ReviewEndpoints.Map(app);
         return app;
     }
 }

@@ -13,7 +13,15 @@ export type PainterDocumentKind = Schemas["PainterDocumentKind"];
 export type AssignmentDto = Schemas["AssignmentDto"];
 
 export const SPECIALTIES = ["interior", "exterior", "wood", "metal"] as const;
-export const DOCUMENT_KINDS: PainterDocumentKind[] = ["insurance", "activity", "contract", "other"];
+export const DOCUMENT_KINDS: PainterDocumentKind[] = [
+  "identification",
+  "insurance",
+  "activity",
+  "tax_clearance",
+  "social_security_clearance",
+  "contract",
+  "other",
+];
 
 const paintersKey = ["admin", "painters"] as const;
 const painterKey = (id: string) => ["admin", "painter", id] as const;
@@ -117,5 +125,25 @@ export function useOfferJob(jobId: string) {
   return useMutation({
     mutationFn: async (body: Schemas["OfferJobRequest"]) => orThrow(await api.POST("/api/admin/jobs/{id}/assignments", { ...path(jobId), body })),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["admin", "job", jobId] }),
+  });
+}
+
+const reviewsKey = (painterId: string) => ["admin", "painter", painterId, "reviews"] as const;
+
+/** A4.4: the clients' ratings of a painter, with the average. */
+export function usePainterReviews(painterId: string) {
+  return useQuery({
+    queryKey: reviewsKey(painterId),
+    queryFn: async () => orThrow(await api.GET("/api/admin/painter-reviews", { params: { query: { painterId } } })),
+  });
+}
+
+/** A4.4: hides or shows a comment again; its rating keeps counting. */
+export function useModerateReview(painterId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, hide }: { id: string; hide: boolean }) =>
+      orThrow(await api.POST(hide ? "/api/admin/painter-reviews/{id}/hide" : "/api/admin/painter-reviews/{id}/show", path(id))),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: reviewsKey(painterId) }),
   });
 }

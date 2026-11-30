@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, FileText, Loader2, Mail, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, CircleAlert, CircleCheck, CircleDashed, Clock, Eye, EyeOff, FileText, Loader2, Mail, Star, Trash2, Upload } from "lucide-react";
+import { compliance, type ComplianceState } from "@/lib/painter/compliance";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "@/lib/toast";
@@ -8,7 +9,7 @@ import { JobStatusBadge } from "@/components/jobs/job-status-badge";
 import { DateInput } from "@/components/ui/date-input";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { DetailSkeleton } from "@/components/ui/skeleton";
+import { CardListSkeleton, DetailSkeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api/problem";
 import { useErrorText } from "@/lib/api/use-error-text";
@@ -22,6 +23,8 @@ import {
   useSetPainterActive,
   usePainterPayoutsForAdmin,
   useUpdatePainter,
+  useModerateReview,
+  usePainterReviews,
   type PainterDetail,
   type PainterDocumentKind,
 } from "@/lib/painter/use-admin-painters";
@@ -75,7 +78,9 @@ export function PainterScreen({ id }: { id: string }) {
           <EditForm key={data.version} painter={data} />
         </section>
         <div className="flex flex-col gap-5">
+          <Compliance painter={data} />
           <Documents painter={data} />
+          <ClientReviews painterId={data.id} />
           <Jobs painter={data} />
           <Payouts painterId={data.id} />
         </div>
@@ -160,7 +165,112 @@ function StatusActions({ painter }: { painter: PainterDetail }) {
   );
 }
 
-/** A4.3: insurance, activity and contract with expiry; expired ones stand out. */
+/** A4.4: the clients' ratings; an offensive comment can be hidden while its rating keeps counting. */
+function ClientReviews({ painterId }: { painterId: string }) {
+  const t = useTranslations("admin.painters.reviews");
+  const locale = useLocale();
+  const errorText = useErrorText();
+  const reviews = usePainterReviews(painterId);
+  const moderate = useModerateReview(painterId);
+
+  return (
+    <section aria-labelledby="reviews-title" className="rounded-[20px] border border-border bg-card p-4">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="reviews-title" className="font-bold">
+          {t("title")}
+        </h2>
+        {reviews.data?.average != null && (
+          <span className="flex items-center gap-1 text-sm font-semibold">
+            <Star aria-hidden="true" className="size-4 fill-accent text-accent" />
+            {t("summary", { average: Number(reviews.data.average).toLocaleString(locale, { minimumFractionDigits: 1 }), count: reviews.data.count })}
+          </span>
+        )}
+      </div>
+      {reviews.isPending ? (
+        <CardListSkeleton label={t("title")} count={1} />
+      ) : reviews.isError ? (
+        <p role="alert" className="text-sm text-destructive">{errorText(reviews.error)}</p>
+      ) : reviews.data.items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("empty")}</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {reviews.data.items.map((r) => (
+            <li key={r.id} className="flex flex-col gap-1.5 rounded-xl border border-border px-3 py-2 text-sm">
+              <p className="flex items-center gap-0.5" aria-label={`${r.rating} ★`}>
+                {[1, 2, 3, 4, 5].map((v) => (
+                  <Star key={v} aria-hidden="true" className={v <= r.rating ? "size-3.5 fill-accent text-accent" : "size-3.5 text-muted-foreground"} />
+                ))}
+              </p>
+              {r.comment ? (
+                <p className={r.commentHidden ? "text-muted-foreground line-through" : undefined}>“{r.comment}”</p>
+              ) : (
+                <p className="text-muted-foreground">{t("noComment")}</p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                {t("meta", { client: r.clientName, code: r.jobCode, date: formatDate(locale, r.submittedAt, true) })}
+                {r.commentHidden && ` · ${t("hidden")}`}
+              </p>
+              {r.comment && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="self-start"
+                  disabled={moderate.isPending}
+                  onClick={() => moderate.mutate({ id: r.id, hide: !r.commentHidden }, { onError: (e) => toast.error(errorText(e)) })}
+                >
+                  {r.commentHidden ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
+                  {t(r.commentHidden ? "show" : "hide")}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+const STATE_STYLE: Record<ComplianceState, { icon: typeof CircleCheck; className: string }> = {
+  ok: { icon: CircleCheck, className: "text-primary" },
+  expiring: { icon: Clock, className: "text-accent-ink" },
+  expired: { icon: CircleAlert, className: "text-destructive" },
+  missing: { icon: CircleDashed, className: "text-muted-foreground" },
+};
+
+/** A4.3: «Para estar en regla», informative; it never blocks activation or offers. */
+function Compliance({ painter }: { painter: PainterDetail }) {
+  const t = useTranslations("admin.painters.compliance");
+  const [today] = useState(() => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Lisbon" }));
+  const items = compliance(painter, today);
+  const ok = items.filter((i) => i.state === "ok").length;
+  return (
+    <section aria-labelledby="compliance-title" className="rounded-[20px] border border-border bg-card p-4">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="compliance-title" className="font-bold">
+          {t("title")}
+        </h2>
+        <span className="text-sm font-semibold text-muted-foreground tabular-nums">{t("summary", { ok, total: items.length })}</span>
+      </div>
+      <ul className="flex flex-col gap-1.5">
+        {items.map(({ item, state }) => {
+          const { icon: Icon, className } = STATE_STYLE[state];
+          return (
+            <li key={item} className="flex items-center justify-between gap-2 text-sm">
+              <span>{t(`items.${item}`)}</span>
+              <span className={`inline-flex shrink-0 items-center gap-1.5 font-semibold ${className}`}>
+                <Icon aria-hidden="true" className="size-4" />
+                {t(`states.${state}`)}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 text-xs text-muted-foreground">{t("note")}</p>
+    </section>
+  );
+}
+
+/** A4.3: identification, insurance, activity, certidões and contract with expiry; expired ones stand out. */
 function Documents({ painter }: { painter: PainterDetail }) {
   const t = useTranslations("admin.painters.documents");
   const locale = useLocale();

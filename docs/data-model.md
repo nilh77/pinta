@@ -284,6 +284,7 @@ erDiagram
 - **Visita técnica:** en H6b el informe del pintor guarda observaciones y fecha de envío; las medidas van al borrador de cotización de origen `site_visit` y las fotos son archivos con contexto `site_visit`. Las partidas extra libres que propone llevan `precio_por_fijar` hasta que el admin les pone precio.
 - **Pago al pintor:** uno por trabajo cerrado (único por `trabajo_id`), por el importe de la asignación aceptada, `pendiente` hasta que el admin lo marca `pagado` con referencia (H7).
 - **Trabajo.fecha_programada:** en H5 la fija el admin al pasar a «Programado»; la política de reembolso cuenta los días hasta ella.
+- **Documento pintor.tipo**: `identification` (Cartão de Cidadão o pasaporte), `insurance`, `activity`, `tax_clearance` (certidão de não dívida de Finanças), `social_security_clearance` (certidão de não dívida de Segurança Social), `contract`, `other`.
 - **Coste de operación.categoría** usa la lista cerrada del acuerdo de socios: infraestructura, comisiones de pago (incluidas las de Stripe), facturación y contabilista, seguro, marketing.
 - **Cifras del mes (H7):** un trabajo cuenta en el mes en que se cerró (Lisboa): ingreso = subtotal sin IVA de su versión confirmada; material de esa versión; pago al pintor = el importe del pago al pintor si existe. Una cancelación con señal retenida cuenta en su mes como ingreso sin IVA, sin material ni pintor. Margen bruto = ingresos − material − pintores; beneficio = margen − costes; cada socio = beneficio ÷ 2 (redondeo a céntimos alejándose de cero).
 - **Cierre mensual:** el reparto 50/50 se calcula en vivo, pero al cerrar un mes queda congelado. Un coste registrado tarde no cambia lo ya repartido.
@@ -324,6 +325,10 @@ Esquema `support` (módulo Support, T1.1–A6.1):
 - `support.tickets`: `id`, `user_id` (referencia a Identity, sin FK), `role` (`client` o `painter` al enviarlo), `status` (`open`, `closed`), `page` (≤500), `user_agent` (≤500), `screenshot_file_id` (Media, sin FK), `created_at`, `updated_at`, `closed_at`. Índices por `status, created_at` y por `user_id, created_at` (límite diario).
 - `support.ticket_messages`: `id`, `ticket_id` (FK), `author_id`, `from_staff` (bool), `text` (≤2000), `created_at`. El primer mensaje es la descripción del usuario.
 
+## Valoraciones
+
+`jobs.reviews` (C5.9): una fila por trabajo cerrado con pintor, creada al cerrarse. Guarda `job_id` (único), `painter_id`, `client_id`, `token` (aleatorio de 32 bytes en base64url, único), `created_at`, y al valorar `rating` (1–5), `comment` (≤500) y `submitted_at`. La moderación guarda `comment_hidden_at` y `comment_hidden_by`. La media de un pintor cuenta todas las notas, también las de comentarios ocultos.
+
 ## Protocolo de trabajo y entrega
 
-`jobs.job_protocols` guarda un PDF por trabajo, asociado al pintor que aceptó la oferta. El original se genera junto con la aceptación y permanece fijo. La recepción guarda el usuario, su nombre en ese momento, la fecha y los identificadores de los archivos cuando hay entrega por la app. Los archivos se guardan en Media con el contexto privado `signed_protocol`. La primera recepción queda registrada y un reintento de la misma operación devuelve el registro existente.
+`jobs.job_protocols` guarda un PDF por trabajo, asociado al pintor que aceptó la oferta. El original se genera junto con la aceptación y permanece fijo. La recepción guarda el usuario, su nombre en ese momento, la fecha y los identificadores de los archivos cuando hay entrega por la app. Los archivos se guardan en Media con el contexto privado `signed_protocol`. La primera recepción queda registrada y un reintento de la misma operación devuelve el registro existente. La firma de inicio (P2.3) se guarda igual en `start_received_at`, `start_received_by_user_id`, `start_received_by` y `start_file_ids` (`uuid[]`, vacío por defecto); las columnas sin prefijo son la de entrega.

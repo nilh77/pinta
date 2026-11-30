@@ -131,6 +131,17 @@ public sealed class JobNotices(INotifier notifier, IUserDirectory users, IPainte
             });
         }
 
+        // C5.9: the invitation reaches the client; the rating, the painter and the admins.
+        foreach (var entry in db.ChangeTracker.Entries<Domain.Review>().Where(e => e.State is EntityState.Added or EntityState.Modified))
+        {
+            var review = entry.Entity;
+            var submitted = entry.State == EntityState.Modified && entry.Property(r => r.SubmittedAt).IsModified && review.IsSubmitted;
+            if (entry.State == EntityState.Added || submitted)
+            {
+                work.Add(context => OnReviewAsync(context, review, submitted));
+            }
+        }
+
         foreach (var entry in db.ChangeTracker.Entries<Job>().Where(e => e.State == EntityState.Modified))
         {
             var job = entry.Entity;
@@ -193,10 +204,12 @@ public sealed class JobNotices(INotifier notifier, IUserDirectory users, IPainte
 
             case JobStatus.InProgress:
                 await notifier.NotifyAdminsAsync(Admin(NotificationKind.JobStarted, job, await PainterNameAsync(db, job.Id)));
+                await ProtocolMissingAsync(db, job, ProtocolStage.Start);
                 break;
             case JobStatus.Finished:
                 await notifier.NotifyAdminsAsync(Admin(NotificationKind.JobFinished, job, await PainterNameAsync(db, job.Id)));
                 await Client(NotificationKind.BalanceDue);
+                await ProtocolMissingAsync(db, job, ProtocolStage.Delivery);
                 break;
             case JobStatus.Closed:
                 await notifier.NotifyAdminsAsync(Admin(NotificationKind.BalancePaid, job));
@@ -215,6 +228,47 @@ public sealed class JobNotices(INotifier notifier, IUserDirectory users, IPainte
 
                 break;
         }
+    }
+
+    private async Task OnReviewAsync(JobsDbContext db, Domain.Review review, bool submitted)
+    {
+        var job = await db.Jobs.AsNoTracking().SingleAsync(j => j.Id == review.JobId);
+        if (!submitted)
+        {
+            var painter = await painters.FindAsync(review.PainterId);
+            await notifier.NotifyAsync([review.ClientId], new Notice(NotificationKind.ReviewRequested, NoticeAudience.Client, job.Id, job.Code,
+                Named(painter is null ? null : Assignments.AssignmentEndpoints.FirstName(painter.Name))));
+            return;
+        }
+
+        var clientName = await ClientNameAsync(job);
+        var assigned = await painters.FindAsync(review.PainterId);
+        if (assigned is not null)
+        {
+            await notifier.NotifyAsync([assigned.UserId], new Notice(NotificationKind.ReviewReceived, NoticeAudience.Painter, job.Id, job.Code,
+                Named(clientName is null ? null : Assignments.AssignmentEndpoints.FirstName(clientName))));
+        }
+
+        await notifier.NotifyAdminsAsync(Admin(NotificationKind.ReviewReceived, job, clientName));
+    }
+
+    /// <summary>P2.3: the job started or finished without that signature of the protocol; the painter and the admins hear of it.</summary>
+    private async Task ProtocolMissingAsync(JobsDbContext db, Job job, ProtocolStage stage)
+    {
+        var protocol = await db.Protocols.AsNoTracking().SingleOrDefaultAsync(p => p.JobId == job.Id);
+        if (protocol is null || !ProtocolRules.IsMissing(stage, job.Status, protocol))
+        {
+            return;
+        }
+
+        var kind = stage == ProtocolStage.Start ? NotificationKind.ProtocolStartMissing : NotificationKind.ProtocolDeliveryMissing;
+        var painter = await painters.FindAsync(protocol.PainterId);
+        if (painter is not null)
+        {
+            await notifier.NotifyAsync([painter.UserId], new Notice(kind, NoticeAudience.Painter, job.Id, job.Code));
+        }
+
+        await notifier.NotifyAdminsAsync(Admin(kind, job, painter?.Name));
     }
 
     private async Task OnAssignmentAsync(JobsDbContext db, Assignment assignment, NotificationKind kind)

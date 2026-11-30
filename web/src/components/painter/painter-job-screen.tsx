@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowLeft, CircleCheck, Clock, Loader2, MapPin, Navigation, Phone, Play, TriangleAlert } from "lucide-react";
+import { ArrowLeft, CircleCheck, Clock, Loader2, MapPin, Navigation, Phone, Play, Star, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { toast } from "@/lib/toast";
 import { JobStatusBadge } from "@/components/jobs/job-status-badge";
-import { JobProtocol } from "@/components/jobs/job-protocol";
+import { JobProtocol, useJobProtocol } from "@/components/jobs/job-protocol";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormDialog, TextAreaField } from "@/components/ui/form-dialog";
@@ -81,7 +81,7 @@ export function PainterJobScreen({ id }: { id: string }) {
       </header>
 
       <Actions job={data} />
-      <JobProtocol id={data.id} audience="painter" finished={data.status === "finished" || data.status === "closed"} />
+      <JobProtocol id={data.id} audience="painter" status={data.status} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={t("address.title")}>
@@ -261,6 +261,9 @@ function Actions({ job }: { job: PainterJobDetail }) {
   const locale = useLocale();
   const errorText = useErrorText();
   const start = useStartJob(job.id);
+  const protocol = useJobProtocol(job.id, "painter", job.status);
+  const [reminding, setReminding] = useState(false);
+  const startNow = () => start.mutate(undefined, { onSuccess: () => toast.success(t("started")), onError: (e) => toast.error(errorText(e)) });
 
   switch (job.status) {
     case "scheduled":
@@ -269,11 +272,21 @@ function Actions({ job }: { job: PainterJobDetail }) {
           <Button
             size="lg"
             disabled={!job.canStart || start.isPending}
-            onClick={() => start.mutate(undefined, { onSuccess: () => toast.success(t("started")), onError: (e) => toast.error(errorText(e)) })}
+            // P2.3: without the start signature uploaded, a reminder first; it never blocks.
+            onClick={() => (protocol.data?.start.status === "pending" ? setReminding(true) : startNow())}
           >
             {start.isPending ? <Loader2 aria-hidden="true" className="animate-spin" /> : <Play aria-hidden="true" />}
             {t("start")}
           </Button>
+          <ConfirmDialog
+            open={reminding}
+            onOpenChange={setReminding}
+            title={t("startReminder.title")}
+            description={t("startReminder.body")}
+            confirmLabel={t("startReminder.confirm")}
+            cancelLabel={t("startReminder.cancel")}
+            onConfirm={startNow}
+          />
           {!job.canStart && (
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <Clock aria-hidden="true" className="size-4" />
@@ -301,11 +314,43 @@ function Actions({ job }: { job: PainterJobDetail }) {
             {t(job.status === "finished" ? "pendingClose" : "closed")}
           </p>
           {job.resultFiles.length > 0 && <FileGrid files={job.resultFiles} />}
+          {job.reviewUrl && <AskReview url={job.reviewUrl} />}
         </section>
       );
     default:
       return null;
   }
+}
+
+/** P2.4: the client's rating link through the phone's share sheet (WhatsApp, SMS…), or copied where there is none. */
+function AskReview({ url }: { url: string }) {
+  const t = useTranslations("painter.job.askReview");
+  const share = async () => {
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ text: t("shareText"), url });
+        return;
+      } catch (error) {
+        // Closing the share sheet is not an error; anything else falls back to copying.
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(t("copied"));
+    } catch {
+      window.prompt(t("body"), url);
+    }
+  };
+  return (
+    <div className="flex flex-col gap-2 border-t border-border pt-3">
+      <p className="text-sm text-muted-foreground">{t("body")}</p>
+      <Button variant="outline" className="self-start" onClick={() => void share()}>
+        <Star aria-hidden="true" />
+        {t("button")}
+      </Button>
+    </div>
+  );
 }
 
 /** P2: progress photos while the work runs; the client sees them on their job. */
@@ -412,6 +457,7 @@ function ResultPhotos({ job }: { job: PainterJobDetail }) {
   const t = useTranslations("painter.job.result");
   const errorText = useErrorText();
   const finish = useFinishJob(job.id);
+  const protocol = useJobProtocol(job.id, "painter", job.status);
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [confirming, setConfirming] = useState(false);
   const uploaded = photos.filter((p) => p.fileId);
@@ -439,7 +485,8 @@ function ResultPhotos({ job }: { job: PainterJobDetail }) {
         open={confirming}
         onOpenChange={setConfirming}
         title={t("confirmTitle")}
-        description={t("confirmBody")}
+        // P2.3: the delivery signature is still missing; a reminder, never a block.
+        description={protocol.data?.status === "pending" ? `${t("confirmBody")} ${t("deliveryReminder")}` : t("confirmBody")}
         confirmLabel={t("finish")}
         cancelLabel={t("cancel")}
         onConfirm={() =>
