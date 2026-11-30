@@ -1,10 +1,12 @@
 # Pinta — Entorno de producción en Railway
 
-Producción es Pinta con clientes reales: pagos reales con Stripe live, emails reales con Resend y datos que no se borran nunca. Corre en Railway junto al entorno **Demo** (`docs/deploy-railway.md`), con servicios, base de datos y secretos propios. El código es el mismo, solo cambia la configuración.
+Producción es Pinta con clientes reales: pagos reales con Stripe live, emails reales con Resend y datos que no se borran nunca. El código es el mismo que en Demo; solo cambia la configuración.
 
-| | Demo | Producción |
+**Un solo entorno hasta tener ingresos** (decisión de 2026-11-30). Railway cobra por los recursos de cada servicio, así que un segundo entorno costaría lo mismo que el primero. Por eso el entorno de Railway que servía la Demo pasa a ser producción: se conservan `api` y `web` con sus dominios, se sustituyen `Postgres` y `minio` por servicios **nuevos y vacíos** (los de la Demo tienen cuentas con la contraseña de demo) y cambian las variables. La Demo pública desaparece; para enseñar y probar queda el entorno local con Aspire. Cuando haya ingresos, se crea un entorno de staging duplicando el de producción en Railway (Environments › New › Duplicate) con Stripe en modo test.
+
+| | Demo (local, o staging futuro) | Producción |
 | --- | --- | --- |
-| Dominio | `demo.olapinta.pt` | `olapinta.pt` y `www.olapinta.pt` |
+| Dominio | `localhost` | `olapinta.pt` y `www.olapinta.pt` |
 | `ASPNETCORE_ENVIRONMENT` | `Demo` | `Production` |
 | Datos | Demo sembrada y «Restablecer datos de demo» | Catálogo base, los admins de `Bootstrap__Admins` y nada más; sin restablecimiento |
 | Stripe | Modo test (`sk_test_…`) | Modo live (`sk_live_…`) |
@@ -22,14 +24,14 @@ Producción es Pinta con clientes reales: pagos reales con Stripe live, emails r
 
 ## Servicios
 
-Un **entorno nuevo** en el mismo proyecto de Railway (Project › Environments › New environment, `production-live`), o un proyecto aparte, con:
+El mismo entorno de Railway que servía la Demo (`docs/deploy-railway.md`), con estos cambios:
 
-| Servicio | Igual que en Demo, salvo |
+| Servicio | Cambio |
 | --- | --- |
-| `Postgres` | Base nueva y vacía. Activar las copias de seguridad (abajo) |
-| `minio` | Volumen nuevo; credenciales nuevas |
-| `api` | Variables de abajo; rama `main` |
-| `web` | `API_URL` apuntando a la `api` de este entorno; dominios `olapinta.pt` y `www.olapinta.pt` |
+| `Postgres` | **Nuevo y vacío**: se crea uno nuevo con la plantilla de Railway y se borra el de la Demo cuando producción funcione. Copias de seguridad: abajo |
+| `minio` | **Nuevo**, con volumen nuevo y credenciales nuevas (`MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`); el de la Demo se borra después |
+| `api` | Se conserva; variables de abajo; rama `main` |
+| `web` | Se conserva, con `olapinta.pt` y `www.olapinta.pt`; `API_URL` sin cambios |
 
 Ajustes de cada servicio (Dockerfile, healthcheck, watch paths, región `europe-west4`): la tabla de `docs/deploy-railway.md`.
 
@@ -62,12 +64,11 @@ Opcional, recomendado cuando se haya comprobado (SEC-06): `ForwardedHeaders__Kno
 
 ## Pasos
 
+0. **Antes de tocar nada:** en la Demo, Admin › Ajustes › «Exportar catálogo», y guardar el archivo. Es lo único de la Demo que pasa a producción.
 1. **Resend.** En Resend: Domains › Add domain `olapinta.pt`, y copiar los registros que pide (SPF, DKIM y DMARC) en Cloudflare › DNS, con el proxy **desactivado** (nube gris). Esperar a «Verified» y crear la API key.
 2. **Stripe live.** Completar la activación de la cuenta en el Dashboard (datos de la empresa e IBAN) y copiar las claves live. Activar MB WAY y Multibanco en Settings › Payment methods.
-3. **Railway.** Crear el entorno y los servicios de la tabla, con las variables. Desplegar primero `api` (espera a `/alive`) y después `web`.
-4. **Dominios.**
-   - Mover la Demo a `demo.olapinta.pt`: en su servicio `web`, añadir ese dominio, crear el CNAME en Cloudflare y cambiar su `Web__BaseUrl`. En su webhook de Stripe (test), cambiar la URL a `https://demo.olapinta.pt/api/webhooks/stripe`.
-   - Quitar `olapinta.pt` y `www` del `web` de Demo y añadirlos al `web` de producción; actualizar los CNAME en Cloudflare con lo que muestre Railway.
+3. **Railway.** Crear los servicios nuevos `Postgres` y `minio` de la tabla y cambiar las variables de `api` (las de abajo; quitar `Seed__DemoPassword`). Redesplegar `api` (espera a `/alive`) y después `web`. En los logs de la API debe aparecer que crea el catálogo base y los admins de `Bootstrap__Admins`, no los datos de demo.
+4. **Limpieza.** Cuando producción funcione: borrar los `Postgres` y `minio` antiguos de la Demo (con sus volúmenes), el webhook de Stripe en modo test que apuntaba a `olapinta.pt` y el buzón de Mailtrap si ya no se usa. Los dominios no cambian.
 5. **Cuentas.** Cada socio entra en `https://olapinta.pt/pt/recuperar`, pone su email y crea su contraseña con el enlace que le llega. Al entrar por primera vez configura la verificación en dos pasos con una app de autenticación y guarda sus 10 códigos de recuperación fuera del ordenador (SEC-08); sin ella el área admin no abre.
 6. **Webhook de Stripe live.** Developers › Webhooks (modo live) › endpoint `https://olapinta.pt/api/webhooks/stripe`, con los mismos eventos que en Demo. Copiar su `whsec_` a `Stripe__WebhookSecret`.
 7. **Precios reales.** Admin › Ajustes › «Importar catálogo» con el archivo exportado de la Demo. Después, en Admin › Precios, revisar los datos de la empresa (nombre, NIF y morada), que salen en los justificantes y en el pie.
