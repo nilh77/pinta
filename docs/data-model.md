@@ -200,6 +200,8 @@ erDiagram
     uuid id PK
     text email
     bool email_confirmado
+    text email_nuevo
+    bool doble_factor
     text nombre
     text telefono
     text idioma
@@ -207,7 +209,7 @@ erDiagram
   }
 ```
 
-- **Usuario** es el usuario de ASP.NET Core Identity, ampliado con nombre, teléfono e idioma. Las tablas internas de Identity (roles, logins externos, tokens) no se muestran.
+- **Usuario** es el usuario de ASP.NET Core Identity, ampliado con nombre, teléfono e idioma. Las tablas internas de Identity (roles, logins externos, tokens) no se muestran. Desde 2026-11-30 (SEC-08): `email_nuevo` (`new_email`) guarda el email pedido en un cambio hasta que se confirma desde ese buzón, y `doble_factor` es el `two_factor_enabled` de Identity; la clave TOTP y los códigos de recuperación que quedan van en `identity.user_tokens`.
 - **Archivo.contexto** distingue fotos del cliente, de la visita técnica y del resultado final.
 - **Trabajo.estado** solo cambia a través de la máquina de estados, que escribe cada cambio en el historial.
 - **Actividad del trabajo** guarda cuándo se hizo algo por última vez con el trabajo, para ordenar la lista del admin (A3.1). Cuenta como actividad un cambio de estado, una oferta o la respuesta del pintor, una incidencia, las fotos de avance, el borrador de precio guardado, una pregunta del cliente y los pagos que cambian el estado. Va en una tabla aparte para que esas escrituras no choquen con el control de concurrencia del trabajo.

@@ -179,7 +179,18 @@
     "submit": "Entrar",
     "noAccount": "Ainda não tem conta?",
     "createAccount": "Criar conta",
-    "forgot": "Esqueceu-se da palavra-passe?"
+    "forgot": "Esqueceu-se da palavra-passe?",
+    "twoFactor": {
+      "intro": "Introduza o código de 6 dígitos da sua app de autenticação.",
+      "recoveryIntro": "Introduza um dos seus códigos de recuperação. Cada um só serve uma vez.",
+      "label": "Código de verificação",
+      "recoveryLabel": "Código de recuperação",
+      "useRecovery": "Usar um código de recuperação",
+      "useApp": "Usar o código da app",
+      "submit": "Verificar",
+      "back": "Voltar",
+      "expired": "O tempo para introduzir o código terminou. Volte e entre de novo."
+    }
   },
   "register": {
     "title": "Criar conta",
@@ -255,7 +266,11 @@
     "payment_already_made": "Este pagamento já está feito.",
     "payment_provider_error": "Os pagamentos não estão disponíveis de momento. Tente mais tarde.",
     "assignment_taken": "Esta oferta já não está disponível.",
-    "offer_open": "Já há uma oferta aberta para este trabalho. Retire-a antes de enviar outra."
+    "offer_open": "Já há uma oferta aberta para este trabalho. Retire-a antes de enviar outra.",
+    "two_factor_required": "Introduza o código de verificação.",
+    "invalid_two_factor_code": "Código incorreto. Tente outra vez.",
+    "two_factor_setup_required": "Ative a verificação em dois passos para usar a área de admin.",
+    "reauthentication_required": "Confirme a sua identidade para fazer isto."
   },
   "admin": {
     "loading": "A carregar o painel…",
@@ -1083,7 +1098,8 @@
       "close": "Fechar",
       "reopen": "Reabrir",
       "closeDetail": "Fechar o detalhe"
-    }
+    },
+    "twoFactorBanner": "Ative a verificação em dois passos para usar a área de admin."
   },
   "quote": {
     "progress": {
@@ -1939,7 +1955,7 @@
       "title": "Os meus dados",
       "name": "Nome",
       "email": "Email",
-      "emailHint": "Se o mudar, enviamos um email para o confirmar.",
+      "emailHint": "Para o mudar, pedimos a palavra-passe e enviamos um link para o novo email; até o abrir, continua o atual.",
       "phone": "Telemóvel",
       "locale": "Idioma",
       "localeHint": "Também o dos emails que lhe enviamos.",
@@ -1949,7 +1965,13 @@
       "save": "Guardar",
       "saved": "Dados guardados.",
       "savedConfirm": "Dados guardados. Confirme o novo email: enviámos um link para {email}.",
-      "unconfirmed": "O email {email} ainda não está confirmado. Procure a nossa mensagem."
+      "unconfirmed": "O email {email} ainda não está confirmado. Procure a nossa mensagem.",
+      "emailNoPassword": "A sua conta entra com Google: o email não se pode mudar aqui.",
+      "currentPassword": "Palavra-passe atual",
+      "currentPasswordHint": "Necessária para mudar o email.",
+      "pendingEmail": "Pendente de confirmação: {email}. O email atual ({current}) continua ativo até abrir o link que enviámos.",
+      "cancelChange": "Cancelar alteração",
+      "savedNewEmail": "Enviámos um link para {email}. O email muda quando o abrir."
     },
     "password": {
       "title": "Palavra-passe",
@@ -2009,6 +2031,22 @@
       "body": "Tivemos um problema a mostrar esta página. Tente de novo; se continuar, volte mais tarde.",
       "retry": "Tentar de novo",
       "home": "Ir para o início"
+    },
+    "reauthenticate": {
+      "title": "Confirme a sua identidade",
+      "body": "Esta operação pede a sua palavra-passe outra vez (vale 10 minutos).",
+      "password": "Palavra-passe",
+      "code": "Código da app ou de recuperação",
+      "useCode": "Usar o código da app",
+      "usePassword": "Usar a palavra-passe",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar",
+      "wrongPassword": "A palavra-passe não está correta.",
+      "wrongCode": "O código não está correto.",
+      "errors": {
+        "generic": "Não foi possível confirmar. Tente outra vez.",
+        "rateLimited": "Demasiadas tentativas. Aguarde um minuto."
+      }
     }
   },
   "notifications": {
@@ -2145,5 +2183,61 @@
     "complaints": "Livro de Reclamações",
     "company": "{name} · NIF {taxId} · {address}",
     "pending": "Este texto está em preparação. Se precisar dele, escreva-nos através de «Reportar um problema» ou para o email da Pinta."
+  },
+  "security": {
+    "setup": {
+      "title": "Verificação em dois passos",
+      "loading": "A preparar…",
+      "retry": "Tentar outra vez",
+      "intro": "Além da palavra-passe, a área de admin pede um código da sua app de autenticação (Google Authenticator, Microsoft Authenticator, 1Password…).",
+      "step1": "1. Leia o código QR com a app",
+      "qrAlt": "Código QR para a app de autenticação",
+      "manual": "Ou escreva esta chave na app:",
+      "copyKey": "Copiar chave",
+      "keyCopied": "Chave copiada.",
+      "copyFailed": "Não foi possível copiar. Selecione o texto e copie-o.",
+      "step2": "2. Introduza o código que a app mostra",
+      "code": "Código de 6 dígitos",
+      "codeInvalid": "Código incorreto. Confirme a hora do telemóvel e tente outra vez.",
+      "enable": "Ativar",
+      "codesTitle": "Guarde os seus códigos de recuperação",
+      "continue": "Continuar"
+    },
+    "recovery": {
+      "body": "Se perder o telemóvel, cada um destes códigos substitui uma vez o da app. Não os voltamos a mostrar: guarde-os fora deste computador.",
+      "label": "Códigos de recuperação",
+      "copy": "Copiar",
+      "copied": "Códigos copiados.",
+      "copyFailed": "Não foi possível copiar. Selecione o texto e copie-o.",
+      "download": "Descarregar .txt",
+      "fileHeader": "Pinta · códigos de recuperação (cada um serve uma vez)",
+      "saved": "Guardei os códigos num lugar seguro"
+    },
+    "settings": {
+      "title": "Segurança",
+      "body": "Verificação em dois passos da sua conta de admin.",
+      "loading": "A carregar…",
+      "error": "Não conseguimos carregar a segurança.",
+      "retry": "Tentar outra vez",
+      "enabled": "Verificação em dois passos ativa",
+      "left": "{count, plural, =0 {Não tem códigos de recuperação.} one {Resta # código de recuperação.} other {Restam # códigos de recuperação.}}",
+      "regenerate": "Gerar novos códigos",
+      "confirmTitle": "Gerar novos códigos de recuperação?",
+      "confirmBody": "Os códigos atuais deixam de servir. Os novos só se mostram uma vez.",
+      "confirm": "Gerar",
+      "cancel": "Cancelar",
+      "done": "Feito"
+    }
+  },
+  "confirmEmailChange": {
+    "title": "Confirmar novo email",
+    "loading": "A confirmar…",
+    "success": "Email alterado",
+    "successBody": "A partir de agora, entre com o novo email. As outras sessões foram fechadas.",
+    "toAccount": "Ir para a conta",
+    "error": "O link não é válido",
+    "errorBody": "Pode ter expirado (48 horas) ou ter sido substituído por outro pedido. Peça a alteração outra vez na sua conta.",
+    "taken": "Este email já tem conta",
+    "takenBody": "Entretanto, alguém registou este email. Escolha outro na sua conta."
   }
 }

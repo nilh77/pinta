@@ -7,6 +7,10 @@ public static class ErrorCodes
     public const string IdempotencyKeyRequired = "idempotency_key_required";
     public const string Unauthenticated = "unauthenticated";
     public const string InvalidCredentials = "invalid_credentials";
+    public const string TwoFactorRequired = "two_factor_required";
+    public const string InvalidTwoFactorCode = "invalid_two_factor_code";
+    public const string TwoFactorSetupRequired = "two_factor_setup_required";
+    public const string ReauthenticationRequired = "reauthentication_required";
     public const string Forbidden = "forbidden";
     public const string EmailNotConfirmed = "email_not_confirmed";
     public const string AntiforgeryFailed = "antiforgery_failed";

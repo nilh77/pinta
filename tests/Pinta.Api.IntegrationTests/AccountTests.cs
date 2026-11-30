@@ -17,11 +17,12 @@ namespace Pinta.Api.IntegrationTests;
 /// <summary>C5.8: the client's account, password and deletion executed by the admin.</summary>
 public class AccountTests(PintaApiFactory factory)
 {
-    private static object Profile(string email, string name = "Ana Costa", string locale = "pt", string? taxId = null) =>
-        new { name, email, phone = "+351912345678", locale, taxId, companyName = taxId is null ? null : "Costa & Filhos, Lda.", marketingConsent = true };
+    private static object Profile(
+        string email, string name = "Ana Costa", string locale = "pt", string? taxId = null, string? currentPassword = null) =>
+        new { name, email, phone = "+351912345678", locale, taxId, companyName = taxId is null ? null : "Costa & Filhos, Lda.", marketingConsent = true, currentPassword };
 
     [Fact]
-    public async Task C5_8_the_client_edits_the_account_and_a_new_email_is_confirmed_again()
+    public async Task C5_8_SEC_08_the_client_edits_the_account_and_a_new_email_waits_for_its_link()
     {
         var job = await TestJobs.SendAsync(factory);
 
@@ -29,16 +30,19 @@ public class AccountTests(PintaApiFactory factory)
         var badNif = await job.Client.PutAsJsonAsync("/api/me", Profile(job.Email, taxId: "12345"), ApiClient.Json);
         var taken = await job.Client.PutAsJsonAsync("/api/me", Profile(TestData.AdminEmail), ApiClient.Json);
         var newEmail = $"ana-{Guid.NewGuid():N}@example.test";
-        var moved = await job.Client.PutAsJsonAsync("/api/me", Profile(newEmail, "Ana Maria Costa", "es", "123456789"), ApiClient.Json);
+        var noPassword = await job.Client.PutAsJsonAsync("/api/me", Profile(newEmail, "Ana Maria Costa", "es", "123456789"), ApiClient.Json);
+        var moved = await job.Client.PutAsJsonAsync("/api/me", Profile(newEmail, "Ana Maria Costa", "es", "123456789", TestData.Password), ApiClient.Json);
 
         var profile = await edited.ReadJsonAsync();
         Assert.Equal(("Ana Maria Costa", "es", "123456789", true, true), (profile.GetProperty("name").GetString(), profile.GetProperty("locale").GetString(),
             profile.GetProperty("taxId").GetString(), profile.GetProperty("marketingConsent").GetBoolean(), profile.GetProperty("emailConfirmed").GetBoolean()));
         await ProblemAssert.HasCodeAsync(badNif, HttpStatusCode.UnprocessableEntity, "validation_failed");
         await ProblemAssert.HasCodeAsync(taken, HttpStatusCode.Conflict, "email_taken");
+        await ProblemAssert.HasCodeAsync(noPassword, HttpStatusCode.UnprocessableEntity, "validation_failed");
         var movedProfile = await moved.ReadJsonAsync();
-        Assert.Equal((newEmail, false), (movedProfile.GetProperty("email").GetString(), movedProfile.GetProperty("emailConfirmed").GetBoolean()));
-        Assert.Single(factory.Emails.To<ConfirmEmailEmail>(newEmail));
+        Assert.Equal((job.Email, true, newEmail), (movedProfile.GetProperty("email").GetString(), movedProfile.GetProperty("emailConfirmed").GetBoolean(),
+            movedProfile.GetProperty("newEmail").GetString()));
+        Assert.Single(factory.Emails.To<EmailChangeEmail>(newEmail));
         Assert.Equal("es", (await (await job.Client.GetAsync("/api/auth/me")).ReadJsonAsync()).GetProperty("locale").GetString());
     }
 

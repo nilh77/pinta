@@ -38,6 +38,7 @@
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageVersion Include="AWSSDK.S3" Version="4.0.104.2" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.13" />
+    <PackageVersion Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
   <ItemGroup Label="Transitive pins (security advisories)">
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />

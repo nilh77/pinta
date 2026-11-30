@@ -21,6 +21,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 - **SEC-11 · Cabeceras:** `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` (`no-referrer` en páginas con token), HSTS, `Permissions-Policy` y una CSP en modo informe.
 - `docs/deploy-production.md`: copias de MinIO junto a las de PostgreSQL y su restauración conjunta; cómo pasar la CSP a obligatoria.
 
+#### Añadido (SEC-08 · cuentas privilegiadas)
+
+- **Verificación en dos pasos obligatoria para admins** (S1): TOTP con cualquier app de autenticación, con QR o clave manual, y 10 códigos de recuperación de un solo uso que se muestran una vez («Descargar .txt» y «Copiar»). Mientras un admin no la active, el área admin solo muestra su configuración bajo una banda fija, y la API (también `/hangfire`) responde `403 two_factor_setup_required`; los recibos y las URLs de archivos tampoco le cuentan como admin. En Ajustes, bloque «Segurança» con los códigos que quedan y «Gerar novos códigos».
+- **Login en dos pasos:** con la verificación activa, `POST /api/auth/login` responde `401 two_factor_required` y la tarjeta de «Entrar» pide el código de la app o uno de recuperación (`POST /api/auth/login/2fa`). Los códigos fallidos cuentan para el bloqueo de 5 intentos.
+- **Reautenticación** (`POST /api/auth/reauthenticate`): anonimizar una cuenta, restablecer la demo, importar el catálogo, marcar pagado a un pintor y cancelar con reembolso exigen contraseña o código de los últimos 10 minutos (el login cuenta); si no, `403 reauthentication_required` y la web abre «Confirme a sua identidade» y repite la operación.
+- **Cambio de email verificado** (C5.8): `PUT /api/me` con un email nuevo pide la contraseña actual, avisa al email actual y deja el nuevo en `newEmail` hasta abrir el enlace enviado a esa dirección (`/{locale}/confirmar-cambio-email`, `POST /api/auth/confirm-email-change`, migración `AddUserNewEmail`). Cambiar la contraseña anula el cambio pendiente; una cuenta solo con Google no puede cambiarlo.
+
+#### Cambiado (SEC-08)
+
+- Las sesiones de admin terminan 12 horas después del login aunque se usen; las de clientes y pintores siguen en 14 días renovables. Las sesiones de admin abiertas antes de este cambio se cierran una vez.
+- `GET /api/auth/me` incluye `twoFactorEnabled`; `GET /api/me`, `newEmail` y `hasPassword`.
+- Errores nuevos en `docs/api.md`: `two_factor_required`, `invalid_two_factor_code`, `two_factor_setup_required` y `reauthentication_required`.
+
 ### Listo para producción
 
 #### Añadido

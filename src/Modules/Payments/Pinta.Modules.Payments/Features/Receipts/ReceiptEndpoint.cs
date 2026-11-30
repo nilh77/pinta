@@ -52,13 +52,13 @@ internal static class ReceiptEndpoint
 
     private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> HandleAsync(
         Guid id, Guid paymentId, HttpContext http, PaymentsDbContext db, IPayableJobs jobs, IUserDirectory users, ICompanyDetails company,
-        IPriceSnapshotProvider snapshots, CancellationToken cancellationToken)
+        IPriceSnapshotProvider snapshots, IAdminAccess admins, CancellationToken cancellationToken)
     {
         var job = await jobs.FindAsync(id, cancellationToken);
         var payment = await db.Payments.AsNoTracking().Include(p => p.Refunds)
             .SingleOrDefaultAsync(p => p.Id == paymentId && p.JobId == id && p.PaidAt != null && p.ReceiptNumber != null, cancellationToken);
         var client = job is null ? null : await users.FindAsync(job.ClientId, cancellationToken);
-        if (job is null || payment is null || client is null || !(http.User.IsInRole(RoleNames.Admin) || job.ClientId == http.User.GetUserId()))
+        if (job is null || payment is null || client is null || !(admins.Allows(http.User) || job.ClientId == http.User.GetUserId()))
         {
             return ApiProblem.Create(StatusCodes.Status404NotFound, ErrorCodes.NotFound);
         }

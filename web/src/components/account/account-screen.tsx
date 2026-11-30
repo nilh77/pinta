@@ -1,10 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CircleAlert, LogOut } from "lucide-react";
+import { CircleAlert, LogOut, MailCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "@/lib/toast";
 import { z } from "zod";
 import { formatTaxId, maskTaxId, optionalTaxId } from "@/lib/tax-id";
@@ -88,7 +88,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Changing the language moves the page to it; a new email waits for its confirmation. */
+/**
+ * Changing the language moves the page to it. A new email (SEC-08) asks for the current password and waits for the link
+ * sent to it: the field shows the pending address and the current one stays the account's until then.
+ */
 function ProfileForm({ profile }: { profile: AccountProfile }) {
   const t = useTranslations("account.data");
   const router = useRouter();
@@ -99,7 +102,7 @@ function ProfileForm({ profile }: { profile: AccountProfile }) {
     resolver: zodResolver(profileSchema),
     defaultValues: {
       name: profile.name,
-      email: profile.email,
+      email: profile.newEmail ?? profile.email,
       phone: profile.phone ?? "",
       locale: profile.locale,
       taxId: formatTaxId(profile.taxId ?? ""),
@@ -110,26 +113,38 @@ function ProfileForm({ profile }: { profile: AccountProfile }) {
   const { errors } = form.formState;
   const server = save.error instanceof ApiError ? save.error.problem?.errors : undefined;
   const serverError = (field: string) => (server?.[field]?.[0] ? { type: "server", message: server[field][0] } : undefined);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const typed = (useWatch({ control: form.control, name: "email" }) ?? "").trim().toLowerCase();
+  const changingEmail = typed !== profile.email.toLowerCase() && typed !== (profile.newEmail ?? "").toLowerCase();
 
-  const submit = form.handleSubmit((v) =>
+  const send = (v: ProfileValues, email: string, password: string | null) =>
     save.mutate(
       {
         name: v.name.trim(),
-        email: v.email.trim(),
+        email,
         phone: v.phone.replace(/\s/g, ""),
         locale: v.locale,
         taxId: v.taxId || null,
         companyName: v.companyName.trim() || null,
         marketingConsent: v.marketingConsent,
+        currentPassword: password,
       },
       {
         onSuccess: (saved) => {
-          toast.success(saved.emailConfirmed ? t("saved") : t("savedConfirm", { email: saved.email }));
+          setCurrentPassword("");
+          form.setValue("email", saved.newEmail ?? saved.email);
+          if (password && saved.newEmail) toast.success(t("savedNewEmail", { email: saved.newEmail }));
+          else toast.success(saved.emailConfirmed ? t("saved") : t("savedConfirm", { email: saved.email }));
           if (saved.locale !== locale) router.replace(pathname, { locale: saved.locale });
         },
       },
-    ),
-  );
+    );
+  const submit = form.handleSubmit((v) => send(v, v.email.trim(), changingEmail ? currentPassword : null));
+  // «Cancelar alteração»: the current email again drops the pending change.
+  const cancelChange = () => {
+    form.setValue("email", profile.email);
+    void form.handleSubmit((v) => send(v, profile.email, null))();
+  };
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
@@ -140,6 +155,17 @@ function ProfileForm({ profile }: { profile: AccountProfile }) {
           {t("unconfirmed", { email: profile.email })}
         </p>
       )}
+      {profile.newEmail && (
+        <div role="status" className="flex flex-col items-start gap-2 rounded-xl bg-primary-soft px-3 py-2 text-sm sm:flex-row sm:items-center">
+          <span className="flex flex-1 items-center gap-2">
+            <MailCheck aria-hidden="true" className="size-4 shrink-0 text-primary" />
+            {t("pendingEmail", { email: profile.newEmail, current: profile.email })}
+          </span>
+          <Button type="button" variant="ghost" size="sm" disabled={save.isPending} onClick={cancelChange}>
+            {t("cancelChange")}
+          </Button>
+        </div>
+      )}
       <div className="grid gap-4 md:grid-cols-2">
         <FormField id="name" autoComplete="name" label={t("name")} error={errors.name ?? serverError("name")} {...form.register("name")} />
         <FormField
@@ -148,10 +174,23 @@ function ProfileForm({ profile }: { profile: AccountProfile }) {
           autoComplete="email"
           spellCheck={false}
           label={t("email")}
-          hint={t("emailHint")}
+          hint={profile.hasPassword ? t("emailHint") : t("emailNoPassword")}
+          readOnly={!profile.hasPassword}
           error={errors.email ?? serverError("email")}
           {...form.register("email")}
         />
+        {changingEmail && profile.hasPassword && (
+          <FormField
+            id="email-current-password"
+            type="password"
+            autoComplete="current-password"
+            label={t("currentPassword")}
+            hint={t("currentPasswordHint")}
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            error={serverError("currentPassword")}
+          />
+        )}
         <FormField id="phone" type="tel" autoComplete="tel" label={t("phone")} error={errors.phone ?? serverError("phone")} {...form.register("phone")} />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="locale" className="text-[13px] font-semibold">
@@ -171,7 +210,7 @@ function ProfileForm({ profile }: { profile: AccountProfile }) {
         <input type="checkbox" className="mt-0.5 size-5 accent-[var(--primary)]" {...form.register("marketingConsent")} />
         {t("marketing")}
       </label>
-      <Button pending={save.isPending} type="submit" disabled={save.isPending} className="self-start">
+      <Button pending={save.isPending} type="submit" disabled={save.isPending || (changingEmail && !currentPassword)} className="self-start">
         {t("save")}
       </Button>
     </form>

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useExportCatalog, useImportCatalog, type CatalogFile } from "@/lib/admin/use-pricing";
 import { toast } from "@/lib/toast";
+import { SecuritySection } from "@/components/security/security-section";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CardListSkeleton } from "@/components/ui/skeleton";
@@ -24,6 +25,7 @@ export function SettingsScreen() {
       <header>
         <h1 className="text-[28px] font-extrabold tracking-tight">{t("title")}</h1>
       </header>
+      <SecuritySection />
       <section aria-labelledby="deletion-title" className="flex flex-col gap-3">
         <div>
           <h2 id="deletion-title" className="font-bold">

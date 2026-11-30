@@ -112,6 +112,7 @@ Las rutas son las mismas en los tres idiomas (decisión de H8: sin `pathnames` t
 - **Ruta**: `/{locale}/entrar?next=…`. \[S1\]
 - **Acciones**: `POST /api/auth/login`; después vuelve a `next` (solo rutas internas) o, sin `next`, va directamente al inicio de su rol: cliente a Mis trabajos, pintor a sus trabajos y admin a Revisión (decisión de 2026-11-17). Enlace a «Crear cuenta».
 - **Estados**: `invalid_credentials` como error general; cuenta bloqueada tras 5 intentos (mismo mensaje genérico).
+- **Verificación en dos pasos** (SEC-08): si `login` responde `two_factor_required`, la misma tarjeta pasa a «Código de verificación» (6 dígitos, teclado numérico, `autocomplete=one-time-code`) con «Usar un código de recuperación», que cambia el campo a texto libre, y «Volver». `POST /api/auth/login/2fa`; `invalid_two_factor_code` como error general; `unauthenticated` (el paso caducó a los 5 min) vuelve al email y la contraseña.
 
 ### Crear cuenta
 
@@ -124,6 +125,11 @@ Las rutas son las mismas en los tres idiomas (decisión de H8: sin `pathnames` t
 
 - **Ruta**: `/{locale}/confirmar-email?userId=…&token=…`, destino del enlace del email. \[C4.5\]
 - **Acciones**: al abrirla llama a `POST /api/auth/confirm-email` y muestra éxito con enlace al inicio, o error (enlace caducado o no válido) con reenvío si hay sesión.
+
+### Confirmar el email nuevo
+
+- **Ruta**: `/{locale}/confirmar-cambio-email?userId=…&token=…` (sin el email en la URL), destino del enlace enviado al email nuevo. \[C5.8, SEC-08\]
+- **Acciones**: al abrirla llama a `POST /api/auth/confirm-email-change` y muestra «Email alterado» con el email nuevo y un enlace a la cuenta, o el error: enlace caducado o no válido (pedir el cambio otra vez desde la cuenta) o `email_taken`.
 
 ## Cliente · área privada
 
@@ -171,7 +177,7 @@ Requiere sesión con rol `client`. Sin sesión, redirige a `/{locale}/entrar?nex
 - **Ruta y board**: `/{locale}/cuenta` · Perfil.dc.html. \[C1.1, C4.3\]
 - **Datos**: `GET /api/me`: nombre, email (con estado de confirmación), teléfono, NIF y razón social por defecto (se proponen al pedir factura), idioma y consentimiento de marketing.
 - **Acciones**: editar (`PUT /api/me`), cambiar contraseña (`POST /api/me/password`), cambiar idioma (cambia también el de los emails), cerrar sesión y solicitar el borrado de la cuenta (`POST /api/me/delete-request`; lo ejecuta el admin desde Ajustes; RGPD).
-- **Validaciones**: las mismas que en la pantalla 7. Cambiar el email exige confirmarlo de nuevo.
+- **Validaciones**: las mismas que en la pantalla 7. Cambiar el email (SEC-08) muestra el campo «Contraseña actual», obligatorio solo entonces; al guardar, el email de la cuenta sigue siendo el actual: el campo muestra el nuevo y encima aparece «Pendente de confirmação: novo@…. O email atual (…) continua ativo até abrir o link que enviámos.» con «Cancelar alteração» (vuelve a guardar con el email actual). Cambiar la contraseña anula el cambio pendiente. Una cuenta solo con Google ve el email sin poder cambiarlo.
 
 ## Pintor
 
@@ -221,6 +227,8 @@ En un trabajo "Cerrado" sin valorar, el pintor ve «Pedir valoración» (P2.4): 
 
 Zona `/{locale}/admin`, rol `admin`, pensada para escritorio (usable en tablet). Navegación lateral: Trabajos, Revisión, Precios, Pintores, Cobertura, Finanzas, Ajustes y Trabajos en segundo plano (Hangfire). Los dos socios tienen los mismos permisos. Toda acción queda en el historial del trabajo con autor y fecha.
 
+**Verificación en dos pasos obligatoria** (SEC-08, decisión de 2026-11-30): mientras `twoFactorEnabled` de `GET /api/auth/me` sea falso, el área admin muestra arriba una banda fija «Ative a verificação em dois passos para usar a área de admin.» y, en lugar de la pantalla pedida, la configuración: 1) el QR y la clave manual en grupos de 4 con «Copiar» (`POST /api/auth/2fa/setup`), 2) el campo del primer código (`POST /api/auth/2fa/enable`; error en el campo si no es correcto), 3) los 10 códigos de recuperación con «Copiar» y «Descargar .txt» y la casilla «Guardei os códigos num lugar seguro», que habilita «Continuar». Los códigos no se vuelven a mostrar. Después la sesión sigue y se ve la pantalla pedida. La sesión de admin dura 12 horas desde el login; al caducar sale el diálogo «Sesión caducada».
+
 ### A1 · Precios y simulador
 
 - **Ruta y board**: `/{locale}/admin/precios` · AdminPrecios.dc.html. \[A1.1–A1.8\]
@@ -267,7 +275,7 @@ Zona `/{locale}/admin`, rol `admin`, pensada para escritorio (usable en tablet).
 ### Ajustes (no dibujado)
 
 - **Ruta**: `/{locale}/admin/ajustes`.
-- **Datos y acciones**: desde H7, la cola de «Supresión de cuentas» (C5.8): clientes que la pidieron, con «Anonimizar» y una confirmación que lista los trabajos que se cancelarán y sus reembolsos. Desde H8, solo en Development, «Restablecer datos de demo» con confirmación (`POST /api/admin/demo/reset`). Bloque «Catálogo» (A1.9): «Exportar catálogo» descarga `catalogo-pinta-AAAA-MM-DD.json` (`GET /api/admin/catalog/export`); «Importar catálogo» elige un archivo `.json`, pide confirmación («Se actualizarán los precios, la cobertura y la configuración con los del archivo. No se borra nada.») y llama a `POST /api/admin/catalog/import`; al terminar, «Catálogo importado: N creados, M actualizados». Un archivo que no es JSON o un 422 muestran el error sin cambiar nada. Más adelante: datos de la empresa para facturas, teléfono del cliente visible al pintor (sí o no), plazo de revisión, días de antelación mínimos y plantillas de email por idioma (solo lectura en el MVP).
+- **Datos y acciones**: desde H7, la cola de «Supresión de cuentas» (C5.8): clientes que la pidieron, con «Anonimizar» y una confirmación que lista los trabajos que se cancelarán y sus reembolsos. Desde H8, solo en Development, «Restablecer datos de demo» con confirmación (`POST /api/admin/demo/reset`). Desde 2026-11-30, bloque «Seguridad» (SEC-08): verificación en dos pasos activa, cuántos códigos de recuperación quedan y «Gerar novos códigos» (`POST /api/auth/2fa/recovery-codes`; los muestra una vez, como al activarla). Bloque «Catálogo» (A1.9): «Exportar catálogo» descarga `catalogo-pinta-AAAA-MM-DD.json` (`GET /api/admin/catalog/export`); «Importar catálogo» elige un archivo `.json`, pide confirmación («Se actualizarán los precios, la cobertura y la configuración con los del archivo. No se borra nada.») y llama a `POST /api/admin/catalog/import`; al terminar, «Catálogo importado: N creados, M actualizados». Un archivo que no es JSON o un 422 muestran el error sin cambiar nada. Más adelante: datos de la empresa para facturas, teléfono del cliente visible al pintor (sí o no), plazo de revisión, días de antelación mínimos y plantillas de email por idioma (solo lectura en el MVP).
 
 ## Soporte (no dibujado)
 
@@ -339,6 +347,7 @@ Zona `/{locale}/admin`, rol `admin`, pensada para escritorio (usable en tablet).
 - **Precios con y sin IVA** (decisión de 2026-11-18): al cliente se le muestra siempre el precio con IVA como cifra principal, porque la ley portuguesa de indicación de precios lo exige a particulares, y debajo, más pequeño, «X € sin IVA». Se aplica a la estimación (barra del constructor, pantalla 4 y pantalla 8), a la lista de Mis trabajos y al precio cerrado de la pantalla 10. En los rangos estimados el importe sin IVA se calcula con el IVA del catálogo (`vatPct` en `GET /api/catalog`); en el precio cerrado es el total menos su IVA.
 
 - **Toasts**: éxito (3 s), error (8 s, con botón para cerrarlo antes) y deshacer (5 s). Todos se pausan mientras el puntero está encima. Arriba en móvil y abajo a la derecha en escritorio.
+- **Confirmar identidad** (SEC-08): un `403 reauthentication_required` en cualquier petición abre el diálogo «Confirme a sua identidade» con la contraseña (o, para un admin con la verificación activa, «Usar o código da app»), `POST /api/auth/reauthenticate`, y al confirmar repite la operación sola; «Cancelar» la deja sin hacer con el error habitual. Un error de contraseña o código se muestra en el campo.
 - **Sesión caducada**: un 401 en cualquier petición de una pantalla con sesión (no en entrar, registro ni recuperar) → diálogo «Tu sesión ha caducado» con «Entrar», que vuelve a la misma página; el borrador local se conserva.
 - **Sin conexión**: banda superior «Sin conexión». El constructor sigue funcionando (el área se calcula en el cliente; la estimación queda pendiente). Las acciones que escriben quedan desactivadas.
 - **PWA**: manifiesto con nombre, iconos y colores de la paleta B (`#0F766E` y `#F2B705`); el service worker cachea la estructura de la app y los textos, nunca las respuestas de la API con datos personales. Invitación a instalar en la pantalla 8 tras enviar la solicitud: botón «Instalar» donde el navegador lo ofrece y, en iOS, la indicación «Compartir › Añadir a pantalla de inicio»; cerrada una vez, no vuelve. El service worker solo se registra en el build de producción.

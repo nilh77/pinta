@@ -111,4 +111,11 @@
   <data name="DocumentsExpiring.Body" xml:space="preserve"><value>Ask for these documents to be renewed:</value></data>
   <data name="Incident.Subject" xml:space="preserve"><value>Incident on job {0}</value></data>
   <data name="Incident.Body" xml:space="preserve"><value>{0} reported an incident:</value></data>
+  <data name="EmailChange.Subject" xml:space="preserve"><value>Confirm your new email</value></data>
+  <data name="EmailChange.Body" xml:space="preserve"><value>You asked to use this address for your Pinta account. Confirm it to finish the change; until then, the account keeps the previous email.</value></data>
+  <data name="EmailChange.Button" xml:space="preserve"><value>Confirm new email</value></data>
+  <data name="EmailChange.Ignore" xml:space="preserve"><value>If you did not ask for this change, ignore this email: nothing changes.</value></data>
+  <data name="EmailChangeRequested.Subject" xml:space="preserve"><value>Request to change your account email</value></data>
+  <data name="EmailChangeRequested.Body" xml:space="preserve"><value>Someone asked to change the email of your Pinta account to {0}. The email only changes once that address is confirmed.</value></data>
+  <data name="EmailChangeRequested.NotYou" xml:space="preserve"><value>If it was not you, change your password now: that cancels the pending change.</value></data>
 </root>

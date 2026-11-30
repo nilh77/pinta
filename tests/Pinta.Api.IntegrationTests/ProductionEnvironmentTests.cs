@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.DependencyInjection;
+using Pinta.Modules.Identity.Contracts;
 using Pinta.Modules.Notifications.Contracts;
 
 namespace Pinta.Api.IntegrationTests;
@@ -44,6 +46,11 @@ public class ProductionEnvironmentTests
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("/api/auth/reset-password",
             new { userId = query["userId"].ToString(), token = query["token"].ToString(), password = "socio-password-123" }, ApiClient.Json)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.LoginAsync(partner, "socio-password-123")).StatusCode);
+
+        // SEC-08: the admin area stays shut until the partner turns on two-step verification, whatever the configuration says.
+        Assert.True(production.Services.GetRequiredService<IAdminAccess>().TwoFactorRequired);
+        await ProblemAssert.HasCodeAsync(await client.GetAsync("/api/admin/settings"), HttpStatusCode.Forbidden, "two_factor_setup_required");
+        await TwoFactor.EnrolAsync(client);
 
         // A partner: the admin area opens, there are no jobs and the demo reset does not exist.
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/admin/settings")).StatusCode);

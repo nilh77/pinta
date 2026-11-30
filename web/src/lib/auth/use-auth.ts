@@ -69,6 +69,24 @@ export function useSignIn() {
   });
 }
 
+/** SEC-08: the second step after `two_factor_required`, with the app's code or a recovery code. */
+export function useSignInTwoFactor() {
+  const onSessionChange = useSessionChange();
+  return useMutation({
+    mutationFn: async (code: string) => orThrow(await api.POST("/api/auth/login/2fa", { body: { code } })),
+    onSuccess: onSessionChange,
+  });
+}
+
+/** SEC-08: confirms the password or a code for the sensitive operations of the next 10 minutes. */
+export function useReauthenticate() {
+  return useMutation({
+    mutationFn: async (body: components["schemas"]["ReauthenticateRequest"]) => {
+      orThrow(await api.POST("/api/auth/reauthenticate", { body }));
+    },
+  });
+}
+
 export function useRegister() {
   const onSessionChange = useSessionChange();
   return useMutation({

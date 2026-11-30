@@ -21,7 +21,11 @@ internal sealed class LoginRequestValidator : AbstractValidator<LoginRequest>
     }
 }
 
-/// <summary>POST /api/auth/login — email and password; 5 failures lock the account for 15 minutes (S1).</summary>
+/// <summary>
+/// POST /api/auth/login — email and password; 5 failures lock the account for 15 minutes (S1). With two-step verification on,
+/// a correct password answers 401 <c>two_factor_required</c> and Identity keeps the pending step in its own cookie for
+/// <c>POST /api/auth/login/2fa</c> (SEC-08).
+/// </summary>
 internal static class LoginEndpoint
 {
     public static void Map(RouteGroupBuilder group) =>
@@ -42,6 +46,11 @@ internal static class LoginEndpoint
 
         // Locked-out and wrong-password look the same to the caller (generic message).
         var result = await signIn.PasswordSignInAsync(user, request.Password, isPersistent: true, lockoutOnFailure: true);
+        if (result.RequiresTwoFactor)
+        {
+            return ApiProblem.Create(StatusCodes.Status401Unauthorized, ErrorCodes.TwoFactorRequired);
+        }
+
         if (!result.Succeeded)
         {
             return InvalidCredentials();

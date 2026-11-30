@@ -68,7 +68,7 @@ Opcional, recomendado cuando se haya comprobado (SEC-06): `ForwardedHeaders__Kno
 4. **Dominios.**
    - Mover la Demo a `demo.olapinta.pt`: en su servicio `web`, añadir ese dominio, crear el CNAME en Cloudflare y cambiar su `Web__BaseUrl`. En su webhook de Stripe (test), cambiar la URL a `https://demo.olapinta.pt/api/webhooks/stripe`.
    - Quitar `olapinta.pt` y `www` del `web` de Demo y añadirlos al `web` de producción; actualizar los CNAME en Cloudflare con lo que muestre Railway.
-5. **Cuentas.** Cada socio entra en `https://olapinta.pt/pt/recuperar`, pone su email y crea su contraseña con el enlace que le llega.
+5. **Cuentas.** Cada socio entra en `https://olapinta.pt/pt/recuperar`, pone su email y crea su contraseña con el enlace que le llega. Al entrar por primera vez configura la verificación en dos pasos con una app de autenticación y guarda sus 10 códigos de recuperación fuera del ordenador (SEC-08); sin ella el área admin no abre.
 6. **Webhook de Stripe live.** Developers › Webhooks (modo live) › endpoint `https://olapinta.pt/api/webhooks/stripe`, con los mismos eventos que en Demo. Copiar su `whsec_` a `Stripe__WebhookSecret`.
 7. **Precios reales.** Admin › Ajustes › «Importar catálogo» con el archivo exportado de la Demo. Después, en Admin › Precios, revisar los datos de la empresa (nombre, NIF y morada), que salen en los justificantes y en el pie.
 8. **Textos legales.** Pegar en `web/src/content/legal/index.ts` los textos de Termos, Privacidade y Cookies que preparen los socios con su asesor, y desplegar. Mientras falten, las páginas dicen que están en preparación.

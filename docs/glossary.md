@@ -92,6 +92,10 @@ En la interfaz del cliente, «Rechazado» se muestra con una palabra suave («N�
 | Reparto | `PartnerSplit` | — | — | Beneficio tras costes, 50% por socio |
 | Valoración | `Review` | Avaliação | Review | 1 a 5 estrellas y comentario tras terminar |
 | NIF | `TaxId` | NIF | Tax ID (NIF) | Identificación fiscal para factura B2B |
+| Verificación en dos pasos | `TwoFactor` | Verificação em dois passos | Two-step verification | Código TOTP de una app de autenticación además de la contraseña; obligatoria para admins (SEC-08) |
+| Código de recuperación | `RecoveryCode` | Código de recuperação | Recovery code | Uno de los 10 códigos de un solo uso que sustituyen al de la app si se pierde |
+| Reautenticación | `Reauthentication` | Confirmar identidade | Confirm your identity | Volver a dar la contraseña o el código antes de una operación sensible; vale 10 minutos |
+| Email nuevo | `NewEmail` | Novo email por confirmar | New email to confirm | Email pedido en un cambio y aún sin confirmar; el actual sigue en uso hasta confirmarlo |
 
 Los términos con «—» en la interfaz solo aparecen en el admin, que en el MVP usa los mismos textos traducidos con next-intl.
 
