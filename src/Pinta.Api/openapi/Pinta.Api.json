@@ -1523,6 +1523,66 @@
         }
       }
     },
+    "/api/admin/catalog/export": {
+      "get": {
+        "tags": [
+          "Admin catalog"
+        ],
+        "operationId": "ExportCatalog",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogFileDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/catalog/import": {
+      "post": {
+        "tags": [
+          "Admin catalog"
+        ],
+        "operationId": "ImportCatalog",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogFileDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogImportResultDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/settings": {
       "get": {
         "tags": [
@@ -6540,6 +6600,86 @@
           }
         }
       },
+      "CatalogFileDto": {
+        "required": [
+          "format",
+          "exportedAt",
+          "paints",
+          "surfaceTypes",
+          "roomTypes",
+          "modifiers",
+          "extraItems",
+          "coverageAreas",
+          "settings"
+        ],
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "exportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaintRequest"
+            }
+          },
+          "surfaceTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurfaceTypeRequest"
+            }
+          },
+          "roomTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomTypeExport"
+            }
+          },
+          "modifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModifierRequest"
+            }
+          },
+          "extraItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExtraItemRequest"
+            }
+          },
+          "coverageAreas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoverageAreaRequest"
+            }
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SettingsDto"
+          }
+        }
+      },
+      "CatalogImportResultDto": {
+        "required": [
+          "created",
+          "updated"
+        ],
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updated": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "CatalogOption": {
         "required": [
           "id",
@@ -11010,6 +11150,33 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "RoomTypeExport": {
+        "required": [
+          "key",
+          "name",
+          "sizes",
+          "suggestedPaintKey",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "sizes": {
+            "$ref": "#/components/schemas/RoomSizesDto"
+          },
+          "suggestedPaintKey": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
           }
         }
       },

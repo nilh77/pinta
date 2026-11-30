@@ -4,6 +4,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import type { FieldNamesMarkedBoolean } from "react-hook-form";
 import { api } from "@/lib/api/client";
 import { ApiError, type Problem } from "@/lib/api/problem";
+import type { Schemas } from "@/lib/jobs/api";
 import {
   toExtraRequest,
   toModifierRequest,
@@ -130,5 +131,23 @@ export function useSimulation(request: SimulateRequest, catalogVersion: number) 
     },
     placeholderData: keepPreviousData,
     retry: false,
+  });
+}
+
+export type CatalogFile = Schemas["CatalogFileDto"];
+
+/** A1.9: the whole price catalog as one JSON file (GET /api/admin/catalog/export). */
+export function useExportCatalog() {
+  return useMutation({
+    mutationFn: async (): Promise<CatalogFile> => orThrow(await api.GET("/api/admin/catalog/export")),
+  });
+}
+
+/** A1.9: upserts a catalog file by key (POST /api/admin/catalog/import); every cached price is stale afterwards. */
+export function useImportCatalog() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (file: CatalogFile) => orThrow(await api.POST("/api/admin/catalog/import", { body: file })),
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 }

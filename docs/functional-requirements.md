@@ -157,6 +157,12 @@ La numeración de C3–C4 se ha revisado respecto a la Fase 3, porque la estimac
 - Cuando introduce elementos de prueba, entonces ve el desglose completo (líneas, litros, material, mano de obra, pintor, subtotal, IVA, total, margen y rango) con la configuración actual.
 - El simulador no guarda nada.
 
+**A1.9 · Exportar e importar el catálogo.** Como admin quiero llevar los precios de un entorno a otro (de Demo a Producción) sin teclearlos de nuevo.
+
+- Cuando pulsa «Exportar catálogo», entonces descarga un archivo JSON con pinturas, superficies, tallas de estancia, ocupación, partidas extra, cobertura y la configuración global. Cada elemento va por su clave; la pintura sugerida de cada estancia, por la clave de la pintura.
+- Cuando importa un archivo y lo confirma, entonces cada elemento se crea o se actualiza por su clave (la cobertura, por su prefijo), la configuración global se sobrescribe y nada se borra. Ve cuántos elementos se crearon y cuántos se actualizaron.
+- Si el archivo tiene algún error, no se guarda nada y ve los campos que fallan.
+
 **A2.1 · Bandeja de revisión.** Dados trabajos "En revisión", entonces los ve del más antiguo al más reciente con un semáforo: verde si quedan más de 24 h laborables del plazo, ámbar si menos, rojo si está vencido. Los "Pendiente de email" aparecen aparte, sin semáforo.
 
 **A2.2 · Detalle.** Cuando abre una solicitud, entonces ve cliente, dirección, fechas, ocupación, estancias con medidas, fotos y vídeos, descripción, daños declarados y el desglose interno de la versión vigente.
