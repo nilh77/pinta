@@ -66,7 +66,9 @@ public sealed record AdminJobListItem(
     /// <summary>True when <c>PainterName</c> is an open offer, not yet accepted (A3.1).</summary>
     bool PainterOffered,
     /// <summary>The last time anything was done with the job; the list is ordered by it (docs/data-model.md).</summary>
-    DateTimeOffset LastActivityAt);
+    DateTimeOffset LastActivityAt,
+    /// <summary>P2.3: a signature of the protocol is due and not received.</summary>
+    bool ProtocolMissing);
 
 /// <summary>Filters of A3.1. <see cref="Status"/> takes the snake_case values and may repeat.</summary>
 public sealed record AdminJobsQuery(
@@ -76,6 +78,7 @@ public sealed record AdminJobsQuery(
     [property: FromQuery(Name = "municipality")] string? Municipality,
     [property: FromQuery(Name = "premium")] bool? Premium,
     [property: FromQuery(Name = "q")] string? Q,
+    [property: FromQuery(Name = "missingProtocol")] bool? MissingProtocol,
     [property: FromQuery(Name = "page")] int? Page,
     [property: FromQuery(Name = "pageSize")] int? PageSize);
 
@@ -254,6 +257,14 @@ internal static class AdminJobQueries
             jobs = jobs.Where(j => j.IsPremium == premium);
         }
 
+        if (query.MissingProtocol == true)
+        {
+            var startDue = ProtocolRules.StartDue;
+            var deliveryDue = ProtocolRules.DeliveryDue;
+            jobs = jobs.Where(j => db.Protocols.Any(p => p.JobId == j.Id
+                && ((p.StartReceivedAt == null && startDue.Contains(j.Status)) || (p.ReceivedAt == null && deliveryDue.Contains(j.Status)))));
+        }
+
         if (!string.IsNullOrWhiteSpace(query.Q))
         {
             var term = query.Q.Trim();
@@ -285,6 +296,12 @@ internal static class AdminJobQueries
         var painterOf = assignments.GroupBy(a => a.JobId).ToDictionary(g => g.Key, g =>
             g.OrderBy(a => a.Status == AssignmentStatus.Offered).ThenByDescending(a => a.OfferedAt).First());
         var activity = await db.Activity.AsNoTracking().Where(a => jobIds.Contains(a.JobId)).ToDictionaryAsync(a => a.JobId, a => a.LastActivityAt, cancellationToken);
+        // Only the receipt dates: the PDF bytes stay in the database.
+        var protocols = await db.Protocols.AsNoTracking().Where(p => jobIds.Contains(p.JobId))
+            .Select(p => new { p.JobId, p.StartReceivedAt, p.ReceivedAt }).ToDictionaryAsync(p => p.JobId, cancellationToken);
+        bool ProtocolMissing(Job job) => protocols.TryGetValue(job.Id, out var p)
+            && ((p.StartReceivedAt is null && ProtocolRules.StartDue.Contains(job.Status))
+                || (p.ReceivedAt is null && ProtocolRules.DeliveryDue.Contains(job.Status)));
         var clients = (await users.FindManyAsync([.. jobs.Select(j => j.ClientId).Distinct()], cancellationToken)).ToDictionary(u => u.Id);
         var totals = (await quotes.GetTotalsAsync([.. jobs.Select(j => j.CurrentQuoteVersionId)], cancellationToken)).ToDictionary(t => t.VersionId);
         string? PainterName(Guid jobId) => painterOf.GetValueOrDefault(jobId) is { } a ? painterNames.GetValueOrDefault(a.PainterId) : null;
@@ -295,7 +312,7 @@ internal static class AdminJobQueries
             var total = totals.GetValueOrDefault(j.CurrentQuoteVersionId);
             return new AdminJobListItem(j.Id, j.Code, j.Status, client?.Name ?? "", client?.Email ?? "", j.Locality, j.Municipality,
                 total?.TotalCents ?? 0, total?.MarginCents ?? 0, j.IsPremium, PainterName(j.Id), j.ScheduledOn, j.CreatedAt, j.UpdatedAt,
-                painterOf.GetValueOrDefault(j.Id)?.Status == AssignmentStatus.Offered, LastActivity(j));
+                painterOf.GetValueOrDefault(j.Id)?.Status == AssignmentStatus.Offered, LastActivity(j), ProtocolMissing(j));
         }).ToList();
     }
 

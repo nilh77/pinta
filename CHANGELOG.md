@@ -6,6 +6,21 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Protocolo firmado al empezar y al entregar
+
+#### Añadido
+
+- El protocolo del trabajo se firma dos veces y cada firma se registra aparte (P2.3): la **de inicio**, desde «Programado», y la **de entrega**, desde «En curso». El pintor sube una foto o PDF de cada una; el admin puede marcar cualquiera como «Recibido en persona». Es obligatorio pero nunca bloquea el trabajo.
+  - **Pintor:** banda ámbar mientras falte una firma; al pulsar «Empezar trabajo» sin la de inicio, un recordatorio con «Empezar igualmente»; el diálogo de «Marcar como terminado» recuerda la de entrega.
+  - **Admin:** filtro e insignia «Sin protocolo» en Trabajos (`missingProtocol=true`) y el estado de las dos firmas en la pestaña Asignación.
+  - **Avisos:** `protocol_start_missing` y `protocol_delivery_missing` al pintor y a los admins cuando el trabajo empieza o termina sin esa firma.
+  - **Cliente:** tarjeta «Protocolo firmado» en su trabajo con los archivos de las dos firmas (`GET /api/jobs/{id}/protocol`).
+- API: `stage=start|delivery` en `upload-url`, `submit` y `receive-in-person` (por defecto `delivery`); la respuesta del protocolo añade `missing` y el objeto `start`. Migración `AddProtocolStartSignature`.
+
+#### Cambiado
+
+- La firma de entrega ya puede subirse desde «En curso» (antes, solo con el trabajo terminado), para hacerlo el último día antes de marcarlo como terminado.
+
 ### Exportar e importar el catálogo
 
 #### Añadido

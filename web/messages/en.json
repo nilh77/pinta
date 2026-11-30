@@ -6,21 +6,38 @@
       "uploaded": "Received in the app",
       "received_in_person": "Received in person"
     },
-    "signing": "Print the PDF and collect signatures before work begins and at handover. Then upload the signed document or hand it to Pinta.",
+    "signing": "Print the PDF. The client signs before you start and at delivery; upload a photo of each signature or hand the paper to Pinta.",
     "download": "Download PDF",
     "recorded": "Recorded by {name} on {date}",
     "signedPdf": "View signed PDF",
     "signedPhoto": "View photo {number}",
-    "choose": "Signed document",
     "fileHelp": "One PDF or up to four JPEG, PNG or WebP photos, up to 10 MB per file.",
     "invalidFiles": "Check the file type, number and size.",
-    "upload": "Upload signed document",
+    "upload": {
+      "start": "Upload start signature",
+      "delivery": "Upload delivery signature"
+    },
     "markReceived": "Mark as received in person",
     "confirmReceipt": "Confirm that you received the signed paper document.",
     "confirm": "Confirm receipt",
     "cancel": "Cancel",
     "loading": "Loading the work agreement…",
-    "retry": "Try again"
+    "retry": "Try again",
+    "stages": {
+      "start": "Start signature",
+      "delivery": "Delivery signature"
+    },
+    "help": {
+      "start": "Take a photo of the signed page before you start.",
+      "delivery": "Take a photo of the delivery page signed by the client."
+    },
+    "missing": {
+      "painter": "Still to upload: {stages}. It does not block the job, but it is required.",
+      "admin": "Still to receive: {stages}."
+    },
+    "clientTitle": "Signed protocol",
+    "signedOn": "Signed on {date}",
+    "notYet": "Not yet"
   },
   "metadata": {
     "title": "Pinta — home painting in the Lisbon district",
@@ -746,7 +763,9 @@
         "painter": "Painter",
         "scheduled": "Scheduled",
         "activity": "Last activity"
-      }
+      },
+      "missingProtocol": "Missing protocol",
+      "protocolMissing": "Missing protocol"
     },
     "coverage": {
       "title": "Coverage",
@@ -1726,7 +1745,8 @@
         "confirmTitle": "Finish the job?",
         "confirmBody": "We send the photos to the client and ask for the balance.",
         "cancel": "Back",
-        "finished": "Job finished. Thank you!"
+        "finished": "Job finished. Thank you!",
+        "deliveryReminder": "Don't forget to upload the protocol's delivery signature."
       },
       "progress": {
         "title": "Progress photos",
@@ -1743,6 +1763,12 @@
         "submit": "Send incident",
         "cancel": "Back",
         "sent": "Incident sent to Pinta."
+      },
+      "startReminder": {
+        "title": "Do you have the start signature?",
+        "body": "Before starting, the client signs the protocol. Upload the photo in the «Protocol» section (you can also do it later).",
+        "confirm": "Start anyway",
+        "cancel": "Back"
       }
     },
     "nav": {
@@ -1975,7 +2001,9 @@
       "payoutPaid": "Payout for {code} transferred",
       "accountDeletionRequested": "{name} asked to delete their account",
       "reviewsOverdue": "{count} requests past their review deadline",
-      "painterDocumentsExpiring": "{count} painter documents expire soon"
+      "painterDocumentsExpiring": "{count} painter documents expire soon",
+      "protocolStartMissing": "{code}: the protocol's start signature is missing",
+      "protocolDeliveryMissing": "{code}: the protocol's delivery signature is missing"
     }
   }
 }

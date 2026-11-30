@@ -37,4 +37,6 @@
   <data name="AccountDeletionRequested" xml:space="preserve"><value>{name} pediu para apagar a conta</value></data>
   <data name="ReviewsOverdue" xml:space="preserve"><value>{count} pedidos com a revisão vencida</value></data>
   <data name="PainterDocumentsExpiring" xml:space="preserve"><value>{count} documentos de pintores expiram em breve</value></data>
+  <data name="ProtocolStartMissing" xml:space="preserve"><value>{code}: falta a assinatura de início do protocolo</value></data>
+  <data name="ProtocolDeliveryMissing" xml:space="preserve"><value>{code}: falta a assinatura de entrega do protocolo</value></data>
 </root>

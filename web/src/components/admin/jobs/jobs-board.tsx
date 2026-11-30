@@ -76,7 +76,7 @@ export function JobsBoard() {
         </div>
       </header>
 
-      <form role="search" aria-label={t("filters")} onSubmit={(e) => e.preventDefault()} className="grid gap-2 rounded-2xl border border-border bg-card p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1.3fr))_repeat(2,minmax(0,1fr))]">
+      <form role="search" aria-label={t("filters")} onSubmit={(e) => e.preventDefault()} className="grid gap-2 rounded-2xl border border-border bg-card p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1.3fr))_repeat(2,minmax(0,1fr))_auto]">
         <label className="relative flex items-center">
           <span className="sr-only">{t("search")}</span>
           <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 size-4 text-muted-foreground" />
@@ -112,6 +112,15 @@ export function JobsBoard() {
             <option value="no">{t("premiumNo")}</option>
           </select>
         </label>
+        <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+          <input
+            type="checkbox"
+            className="size-4 accent-[var(--primary)]"
+            checked={filters.missingProtocol}
+            onChange={(e) => update({ missingProtocol: e.target.checked })}
+          />
+          {t("missingProtocol")}
+        </label>
         <label className="flex flex-col text-xs font-semibold">
           <span className="sr-only">{t("from")}</span>
           <DateInput aria-label={t("from")} placeholder={t("from")} className={fieldClass} value={filters.from} onChange={(from) => update({ from })} />
@@ -121,7 +130,7 @@ export function JobsBoard() {
           <DateInput aria-label={t("to")} placeholder={t("to")} className={fieldClass} value={filters.to} min={filters.from || undefined} onChange={(to) => update({ to })} />
         </label>
         {active && (
-          <button type="button" className="justify-self-start text-sm font-semibold text-primary sm:col-span-2 lg:col-span-6" onClick={() => update(EMPTY_FILTERS)}>
+          <button type="button" className="justify-self-start text-sm font-semibold text-primary sm:col-span-2 lg:col-span-7" onClick={() => update(EMPTY_FILTERS)}>
             {t("clear")}
           </button>
         )}
@@ -164,6 +173,7 @@ export function JobsBoard() {
 
 function JobsTable({ items }: { items: AdminJobListItem[] }) {
   const t = useTranslations("admin.jobs.columns");
+  const tJobs = useTranslations("admin.jobs");
   const locale = useLocale();
   return (
     <>
@@ -206,6 +216,9 @@ function JobsTable({ items }: { items: AdminJobListItem[] }) {
                     {job.code}
                   </Link>
                   {job.premium && <span className="ml-1.5 rounded bg-accent-soft px-1 text-[10px] font-bold text-accent-ink">P</span>}
+                  {job.protocolMissing && (
+                    <span className="mt-1 block w-fit rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold text-accent-ink">{tJobs("protocolMissing")}</span>
+                  )}
                 </td>
                 <td className="px-3 py-2.5">
                   <span className="block">{job.clientName}</span>
@@ -251,6 +264,9 @@ function Board({ items, statuses, truncated }: { items: AdminJobListItem[]; stat
               {column.map((job) => (
                 <Link key={job.id} href={`/admin/trabajos/${job.id}`} className="flex flex-col gap-1 rounded-xl border border-border bg-card p-2.5 text-sm hover:border-primary">
                   <span className="font-bold">{job.code}</span>
+                  {job.protocolMissing && (
+                    <span className="w-fit rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold text-accent-ink">{t("protocolMissing")}</span>
+                  )}
                   <span className="truncate">{job.clientName}</span>
                   <span className="flex justify-between text-xs text-muted-foreground">
                     <span>{job.locality}</span>
