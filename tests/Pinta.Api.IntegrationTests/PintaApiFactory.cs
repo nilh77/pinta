@@ -36,6 +36,9 @@ public sealed class PintaApiFactory : WebApplicationFactory<Program>, IAsyncLife
 
     public FakePushTransport Push { get; } = new();
 
+    /// <summary>A clock the test moves (SecurityTests); the system clock otherwise.</summary>
+    public TimeProvider? Clock { get; init; }
+
     public async ValueTask InitializeAsync()
     {
         await Task.WhenAll(_postgres.StartAsync(), _minio.StartAsync());
@@ -59,6 +62,9 @@ public sealed class PintaApiFactory : WebApplicationFactory<Program>, IAsyncLife
         // Push on, with a transport that records instead of calling the push services.
         builder.UseSetting("Push:PublicKey", "test-public-key");
         builder.UseSetting("Push:PrivateKey", "test-private-key");
+        // The demo admins are shared by every test: they work without two-step verification here. SecurityTests turn it
+        // back on with a host of their own, and Production ignores this setting.
+        builder.UseSetting("Identity:AdminTwoFactorRequired", "false");
         foreach (var (key, value) in Settings)
         {
             builder.UseSetting(key, value);
@@ -69,6 +75,10 @@ public sealed class PintaApiFactory : WebApplicationFactory<Program>, IAsyncLife
             services.AddSingleton<IEmailQueue>(Emails);
             services.AddSingleton<IStripeGateway>(Stripe);
             services.AddSingleton<IPushTransport>(Push);
+            if (Clock is not null)
+            {
+                services.AddSingleton(Clock);
+            }
         });
     }
 
@@ -78,6 +88,16 @@ public sealed class PintaApiFactory : WebApplicationFactory<Program>, IAsyncLife
         await _postgres.DisposeAsync();
         await _minio.DisposeAsync();
     }
+}
+
+/// <summary>A clock that stands still until the test moves it; it starts at the real time so TOTP codes match.</summary>
+public sealed class TestClock : TimeProvider
+{
+    public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
+
+    public override DateTimeOffset GetUtcNow() => Now;
+
+    public void Advance(TimeSpan by) => Now += by;
 }
 
 /// <summary>Captures queued emails instead of sending them through Hangfire and Mailpit.</summary>

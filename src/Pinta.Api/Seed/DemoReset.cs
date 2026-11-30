@@ -34,6 +34,7 @@ public static class DemoReset
     public static void Map(WebApplication app) =>
         app.MapPost("/api/admin/demo/reset", ResetAsync)
             .RequireAuthorization(policy => policy.RequireRole(RoleNames.Admin))
+            .RequireRecentAuthentication()
             .WithTags("Admin settings")
             .WithName("ResetDemoData")
             .ProducesProblem(StatusCodes.Status404NotFound);

@@ -128,7 +128,7 @@ Las rutas son las mismas en los tres idiomas (decisión de H8: sin `pathnames` t
 
 ### Confirmar el email nuevo
 
-- **Ruta**: `/{locale}/confirmar-cambio-email?userId=…&email=…&token=…`, destino del enlace enviado al email nuevo. \[C5.8, SEC-08\]
+- **Ruta**: `/{locale}/confirmar-cambio-email?userId=…&token=…` (sin el email en la URL), destino del enlace enviado al email nuevo. \[C5.8, SEC-08\]
 - **Acciones**: al abrirla llama a `POST /api/auth/confirm-email-change` y muestra «Email alterado» con el email nuevo y un enlace a la cuenta, o el error: enlace caducado o no válido (pedir el cambio otra vez desde la cuenta) o `email_taken`.
 
 ## Cliente · área privada
@@ -177,7 +177,7 @@ Requiere sesión con rol `client`. Sin sesión, redirige a `/{locale}/entrar?nex
 - **Ruta y board**: `/{locale}/cuenta` · Perfil.dc.html. \[C1.1, C4.3\]
 - **Datos**: `GET /api/me`: nombre, email (con estado de confirmación), teléfono, NIF y razón social por defecto (se proponen al pedir factura), idioma y consentimiento de marketing.
 - **Acciones**: editar (`PUT /api/me`), cambiar contraseña (`POST /api/me/password`), cambiar idioma (cambia también el de los emails), cerrar sesión y solicitar el borrado de la cuenta (`POST /api/me/delete-request`; lo ejecuta el admin desde Ajustes; RGPD).
-- **Validaciones**: las mismas que en la pantalla 7. Cambiar el email (SEC-08) muestra el campo «Contraseña actual», obligatorio solo entonces; al guardar, el email sigue siendo el actual y debajo aparece «Pendente: novo@… · confirma no link que enviámos» con «Cancelar alteração» (vuelve a guardar con el email actual). Una cuenta solo con Google ve el email sin poder cambiarlo.
+- **Validaciones**: las mismas que en la pantalla 7. Cambiar el email (SEC-08) muestra el campo «Contraseña actual», obligatorio solo entonces; al guardar, el email de la cuenta sigue siendo el actual: el campo muestra el nuevo y debajo aparece «Pendente de confirmação · o email atual (…) continua ativo até abrires o link que enviámos» con «Cancelar alteração» (vuelve a guardar con el email actual). Cambiar la contraseña anula el cambio pendiente. Una cuenta solo con Google ve el email sin poder cambiarlo.
 
 ## Pintor
 

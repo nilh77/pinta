@@ -1,5 +1,7 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
@@ -18,6 +20,7 @@ using Pinta.Modules.Identity.Features.Painters;
 using Pinta.Modules.Identity.Features.PasswordReset;
 using Pinta.Modules.Identity.Features.Register;
 using Pinta.Modules.Identity.Features.ResendConfirmation;
+using Pinta.Modules.Identity.Features.Security;
 using Pinta.SharedKernel.Data;
 
 namespace Pinta.Modules.Identity;
@@ -25,6 +28,9 @@ namespace Pinta.Modules.Identity;
 public static class IdentityModule
 {
     public const string SessionCookieName = "pinta.session";
+
+    /// <summary>Between the password and the two-step code (5 minutes, Identity's default).</summary>
+    public const string TwoFactorCookieName = "pinta.2fa";
 
     public static IHostApplicationBuilder AddIdentityModule(this IHostApplicationBuilder builder)
     {
@@ -48,6 +54,7 @@ public static class IdentityModule
                 options.Tokens.PasswordResetTokenProvider = PasswordResetTokenProvider.ProviderName;
             })
             .AddRoles<IdentityRole<Guid>>()
+            .AddClaimsPrincipalFactory<PintaClaimsPrincipalFactory>()
             .AddEntityFrameworkStores<IdentityModuleDbContext>()
             .AddSignInManager()
             .AddDefaultTokenProviders()
@@ -70,16 +77,25 @@ public static class IdentityModule
                 options.CallbackPath = GoogleLoginEndpoints.CallbackPath;
             });
         }
+        var securePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+        services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorUserIdScheme, options =>
+        {
+            options.Cookie.Name = TwoFactorCookieName;
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = securePolicy;
+        });
         services.ConfigureApplicationCookie(options =>
         {
             options.Cookie.Name = SessionCookieName;
             options.Cookie.HttpOnly = true;
             options.Cookie.SameSite = SameSiteMode.Lax;
-            options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-                ? CookieSecurePolicy.SameAsRequest
-                : CookieSecurePolicy.Always;
+            options.Cookie.SecurePolicy = securePolicy;
+            // Clients and painters; an admin session ends 12 hours after the login (SessionEvents, SEC-08).
             options.ExpireTimeSpan = TimeSpan.FromDays(14);
             options.SlidingExpiration = true;
+            options.Events.OnSigningIn = SessionEvents.SigningInAsync;
+            options.Events.OnValidatePrincipal = SessionEvents.ValidatePrincipal(options.Events.OnValidatePrincipal);
             // An API answers 401/403 (turned into ProblemDetails by the host) instead of redirecting. The events object is
             // Identity's own: replacing it would drop the security stamp check, and a deleted, anonymised or deactivated
             // account would keep its session.
@@ -87,9 +103,15 @@ public static class IdentityModule
             options.Events.OnRedirectToAccessDenied = context => SetStatus(context.Response, StatusCodes.Status403Forbidden);
         });
         services.AddAuthorization();
+        // SEC-08: two-step verification is mandatory for admins; only the tests may turn it off, never Production.
+        var adminTwoFactorRequired = builder.Environment.IsProduction() || builder.Configuration.GetValue("Identity:AdminTwoFactorRequired", true);
+        services.AddSingleton<IAdminAccess>(new AdminAccess(adminTwoFactorRequired));
+        services.AddSingleton<IAuthorizationHandler, AdminTwoFactorHandler>();
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, AuthorizationResultHandler>();
 
         services.AddValidatorsFromAssemblyContaining<RegisterRequest>(includeInternalTypes: true);
         services.AddScoped<ConfirmationEmailSender>();
+        services.AddScoped<EmailChangeSender>();
         services.AddScoped<IEmailConfirmationLinks>(sp => sp.GetRequiredService<ConfirmationEmailSender>());
         services.AddScoped<IUserDirectory, UserDirectory>();
         services.AddScoped<IPainterAccounts, PainterAccounts>();
@@ -102,9 +124,11 @@ public static class IdentityModule
         AntiforgeryEndpoint.Map(auth);
         RegisterEndpoint.Map(auth);
         LoginEndpoint.Map(auth);
+        TwoFactorEndpoints.Map(auth);
         LogoutEndpoint.Map(auth);
         MeEndpoint.Map(auth);
         ConfirmEmailEndpoint.Map(auth);
+        ConfirmEmailChangeEndpoint.Map(auth);
         ResendConfirmationEndpoint.Map(auth);
         PasswordResetEndpoints.Map(auth);
         AcceptInviteEndpoint.Map(auth);

@@ -26,6 +26,9 @@ public sealed class User : IdentityUser<Guid>
 
     public string? CompanyName { get; set; }
 
+    /// <summary>SEC-08: an email change waiting for its confirmation link; <see cref="IdentityUser{TKey}.Email"/> stays until then.</summary>
+    public string? NewEmail { get; set; }
+
     /// <summary>C5.8: the client asked to delete the account; the admin executes it.</summary>
     public DateTimeOffset? DeletionRequestedAt { get; set; }
 

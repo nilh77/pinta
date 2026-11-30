@@ -40,7 +40,7 @@ Contrato HTTP de la API de Pinta: convenciones comunes, todos los endpoints por 
 | GET | `/api/auth/google/callback` | Público | Vuelta de Google | C4.3 |
 | GET | `/api/auth/me` | Sesión | Usuario actual, rol, idioma y `twoFactorEnabled` | S1 |
 | POST | `/api/auth/confirm-email` | Público | Confirma el email con token | C4.5 |
-| POST | `/api/auth/confirm-email-change` | Público | `{ userId, email, token }` del enlace enviado al email nuevo: lo pone como email de la cuenta (ya confirmado) y cierra las demás sesiones (204). Token caducado o de otro email → `422 validation_failed`; email ocupado entretanto → `409 email_taken` | C5.8, SEC-08 |
+| POST | `/api/auth/confirm-email-change` | Público | `{ userId, token }` del enlace enviado al email nuevo: pone el `newEmail` pendiente como email de la cuenta (ya confirmado) y cierra las demás sesiones (204). Token caducado, sin cambio pendiente o de un cambio ya sustituido → `422 validation_failed`; email ocupado entretanto → `409 email_taken` | C5.8, SEC-08 |
 | POST | `/api/auth/resend-confirmation` | Sesión | Reenvía el email de confirmación | C4.5 |
 | POST | `/api/auth/forgot-password` | Público | Pide enlace de recuperación | S1 |
 | POST | `/api/auth/reset-password` | Público | Fija nueva contraseña con token | S1 |
@@ -65,7 +65,7 @@ Contrato HTTP de la API de Pinta: convenciones comunes, todos los endpoints por 
 | GET | `/api/jobs/{id}/payments` | Cliente dueño | Pagos del trabajo y su estado | C5.3 |
 | GET | `/api/jobs/{id}/payments/{paymentId}/receipt` | Cliente dueño o admin | Justificante PDF simulado de un pago hecho | C5.3 |
 | GET | `/api/media/{fileId}/url` | Admin, o el cliente del trabajo solo para sus fotos y las de avance y resultado (nunca incidencias, visitas, documentos ni capturas de soporte) | URL firmada de lectura | C5.5, SEC-04 |
-| GET / PUT | `/api/me` | Cliente | Ver y editar nombre, email, teléfono, idioma, NIF y razón social por defecto y avisos. Un email distinto exige `currentPassword` (`422` en ese campo si falta o no es correcta, o si la cuenta no tiene contraseña) y no cambia el email: queda en `newEmail` hasta que se confirma con el enlace enviado a esa dirección, y el email actual recibe un aviso. Volver a enviar el email actual descarta el cambio pendiente | C5.8, SEC-08 |
+| GET / PUT | `/api/me` | Cliente | Ver y editar nombre, email, teléfono, idioma, NIF y razón social por defecto y avisos. Un email distinto exige `currentPassword` (`422` en ese campo si falta o no es correcta, o si la cuenta no tiene contraseña) y no cambia el email: queda en `newEmail` hasta que se confirma con el enlace enviado a esa dirección, y el email actual recibe un aviso. Volver a enviar el email actual descarta el cambio pendiente; enviar otra vez el mismo `newEmail` no cambia nada. `hasPassword` dice si la cuenta puede cambiarlo | C5.8, SEC-08 |
 | POST | `/api/me/password` | Cliente | Cambia la contraseña con la actual | C5.8 |
 | POST | `/api/me/delete-request` | Cliente | Pide la supresión de la cuenta; avisa a los admins por email | C5.8 |
 | POST | `/api/webhooks/stripe` | Stripe (firma) | Eventos de pago | S4 |

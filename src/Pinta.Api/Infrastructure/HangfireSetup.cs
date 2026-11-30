@@ -68,9 +68,16 @@ public static class HangfireSetup
         return app;
     }
 
-    /// <summary>Hangfire answers 401 when signed out and 403 when signed in without the admin role.</summary>
+    /// <summary>
+    /// Hangfire answers 401 when signed out and 403 when signed in without the admin role or, for an admin, without
+    /// two-step verification on (SEC-08).
+    /// </summary>
     private sealed class AdminOnlyFilter : IDashboardAuthorizationFilter
     {
-        public bool Authorize(DashboardContext context) => context.GetHttpContext().User.IsInRole(RoleNames.Admin);
+        public bool Authorize(DashboardContext context)
+        {
+            var http = context.GetHttpContext();
+            return http.RequestServices.GetRequiredService<IAdminAccess>().Allows(http.User);
+        }
     }
 }

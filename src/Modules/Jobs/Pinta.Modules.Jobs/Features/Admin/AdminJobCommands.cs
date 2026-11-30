@@ -315,6 +315,12 @@ internal static class AdminJobCommands
         var reason = request.Reason.Trim();
         var reviewDueOn = request.To == JobStatus.InReview ? await JobRules.ReviewDueOnAsync(settings, clock, cancellationToken) : null;
         var preview = request.To == JobStatus.Cancelled ? await cancellation.PreviewAsync(job, false, cancellationToken) : null;
+        // SEC-08: a cancellation that gives money back needs a recent password or code, by whichever path.
+        if (preview is { RefundCents: > 0 } && !await RecentAuthentication.IsRecentAsync(http))
+        {
+            return RecentAuthentication.Required();
+        }
+
         var problem = await MoveAsync(db, job, request.To, http, reason, request.Version, clock, cancellationToken, reviewDueOn);
         if (problem is not null)
         {
@@ -355,6 +361,11 @@ internal static class AdminJobCommands
         }
 
         var preview = await cancellation.PreviewAsync(job, request.FullRefund, cancellationToken);
+        if (preview.RefundCents > 0 && !await RecentAuthentication.IsRecentAsync(http))
+        {
+            return RecentAuthentication.Required();
+        }
+
         if (await MoveAsync(db, job, JobStatus.Cancelled, http, request.Reason.Trim(), request.Version, clock, cancellationToken) is { } problem)
         {
             return problem;
