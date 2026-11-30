@@ -38,6 +38,8 @@ public enum NotificationKind
     PainterDocumentsExpiring,
     ReviewRequested,
     ReviewReceived,
+    ProtocolStartMissing,
+    ProtocolDeliveryMissing,
 }
 
 /// <summary>Whose area the notice opens in: the push links to the matching screen of the job.</summary>

@@ -13,7 +13,15 @@ export type PainterDocumentKind = Schemas["PainterDocumentKind"];
 export type AssignmentDto = Schemas["AssignmentDto"];
 
 export const SPECIALTIES = ["interior", "exterior", "wood", "metal"] as const;
-export const DOCUMENT_KINDS: PainterDocumentKind[] = ["insurance", "activity", "contract", "other"];
+export const DOCUMENT_KINDS: PainterDocumentKind[] = [
+  "identification",
+  "insurance",
+  "activity",
+  "tax_clearance",
+  "social_security_clearance",
+  "contract",
+  "other",
+];
 
 const paintersKey = ["admin", "painters"] as const;
 const painterKey = (id: string) => ["admin", "painter", id] as const;

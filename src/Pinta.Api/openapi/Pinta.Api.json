@@ -75,6 +75,47 @@
         }
       }
     },
+    "/api/jobs/{id}/protocol": {
+      "get": {
+        "tags": [
+          "Client jobs"
+        ],
+        "operationId": "GetClientJobProtocol",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientJobProtocol"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/jobs/{id}/payments": {
       "get": {
         "tags": [
@@ -1523,6 +1564,66 @@
         }
       }
     },
+    "/api/admin/catalog/export": {
+      "get": {
+        "tags": [
+          "Admin catalog"
+        ],
+        "operationId": "ExportCatalog",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogFileDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/catalog/import": {
+      "post": {
+        "tags": [
+          "Admin catalog"
+        ],
+        "operationId": "ImportCatalog",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogFileDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogImportResultDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/settings": {
       "get": {
         "tags": [
@@ -2362,6 +2463,13 @@
             }
           },
           {
+            "name": "missingProtocol",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -2444,6 +2552,13 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "missingProtocol",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -4042,6 +4157,13 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4146,6 +4268,13 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -4216,6 +4345,13 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -6404,7 +6540,8 @@
           "createdAt",
           "updatedAt",
           "painterOffered",
-          "lastActivityAt"
+          "lastActivityAt",
+          "protocolMissing"
         ],
         "type": "object",
         "properties": {
@@ -6468,6 +6605,9 @@
           "lastActivityAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "protocolMissing": {
+            "type": "boolean"
           }
         }
       },
@@ -6809,6 +6949,86 @@
               "null",
               "integer"
             ],
+            "format": "int32"
+          }
+        }
+      },
+      "CatalogFileDto": {
+        "required": [
+          "format",
+          "exportedAt",
+          "paints",
+          "surfaceTypes",
+          "roomTypes",
+          "modifiers",
+          "extraItems",
+          "coverageAreas",
+          "settings"
+        ],
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "exportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaintRequest"
+            }
+          },
+          "surfaceTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurfaceTypeRequest"
+            }
+          },
+          "roomTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomTypeExport"
+            }
+          },
+          "modifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModifierRequest"
+            }
+          },
+          "extraItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExtraItemRequest"
+            }
+          },
+          "coverageAreas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoverageAreaRequest"
+            }
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SettingsDto"
+          }
+        }
+      },
+      "CatalogImportResultDto": {
+        "required": [
+          "created",
+          "updated"
+        ],
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updated": {
+            "type": "integer",
             "format": "int32"
           }
         }
@@ -7298,6 +7518,21 @@
           }
         }
       },
+      "ClientJobProtocol": {
+        "required": [
+          "start",
+          "delivery"
+        ],
+        "type": "object",
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/ClientProtocolSignature"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/ClientProtocolSignature"
+          }
+        }
+      },
       "ClientPainter": {
         "required": [
           "firstName",
@@ -7310,6 +7545,32 @@
           },
           "rating": {
             "$ref": "#/components/schemas/PainterRating"
+          }
+        }
+      },
+      "ClientProtocolSignature": {
+        "required": [
+          "status",
+          "receivedAt",
+          "files"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ProtocolStatus"
+          },
+          "receivedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredFile"
+            }
           }
         }
       },
@@ -8449,7 +8710,9 @@
           "receivedAt",
           "receivedBy",
           "canReceive",
-          "files"
+          "missing",
+          "files",
+          "start"
         ],
         "type": "object",
         "properties": {
@@ -8472,11 +8735,17 @@
           "canReceive": {
             "type": "boolean"
           },
+          "missing": {
+            "type": "boolean"
+          },
           "files": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/StoredFile"
             }
+          },
+          "start": {
+            "$ref": "#/components/schemas/ProtocolSignature"
           }
         }
       },
@@ -8934,7 +9203,9 @@
           "reviews_overdue",
           "painter_documents_expiring",
           "review_requested",
-          "review_received"
+          "review_received",
+          "protocol_start_missing",
+          "protocol_delivery_missing"
         ]
       },
       "Occupancy": {
@@ -9265,7 +9536,10 @@
           "insurance",
           "activity",
           "contract",
-          "other"
+          "other",
+          "identification",
+          "tax_clearance",
+          "social_security_clearance"
         ]
       },
       "PainterElement": {
@@ -10439,6 +10713,47 @@
           }
         }
       },
+      "ProtocolSignature": {
+        "required": [
+          "status",
+          "receivedAt",
+          "receivedBy",
+          "canReceive",
+          "missing",
+          "files"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ProtocolStatus"
+          },
+          "receivedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "receivedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "canReceive": {
+            "type": "boolean"
+          },
+          "missing": {
+            "type": "boolean"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredFile"
+            }
+          }
+        }
+      },
       "ProtocolStatus": {
         "enum": [
           "pending",
@@ -11370,6 +11685,33 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "RoomTypeExport": {
+        "required": [
+          "key",
+          "name",
+          "sizes",
+          "suggestedPaintKey",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "sizes": {
+            "$ref": "#/components/schemas/RoomSizesDto"
+          },
+          "suggestedPaintKey": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
           }
         }
       },
@@ -12388,6 +12730,9 @@
     },
     {
       "name": "Quotes"
+    },
+    {
+      "name": "Client jobs"
     },
     {
       "name": "Admin jobs"

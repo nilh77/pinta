@@ -204,10 +204,12 @@ public sealed class JobNotices(INotifier notifier, IUserDirectory users, IPainte
 
             case JobStatus.InProgress:
                 await notifier.NotifyAdminsAsync(Admin(NotificationKind.JobStarted, job, await PainterNameAsync(db, job.Id)));
+                await ProtocolMissingAsync(db, job, ProtocolStage.Start);
                 break;
             case JobStatus.Finished:
                 await notifier.NotifyAdminsAsync(Admin(NotificationKind.JobFinished, job, await PainterNameAsync(db, job.Id)));
                 await Client(NotificationKind.BalanceDue);
+                await ProtocolMissingAsync(db, job, ProtocolStage.Delivery);
                 break;
             case JobStatus.Closed:
                 await notifier.NotifyAdminsAsync(Admin(NotificationKind.BalancePaid, job));
@@ -248,6 +250,25 @@ public sealed class JobNotices(INotifier notifier, IUserDirectory users, IPainte
         }
 
         await notifier.NotifyAdminsAsync(Admin(NotificationKind.ReviewReceived, job, clientName));
+    }
+
+    /// <summary>P2.3: the job started or finished without that signature of the protocol; the painter and the admins hear of it.</summary>
+    private async Task ProtocolMissingAsync(JobsDbContext db, Job job, ProtocolStage stage)
+    {
+        var protocol = await db.Protocols.AsNoTracking().SingleOrDefaultAsync(p => p.JobId == job.Id);
+        if (protocol is null || !ProtocolRules.IsMissing(stage, job.Status, protocol))
+        {
+            return;
+        }
+
+        var kind = stage == ProtocolStage.Start ? NotificationKind.ProtocolStartMissing : NotificationKind.ProtocolDeliveryMissing;
+        var painter = await painters.FindAsync(protocol.PainterId);
+        if (painter is not null)
+        {
+            await notifier.NotifyAsync([painter.UserId], new Notice(kind, NoticeAudience.Painter, job.Id, job.Code));
+        }
+
+        await notifier.NotifyAdminsAsync(Admin(kind, job, painter?.Name));
     }
 
     private async Task OnAssignmentAsync(JobsDbContext db, Assignment assignment, NotificationKind kind)

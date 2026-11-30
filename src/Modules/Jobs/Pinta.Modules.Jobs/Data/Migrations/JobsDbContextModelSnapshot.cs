@@ -368,6 +368,23 @@ namespace Pinta.Modules.Jobs.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("received_by_user_id");
 
+                    b.PrimitiveCollection<Guid[]>("StartFileIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("start_file_ids");
+
+                    b.Property<DateTimeOffset?>("StartReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("start_received_at");
+
+                    b.Property<string>("StartReceivedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("start_received_by");
+
+                    b.Property<Guid?>("StartReceivedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("start_received_by_user_id");
+
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()

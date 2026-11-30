@@ -16,6 +16,42 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 - En la ficha del pintor, la tarjeta «Valoraciones de clientes» con la media y cada valoración; el admin puede ocultar un comentario ofensivo y volver a mostrarlo, y su nota sigue contando (A4.4).
 - API: `GET`/`POST /api/reviews/{token}` (públicos), `GET /api/admin/painter-reviews?painterId=` y `POST /api/admin/painter-reviews/{id}/hide|show`; `reviewUrl` en los detalles del trabajo del cliente y del pintor. Migración `AddReviews` (`jobs.reviews`).
 
+### Documentos del pintor en regla
+
+#### Añadido
+
+- Tres tipos nuevos de documento del pintor (A4.3): **identificación** (Cartão de Cidadão o pasaporte), **certidão de não dívida de Finanças** y **certidão de não dívida de Segurança Social**. Las alertas semanales de caducidad ya los incluyen.
+- En la ficha del pintor, la lista **«Para estar en regla»**: NIF, IBAN, identificación, seguro, alta de actividad y las dos certidões, cada uno «Al día», «Caduca pronto» (30 días o menos), «Caducado» o «Falta», con el resumen «N de 7 al día». Es informativa: no bloquea la activación ni las ofertas.
+- Migración `WidenPainterDocumentKind`: la columna `painters.documents.kind` pasa a 40 caracteres para el tipo más largo.
+
+### Protocolo firmado al empezar y al entregar
+
+#### Añadido
+
+- El protocolo del trabajo se firma dos veces y cada firma se registra aparte (P2.3): la **de inicio**, desde «Programado», y la **de entrega**, desde «En curso». El pintor sube una foto o PDF de cada una; el admin puede marcar cualquiera como «Recibido en persona». Es obligatorio pero nunca bloquea el trabajo.
+  - **Pintor:** banda ámbar mientras falte una firma; al pulsar «Empezar trabajo» sin la de inicio, un recordatorio con «Empezar igualmente»; el diálogo de «Marcar como terminado» recuerda la de entrega.
+  - **Admin:** filtro e insignia «Sin protocolo» en Trabajos (`missingProtocol=true`) y el estado de las dos firmas en la pestaña Asignación.
+  - **Avisos:** `protocol_start_missing` y `protocol_delivery_missing` al pintor y a los admins cuando el trabajo empieza o termina sin esa firma.
+  - **Cliente:** tarjeta «Protocolo firmado» en su trabajo con los archivos de las dos firmas (`GET /api/jobs/{id}/protocol`).
+- API: `stage=start|delivery` en `upload-url`, `submit` y `receive-in-person` (por defecto `delivery`); la respuesta del protocolo añade `missing` y el objeto `start`. Migración `AddProtocolStartSignature`.
+
+#### Cambiado
+
+- La firma de entrega ya puede subirse desde «En curso» (antes, solo con el trabajo terminado), para hacerlo el último día antes de marcarlo como terminado.
+
+### Exportar e importar el catálogo
+
+#### Añadido
+
+- Admin › Ajustes › **Catálogo de precios** (A1.9): «Exportar catálogo» descarga un JSON con pinturas, superficies, tallas, ocupación, partidas extra, cobertura y configuración; «Importar catálogo» lo carga en otro entorno tras una confirmación. Sirve para llevar los precios de la Demo a Producción.
+  - API: `GET /api/admin/catalog/export` y `POST /api/admin/catalog/import` (solo admin). La importación crea o actualiza por clave (la cobertura por prefijo), sobrescribe la configuración y no borra nada, en una sola transacción; un archivo con errores devuelve 422 por campo y no guarda nada (`docs/api.md`).
+
+### Email real con Resend
+
+#### Añadido
+
+- Nuevo proveedor de email `ResendApi` para entregar los correos de verdad en producción, por la API HTTPS de Resend, ya que Railway bloquea el SMTP. Se activa con `Email__Provider=ResendApi`, `Email__ResendApi__ApiKey` y `Email__From` (`Pinta <ola@olapinta.pt>`), con el dominio verificado en Resend mediante registros DNS en Cloudflare. Mailtrap sigue disponible para el entorno Demo (`docs/integrations.md`, `docs/deploy-railway.md`).
+
 ### Protocolo de trabajo y entrega
 
 - Al aceptar una oferta se genera un PDF de Pinta con el trabajo acordado, las firmas iniciales y la lista de comprobación y firmas de entrega. El pintor puede subirlo una vez firmado o entregarlo en persona para que administración confirme su recepción. El documento funciona de forma independiente al cierre y al cobro.

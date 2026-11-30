@@ -96,6 +96,20 @@ internal static class SettingsEndpoints
         SettingsDto request, CatalogDbContext db, TimeProvider clock, HttpContext http, CancellationToken cancellationToken)
     {
         var settings = await db.Settings.SingleAsync(cancellationToken);
+        Apply(request, settings);
+        settings.Stamp(clock.GetUtcNow(), http.User.GetUserId());
+
+        if (!await db.TrySaveVersionAsync(settings, request.Version, cancellationToken))
+        {
+            return ApiProblem.Create(StatusCodes.Status409Conflict, ErrorCodes.ConcurrencyConflict);
+        }
+
+        return TypedResults.Ok(ToDto(settings));
+    }
+
+    /// <summary>Copies every editable value onto the row; shared with the catalog import.</summary>
+    internal static void Apply(SettingsDto request, PricingSettings settings)
+    {
         settings.WastePct = request.WastePct;
         settings.VatPct = request.VatPct;
         settings.MinJobAmount = Money.FromCents(request.MinJobAmountCents);
@@ -124,17 +138,9 @@ internal static class SettingsEndpoints
         settings.CompanyName = request.CompanyName.Trim();
         settings.CompanyTaxId = request.CompanyTaxId;
         settings.CompanyAddress = request.CompanyAddress.Trim();
-        settings.Stamp(clock.GetUtcNow(), http.User.GetUserId());
-
-        if (!await db.TrySaveVersionAsync(settings, request.Version, cancellationToken))
-        {
-            return ApiProblem.Create(StatusCodes.Status409Conflict, ErrorCodes.ConcurrencyConflict);
-        }
-
-        return TypedResults.Ok(ToDto(settings));
     }
 
-    private static SettingsDto ToDto(PricingSettings s) => new(
+    internal static SettingsDto ToDto(PricingSettings s) => new(
         s.WastePct,
         s.VatPct,
         Money.ToCents(s.MinJobAmount),

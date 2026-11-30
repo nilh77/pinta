@@ -21,6 +21,7 @@ const ALL_KINDS: components["schemas"]["NotificationKind"][] = [
   "job_started", "progress_photos", "incident_reported", "job_finished", "balance_due", "job_cancelled", "refund_issued",
   "refund_completed", "payment_dispute", "payout_paid", "account_deletion_requested", "reviews_overdue", "painter_documents_expiring",
   "review_requested", "review_received",
+  "protocol_start_missing", "protocol_delivery_missing",
 ];
 
 describe("notices (docs/screens.md, «Avisos»)", () => {

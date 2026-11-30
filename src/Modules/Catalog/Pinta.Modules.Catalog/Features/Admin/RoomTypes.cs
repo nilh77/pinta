@@ -24,13 +24,18 @@ internal sealed class RoomTypeRequestValidator : AbstractValidator<RoomTypeReque
     public RoomTypeRequestValidator()
     {
         RuleFor(r => r.Name).Name();
-        RuleFor(r => r.Sizes).NotNull().ChildRules(sizes =>
-        {
-            sizes.RuleFor(s => s.S).NotNull().SetValidator(new MeasuresValidator());
-            sizes.RuleFor(s => s.M).NotNull().SetValidator(new MeasuresValidator());
-            sizes.RuleFor(s => s.L).NotNull().SetValidator(new MeasuresValidator());
-        });
+        RuleFor(r => r.Sizes).NotNull().SetValidator(new RoomSizesValidator());
         RuleFor(r => r.SuggestedPaintId).NotEmpty();
+    }
+}
+
+internal sealed class RoomSizesValidator : AbstractValidator<RoomSizesDto>
+{
+    public RoomSizesValidator()
+    {
+        RuleFor(s => s.S).NotNull().SetValidator(new MeasuresValidator());
+        RuleFor(s => s.M).NotNull().SetValidator(new MeasuresValidator());
+        RuleFor(s => s.L).NotNull().SetValidator(new MeasuresValidator());
     }
 
     private sealed class MeasuresValidator : AbstractValidator<RoomMeasuresDto>
@@ -65,7 +70,7 @@ internal static class RoomTypes
                 ? []
                 : new() { ["suggestedPaintId"] = [CatalogMessages.Get("suggested_paint_inactive")] });
 
-    private static RoomSizesDto ToDto(RoomSizes sizes) =>
+    internal static RoomSizesDto ToDto(RoomSizes sizes) =>
         new(new(sizes.S.Length, sizes.S.Width), new(sizes.M.Length, sizes.M.Width), new(sizes.L.Length, sizes.L.Width));
 
     private static RoomSizes ToSizes(RoomSizesDto sizes) => new()

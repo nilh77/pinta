@@ -6,21 +6,38 @@
       "uploaded": "Received in the app",
       "received_in_person": "Received in person"
     },
-    "signing": "Print the PDF and collect signatures before work begins and at handover. Then upload the signed document or hand it to Pinta.",
+    "signing": "Print the PDF. The client signs before you start and at delivery; upload a photo of each signature or hand the paper to Pinta.",
     "download": "Download PDF",
     "recorded": "Recorded by {name} on {date}",
     "signedPdf": "View signed PDF",
     "signedPhoto": "View photo {number}",
-    "choose": "Signed document",
     "fileHelp": "One PDF or up to four JPEG, PNG or WebP photos, up to 10 MB per file.",
     "invalidFiles": "Check the file type, number and size.",
-    "upload": "Upload signed document",
+    "upload": {
+      "start": "Upload start signature",
+      "delivery": "Upload delivery signature"
+    },
     "markReceived": "Mark as received in person",
     "confirmReceipt": "Confirm that you received the signed paper document.",
     "confirm": "Confirm receipt",
     "cancel": "Cancel",
     "loading": "Loading the work agreement…",
-    "retry": "Try again"
+    "retry": "Try again",
+    "stages": {
+      "start": "Start signature",
+      "delivery": "Delivery signature"
+    },
+    "help": {
+      "start": "Take a photo of the signed page before you start.",
+      "delivery": "Take a photo of the delivery page signed by the client."
+    },
+    "missing": {
+      "painter": "Still to upload: {stages}. It does not block the job, but it is required.",
+      "admin": "Still to receive: {stages}."
+    },
+    "clientTitle": "Signed protocol",
+    "signedOn": "Signed on {date}",
+    "notYet": "Not yet"
   },
   "metadata": {
     "title": "Pinta — home painting in the Lisbon district",
@@ -746,7 +763,9 @@
         "painter": "Painter",
         "scheduled": "Scheduled",
         "activity": "Last activity"
-      }
+      },
+      "missingProtocol": "Missing protocol",
+      "protocolMissing": "Missing protocol"
     },
     "coverage": {
       "title": "Coverage",
@@ -852,7 +871,10 @@
           "insurance": "Insurance",
           "activity": "Business registration",
           "contract": "Contract",
-          "other": "Other"
+          "other": "Other",
+          "identification": "ID (citizen card or passport)",
+          "tax_clearance": "Tax clearance certificate (Finanças)",
+          "social_security_clearance": "Social security clearance certificate"
         }
       },
       "jobs": {
@@ -880,6 +902,26 @@
         "hidden": "Comment hidden",
         "noComment": "No comment",
         "meta": "{client} · {code} · {date}"
+      },
+      "compliance": {
+        "title": "Compliance",
+        "summary": "{ok} of {total} up to date",
+        "items": {
+          "tax_id": "NIF",
+          "iban": "IBAN",
+          "identification": "ID",
+          "insurance": "Insurance",
+          "activity": "Activity registration",
+          "tax_clearance": "Tax clearance (Finanças)",
+          "social_security_clearance": "Social security clearance"
+        },
+        "states": {
+          "ok": "Up to date",
+          "expiring": "Expires soon",
+          "expired": "Expired",
+          "missing": "Missing"
+        },
+        "note": "Informative: it does not stop you activating the painter or sending offers."
       }
     },
     "finance": {
@@ -998,6 +1040,19 @@
         "cancel": "Back",
         "done": "Demo data reset.",
         "unavailable": "Only available locally."
+      },
+      "catalog": {
+        "title": "Price catalog",
+        "body": "Download the whole catalog (paints, surfaces, sizes, occupancy, extras, coverage and settings) as a JSON file, or load one exported from another environment.",
+        "export": "Export catalog",
+        "import": "Import catalog",
+        "importing": "Importing…",
+        "invalidFile": "This file is not a catalog exported from Pinta.",
+        "confirmTitle": "Import the catalog?",
+        "confirmBody": "Prices, coverage and settings will be updated from the file ({paints} paints, {areas} prefixes). Nothing is deleted.",
+        "confirm": "Import",
+        "cancel": "Back",
+        "done": "Catalog imported: {created} created, {updated} updated."
       }
     }
   },
@@ -1729,7 +1784,8 @@
         "confirmTitle": "Finish the job?",
         "confirmBody": "We send the photos to the client and ask for the balance.",
         "cancel": "Back",
-        "finished": "Job finished. Thank you!"
+        "finished": "Job finished. Thank you!",
+        "deliveryReminder": "Don't forget to upload the protocol's delivery signature."
       },
       "progress": {
         "title": "Progress photos",
@@ -1752,6 +1808,12 @@
         "body": "Share the link with the client so they can rate the job.",
         "copied": "Link copied.",
         "shareText": "How did the job go? Rate it here:"
+      },
+      "startReminder": {
+        "title": "Do you have the start signature?",
+        "body": "Before starting, the client signs the protocol. Upload the photo in the «Protocol» section (you can also do it later).",
+        "confirm": "Start anyway",
+        "cancel": "Back"
       }
     },
     "nav": {
@@ -1986,7 +2048,9 @@
       "reviewsOverdue": "{count} requests past their review deadline",
       "painterDocumentsExpiring": "{count} painter documents expire soon",
       "reviewRequested": "How did job {code} go? Rate {name}",
-      "reviewReceived": "{name} rated {code}"
+      "reviewReceived": "{name} rated {code}",
+      "protocolStartMissing": "{code}: the protocol's start signature is missing",
+      "protocolDeliveryMissing": "{code}: the protocol's delivery signature is missing"
     }
   },
   "review": {
