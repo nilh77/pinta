@@ -169,6 +169,25 @@ public sealed class ObjectStorage(StorageOptions options, TimeProvider clock) : 
         }
     }
 
+    /// <summary>
+    /// SEC-03: moves an uploaded file to <c>sealed/…</c>, a key no signed upload covers, so its content can no longer be
+    /// replaced through the upload that created it. Returns the new key, the SHA-256 of the content and its size.
+    /// </summary>
+    public async Task<(string Key, string Sha256, long SizeBytes)> SealAsync(string key, string contentType, CancellationToken cancellationToken)
+    {
+        using var source = await _s3.GetObjectAsync(options.Bucket, key, cancellationToken);
+        using var buffer = new MemoryStream();
+        await source.ResponseStream.CopyToAsync(buffer, cancellationToken);
+        var hash = Convert.ToHexStringLower(SHA256.HashData(buffer.ToArray()));
+        var sealedKey = $"sealed/{key}";
+        buffer.Position = 0;
+        await _s3.PutObjectAsync(
+            new PutObjectRequest { BucketName = options.Bucket, Key = sealedKey, InputStream = buffer, ContentType = contentType, AutoCloseStream = false },
+            cancellationToken);
+        await _s3.DeleteObjectAsync(options.Bucket, key, cancellationToken);
+        return (sealedKey, hash, buffer.Length);
+    }
+
     public Task DeleteAsync(string key, CancellationToken cancellationToken) =>
         _s3.DeleteObjectAsync(options.Bucket, key, cancellationToken);
 

@@ -58,6 +58,8 @@ Los valores secretos los pega un socio en Railway; nunca van al repositorio ni a
 
 `Seed__DemoPassword` no existe en producción.
 
+Opcional, recomendado cuando se haya comprobado (SEC-06): `ForwardedHeaders__KnownNetworks` con la red privada de Railway en CIDR (la dirección de la que llegan las peticiones de `web` a `api`, visible en los logs de la API). Con ella, la API solo acepta `X-Forwarded-*` de esa red. Sin ella acepta cualquier origen, lo que es seguro mientras la API no tenga dominio público.
+
 ## Pasos
 
 1. **Resend.** En Resend: Domains › Add domain `olapinta.pt`, y copiar los registros que pide (SPF, DKIM y DMARC) en Cloudflare › DNS, con el proxy **desactivado** (nube gris). Esperar a «Verified» y crear la API key.
@@ -76,7 +78,8 @@ Los valores secretos los pega un socio en Railway; nunca van al repositorio ni a
 
 - **Railway:** en el servicio `Postgres` de producción, pestaña Backups, activar las copias automáticas diarias (según el plan de Railway) y comprobar que aparece la primera.
 - **Copia propia, semanal:** con la Railway CLI enlazada al entorno de producción, `railway connect Postgres` abre `psql`. Para un volcado, `pg_dump` con la URL pública temporal de la base (TCP Proxy) y una versión de `pg_dump` igual o mayor que la del servidor (17). Guardar el archivo cifrado fuera de Railway y borrarlo de la máquina local.
-- **Restaurar** se prueba una vez antes de abrir: restaurar la copia en una base vacía de otro entorno y abrir la web contra ella.
+- **MinIO también:** las fotos y documentos no están en la base. En el servicio `minio`, pestaña Backups, activar las copias del volumen `/data` con la misma frecuencia. Una copia de la base sin la de los archivos deja trabajos con fotos rotas, y al revés.
+- **Restaurar** se prueba una vez antes de abrir: restaurar **las dos copias juntas** en un entorno vacío y abrir la web contra él. Las claves de sesión viajan en la base: tras restaurar por un incidente, cambiar la contraseña de los admins para cerrar las sesiones abiertas.
 
 ## Comprobar
 
@@ -85,6 +88,7 @@ Los valores secretos los pega un socio en Railway; nunca van al repositorio ni a
 - Un trabajo real pequeño de principio a fin: solicitud, revisión, pago de la señal con una tarjeta real, aceptación del pintor, protocolo, fin, pago del resto, valoración. Después, reembolsar los pagos desde el detalle del trabajo.
 - Los emails llegan a buzones reales, no a Mailtrap, y no van a spam (SPF y DKIM en verde en Resend).
 - Un ticket de soporte de prueba llega a Admin › Tickets.
+- **Política de seguridad del contenido (SEC-11):** la web manda la CSP en modo solo informe. Con la consola del navegador abierta, recorrer cotizar, pagar con Stripe, subir fotos y ver documentos; si no aparecen avisos `Content-Security-Policy`, cambiar en `web/next.config.ts` la cabecera `Content-Security-Policy-Report-Only` por `Content-Security-Policy` y desplegar.
 
 ## Fuera de esta guía
 

@@ -6,6 +6,21 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Seguridad: correcciones de la auditoría de 2026-11-30
+
+#### Corregido
+
+- **SEC-01 · Web Push:** solo se aceptan y se llaman los servicios de push de los navegadores (Google, Mozilla, Apple y Microsoft), por HTTPS y sin seguir redirecciones; otra URL da 422 y una ya guardada se borra sin llamarla. Máximo 10 dispositivos por usuario.
+- **SEC-02 · Login con Google:** nunca se une a una cuenta de admin. Si se une a una cuenta que no confirmó su email, primero le quita la contraseña y cierra sus sesiones.
+- **SEC-03 · Evidencia:** al confirmar una subida propia, el archivo pasa a `sealed/…`, donde ninguna URL de subida puede sobrescribirlo, con su SHA-256 guardado (migración `AddMediaFileHash`). Un archivo del protocolo vale solo para una de sus dos firmas.
+- **SEC-04 · Lectura de archivos:** el cliente solo obtiene URLs de sus fotos y de las de avance y resultado; nunca de incidencias, visitas, documentos ni capturas.
+- **SEC-06 · Proxy:** un solo salto y, con `ForwardedHeaders__KnownNetworks`, solo desde la red indicada.
+- **SEC-07 · Privacidad en el navegador:** la PWA ya no guarda páginas con token o parámetros (y borra la caché anterior); los tickets guardan la ruta sin parámetros.
+- **SEC-09 · Webhook de Stripe:** se rechaza sin firma antes de leer el cuerpo (máximo 256 KB), se comprueba el modo live/test y un intent con otro importe o moneda no marca el pago.
+- **SEC-10 · Dependencias:** Next.js y `eslint-config-next` 16.4.6; `body-parser`, `hono` y `@hono/node-server` forzados a versiones corregidas. Queda `minimatch` (solo desarrollo, requiere versión mayor).
+- **SEC-11 · Cabeceras:** `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` (`no-referrer` en páginas con token), HSTS, `Permissions-Policy` y una CSP en modo informe.
+- `docs/deploy-production.md`: copias de MinIO junto a las de PostgreSQL y su restauración conjunta; cómo pasar la CSP a obligatoria.
+
 ### Listo para producción
 
 #### Añadido

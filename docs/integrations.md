@@ -11,7 +11,7 @@ La autenticación es propia, con ASP.NET Core Identity, para no depender de un s
 | Pieza | Diseño |
 | --- | --- |
 | Sesión | Cookie HttpOnly, Secure, SameSite=Lax; token antiforgery en las peticiones que modifican datos |
-| Login | Email y contraseña, o Google (login externo de Identity) |
+| Login | Email y contraseña, o Google (login externo de Identity). Un login de Google se une a la cuenta con el mismo email solo si no es de admin; si esa cuenta nunca confirmó su email, antes se le quitan la contraseña y las sesiones, porque Google acaba de probar quién es el dueño (SEC-02, decisión de 2026-11-30) |
 | Confirmación de email | Se puede enviar la solicitud sin confirmar; el admin no la revisa hasta que el email está confirmado |
 | Recuperación | Restablecer contraseña por email |
 | Roles | Cliente (al registrarse), Pintor (solo por invitación, enlace válido 72 h), Admin (semilla: los dos socios, mismos permisos) |
@@ -27,7 +27,7 @@ Un solo proveedor cubre los tres métodos de pago de la demo: tarjeta, MB WAY y 
 | --- | --- |
 | Interfaz | Payment Element de Stripe incrustado en la pantalla de pago |
 | Importe | Calculado siempre en el servidor, en céntimos y en EUR |
-| Confirmación | Solo por webhook (`payment_intent.succeeded` / `payment_failed`), con firma verificada y tabla de eventos contra repeticiones |
+| Confirmación | Solo por webhook (`payment_intent.succeeded` / `payment_failed`), con firma verificada y tabla de eventos contra repeticiones. Sin cabecera de firma se rechaza antes de leer el cuerpo (máximo 256 KB); una clave live solo acepta eventos live y una de test solo de test; un intent con otro importe o moneda que el pago esperado no lo marca como pagado y queda en el log (SEC-09) |
 | Webhooks en local | Stripe CLI (`stripe listen`), arrancado por Aspire |
 | Reembolsos | Por API con la política de cancelación aplicada en el servidor |
 | Disputas | Se escucha `charge.dispute.created` y se avisa al admin |
@@ -109,6 +109,7 @@ Desde 2026-11-17, además de los emails, cada evento importante crea un **aviso*
   - El aviso se guarda en la misma operación que lo origina (`notifications.notifications`).
   - El push se envía después, en Hangfire, con 5 reintentos. Un fallo nunca deshace la operación.
   - Las suscripciones que el servicio de push da por caducadas (404 o 410) se borran.
+  - **Solo los servicios de push de los navegadores** (SEC-01): `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `*.push.apple.com` y `*.notify.windows.com`, por HTTPS y puerto estándar, sin seguir redirecciones. Otra URL se rechaza al suscribirse (422) y, si ya estaba guardada, se borra sin llamarla. Máximo 10 dispositivos por usuario: el más antiguo deja sitio al nuevo.
 - **Web Push estándar.**
   - Con claves VAPID: `Push__PublicKey`, `Push__PrivateKey` y `Push__Subject` (un `mailto:` o `https:` de contacto; un email sin `mailto:` se completa solo, y un valor no válido se cambia por `mailto:hello@pinta.pt`). En local van en `dotnet user-secrets`; en el entorno Demo, en las variables de Railway.
   - Sin claves, el push queda desactivado y la campanita funciona igual.

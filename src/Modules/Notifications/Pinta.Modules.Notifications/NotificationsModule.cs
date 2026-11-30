@@ -55,7 +55,9 @@ public static class NotificationsModule
         builder.Services.AddScoped<INotifier, Notifier>();
         builder.Services.AddScoped<PushSender>();
         builder.Services.AddScoped<NotificationCleanup>();
-        builder.Services.AddHttpClient<IPushTransport, WebPushTransport>();
+        // SEC-01: never follow a redirect away from the push service.
+        builder.Services.AddHttpClient<IPushTransport, WebPushTransport>()
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         builder.Services.AddValidatorsFromAssemblyContaining<PushSubscriptionRequest>(includeInternalTypes: true);
         return builder;
     }

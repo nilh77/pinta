@@ -24,21 +24,27 @@ internal static class StripeWebhookEndpoint
         app.MapPost("/api/webhooks/stripe", HandleAsync)
             .WithTags("Payments")
             .AllowAnonymous()
+            // SEC-09: Stripe's events are a few kilobytes; anything larger is not Stripe.
+            .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(MaxBodyBytes))
             .ExcludeFromDescription();
+
+    public const long MaxBodyBytes = 256 * 1024;
 
     private static async Task<Results<Ok, ProblemHttpResult>> HandleAsync(
         HttpRequest request, StripeOptions options, PaymentsDbContext db, WebhookProcessor processor, TimeProvider clock,
         ILogger<WebhookProcessor> logger, CancellationToken cancellationToken)
     {
-        using var reader = new StreamReader(request.Body);
-        var json = await reader.ReadToEndAsync(cancellationToken);
-        // Stripe.net throws NullReferenceException, not StripeException, when the header is missing.
+        // Stripe.net throws NullReferenceException, not StripeException, when the header is missing. Checked before
+        // reading the body, so an unsigned request costs nothing (SEC-09).
         string? signature = request.Headers["Stripe-Signature"];
-        if (string.IsNullOrEmpty(signature))
+        if (string.IsNullOrEmpty(signature) || request.ContentLength > MaxBodyBytes)
         {
-            logger.LogWarning("Rejected a Stripe webhook: no signature");
+            logger.LogWarning("Rejected a Stripe webhook: no signature or too large");
             return ApiProblem.Create(StatusCodes.Status400BadRequest, ErrorCodes.BadRequest);
         }
+
+        using var reader = new StreamReader(request.Body);
+        var json = await reader.ReadToEndAsync(cancellationToken);
 
         Event stripeEvent;
         try
@@ -48,6 +54,15 @@ internal static class StripeWebhookEndpoint
         catch (StripeException e)
         {
             logger.LogWarning("Rejected a Stripe webhook: {Reason}", e.Message);
+            return ApiProblem.Create(StatusCodes.Status400BadRequest, ErrorCodes.BadRequest);
+        }
+
+        // SEC-09: a live key takes only live events and a test key only test events.
+        var liveKey = options.SecretKey?.StartsWith("sk_live_", StringComparison.Ordinal) == true;
+        var testKey = options.SecretKey?.StartsWith("sk_test_", StringComparison.Ordinal) == true;
+        if ((liveKey && !stripeEvent.Livemode) || (testKey && stripeEvent.Livemode))
+        {
+            logger.LogWarning("Rejected a Stripe webhook {EventId}: wrong mode", stripeEvent.Id);
             return ApiProblem.Create(StatusCodes.Status400BadRequest, ErrorCodes.BadRequest);
         }
 
