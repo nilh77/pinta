@@ -988,6 +988,19 @@
         "cancel": "Voltar",
         "done": "Dados de demonstração restabelecidos.",
         "unavailable": "Só disponível no ambiente local."
+      },
+      "catalog": {
+        "title": "Catálogo de preços",
+        "body": "Descarrega todo o catálogo (tintas, superfícies, tamanhos, ocupação, extras, cobertura e configuração) num ficheiro JSON, ou carrega um ficheiro exportado noutro ambiente.",
+        "export": "Exportar catálogo",
+        "import": "Importar catálogo",
+        "importing": "A importar…",
+        "invalidFile": "O ficheiro não é um catálogo exportado do Pinta.",
+        "confirmTitle": "Importar o catálogo?",
+        "confirmBody": "Os preços, a cobertura e a configuração serão atualizados com os do ficheiro ({paints} tintas, {areas} prefixos). Nada é apagado.",
+        "confirm": "Importar",
+        "cancel": "Voltar",
+        "done": "Catálogo importado: {created} criados, {updated} atualizados."
       }
     }
   },

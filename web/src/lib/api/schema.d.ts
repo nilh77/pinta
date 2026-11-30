@@ -564,6 +564,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/catalog/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExportCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/catalog/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ImportCatalog"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/settings": {
         parameters: {
             query?: never;
@@ -1987,6 +2019,25 @@ export interface components {
             /** Format: int32 */
             daysBeforeStart: null | number;
         };
+        CatalogFileDto: {
+            /** Format: int32 */
+            format: number;
+            /** Format: date-time */
+            exportedAt: string;
+            paints: components["schemas"]["PaintRequest"][];
+            surfaceTypes: components["schemas"]["SurfaceTypeRequest"][];
+            roomTypes: components["schemas"]["RoomTypeExport"][];
+            modifiers: components["schemas"]["ModifierRequest"][];
+            extraItems: components["schemas"]["ExtraItemRequest"][];
+            coverageAreas: components["schemas"]["CoverageAreaRequest"][];
+            settings: components["schemas"]["SettingsDto"];
+        };
+        CatalogImportResultDto: {
+            /** Format: int32 */
+            created: number;
+            /** Format: int32 */
+            updated: number;
+        };
         CatalogOption: {
             id: string;
             name: string;
@@ -3153,6 +3204,13 @@ export interface components {
             version: number;
             /** Format: date-time */
             updatedAt: string;
+        };
+        RoomTypeExport: {
+            key: string;
+            name: components["schemas"]["LocalizedTextDto"];
+            sizes: components["schemas"]["RoomSizesDto"];
+            suggestedPaintKey: string;
+            isActive: boolean;
         };
         RoomTypeRequest: {
             key: null | string;
@@ -4732,6 +4790,59 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ExportCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogFileDto"];
+                };
+            };
+        };
+    };
+    ImportCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogFileDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogImportResultDto"];
                 };
             };
             /** @description Unprocessable Entity */

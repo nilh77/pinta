@@ -988,6 +988,19 @@
         "cancel": "Back",
         "done": "Demo data reset.",
         "unavailable": "Only available locally."
+      },
+      "catalog": {
+        "title": "Price catalog",
+        "body": "Download the whole catalog (paints, surfaces, sizes, occupancy, extras, coverage and settings) as a JSON file, or load one exported from another environment.",
+        "export": "Export catalog",
+        "import": "Import catalog",
+        "importing": "Importing…",
+        "invalidFile": "This file is not a catalog exported from Pinta.",
+        "confirmTitle": "Import the catalog?",
+        "confirmBody": "Prices, coverage and settings will be updated from the file ({paints} paints, {areas} prefixes). Nothing is deleted.",
+        "confirm": "Import",
+        "cancel": "Back",
+        "done": "Catalog imported: {created} created, {updated} updated."
       }
     }
   },

@@ -6,6 +6,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Exportar e importar el catálogo
+
+#### Añadido
+
+- Admin › Ajustes › **Catálogo de precios** (A1.9): «Exportar catálogo» descarga un JSON con pinturas, superficies, tallas, ocupación, partidas extra, cobertura y configuración; «Importar catálogo» lo carga en otro entorno tras una confirmación. Sirve para llevar los precios de la Demo a Producción.
+  - API: `GET /api/admin/catalog/export` y `POST /api/admin/catalog/import` (solo admin). La importación crea o actualiza por clave (la cobertura por prefijo), sobrescribe la configuración y no borra nada, en una sola transacción; un archivo con errores devuelve 422 por campo y no guarda nada (`docs/api.md`).
+
 ### Protocolo de trabajo y entrega
 
 - Al aceptar una oferta se genera un PDF de Pinta con el trabajo acordado, las firmas iniciales y la lista de comprobación y firmas de entrega. El pintor puede subirlo una vez firmado o entregarlo en persona para que administración confirme su recepción. El documento funciona de forma independiente al cierre y al cobro.

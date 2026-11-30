@@ -988,6 +988,19 @@
         "cancel": "Volver",
         "done": "Datos de demo restablecidos.",
         "unavailable": "Solo disponible en el entorno local."
+      },
+      "catalog": {
+        "title": "Catálogo de precios",
+        "body": "Descarga todo el catálogo (pinturas, superficies, tallas, ocupación, partidas extra, cobertura y configuración) en un archivo JSON, o carga uno exportado en otro entorno.",
+        "export": "Exportar catálogo",
+        "import": "Importar catálogo",
+        "importing": "Importando…",
+        "invalidFile": "El archivo no es un catálogo exportado de Pinta.",
+        "confirmTitle": "¿Importar el catálogo?",
+        "confirmBody": "Se actualizarán los precios, la cobertura y la configuración con los del archivo ({paints} pinturas, {areas} prefijos). No se borra nada.",
+        "confirm": "Importar",
+        "cancel": "Volver",
+        "done": "Catálogo importado: {created} creados, {updated} actualizados."
       }
     }
   },

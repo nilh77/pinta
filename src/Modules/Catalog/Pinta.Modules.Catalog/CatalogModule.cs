@@ -42,6 +42,7 @@ public static class CatalogModule
         RoomTypes.Crud.Map(catalog);
         Modifiers.Crud.Map(catalog);
         ExtraItems.Crud.Map(catalog);
+        CatalogTransfer.Map(catalog);
 
         var admin = app.MapGroup("/api/admin").WithTags("Admin settings")
             .RequireAuthorization(policy => policy.RequireRole(RoleNames.Admin));
