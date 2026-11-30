@@ -21,6 +21,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 - La firma de entrega ya puede subirse desde «En curso» (antes, solo con el trabajo terminado), para hacerlo el último día antes de marcarlo como terminado.
 
+### Exportar e importar el catálogo
+
+#### Añadido
+
+- Admin › Ajustes › **Catálogo de precios** (A1.9): «Exportar catálogo» descarga un JSON con pinturas, superficies, tallas, ocupación, partidas extra, cobertura y configuración; «Importar catálogo» lo carga en otro entorno tras una confirmación. Sirve para llevar los precios de la Demo a Producción.
+  - API: `GET /api/admin/catalog/export` y `POST /api/admin/catalog/import` (solo admin). La importación crea o actualiza por clave (la cobertura por prefijo), sobrescribe la configuración y no borra nada, en una sola transacción; un archivo con errores devuelve 422 por campo y no guarda nada (`docs/api.md`).
+
+### Email real con Resend
+
+#### Añadido
+
+- Nuevo proveedor de email `ResendApi` para entregar los correos de verdad en producción, por la API HTTPS de Resend, ya que Railway bloquea el SMTP. Se activa con `Email__Provider=ResendApi`, `Email__ResendApi__ApiKey` y `Email__From` (`Pinta <ola@olapinta.pt>`), con el dominio verificado en Resend mediante registros DNS en Cloudflare. Mailtrap sigue disponible para el entorno Demo (`docs/integrations.md`, `docs/deploy-railway.md`).
+
 ### Protocolo de trabajo y entrega
 
 - Al aceptar una oferta se genera un PDF de Pinta con el trabajo acordado, las firmas iniciales y la lista de comprobación y firmas de entrega. El pintor puede subirlo una vez firmado o entregarlo en persona para que administración confirme su recepción. El documento funciona de forma independiente al cierre y al cobro.

@@ -253,7 +253,7 @@ Zona `/{locale}/admin`, rol `admin`, pensada para escritorio (usable en tablet).
 ### Ajustes (no dibujado)
 
 - **Ruta**: `/{locale}/admin/ajustes`.
-- **Datos y acciones**: desde H7, la cola de «Supresión de cuentas» (C5.8): clientes que la pidieron, con «Anonimizar» y una confirmación que lista los trabajos que se cancelarán y sus reembolsos. Desde H8, solo en Development, «Restablecer datos de demo» con confirmación (`POST /api/admin/demo/reset`). Más adelante: datos de la empresa para facturas, teléfono del cliente visible al pintor (sí o no), plazo de revisión, días de antelación mínimos y plantillas de email por idioma (solo lectura en el MVP).
+- **Datos y acciones**: desde H7, la cola de «Supresión de cuentas» (C5.8): clientes que la pidieron, con «Anonimizar» y una confirmación que lista los trabajos que se cancelarán y sus reembolsos. Desde H8, solo en Development, «Restablecer datos de demo» con confirmación (`POST /api/admin/demo/reset`). Bloque «Catálogo» (A1.9): «Exportar catálogo» descarga `catalogo-pinta-AAAA-MM-DD.json` (`GET /api/admin/catalog/export`); «Importar catálogo» elige un archivo `.json`, pide confirmación («Se actualizarán los precios, la cobertura y la configuración con los del archivo. No se borra nada.») y llama a `POST /api/admin/catalog/import`; al terminar, «Catálogo importado: N creados, M actualizados». Un archivo que no es JSON o un 422 muestran el error sin cambiar nada. Más adelante: datos de la empresa para facturas, teléfono del cliente visible al pintor (sí o no), plazo de revisión, días de antelación mínimos y plantillas de email por idioma (solo lectura en el MVP).
 
 ## Escritorio, componentes y estados globales
 
