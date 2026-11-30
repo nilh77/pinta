@@ -68,6 +68,8 @@ Los valores secretos los pega el usuario en Railway (Variables del servicio); nu
 | `Email__Provider` | `MailtrapApi` |
 | `Email__MailtrapApi__InboxId` | El número del inbox (está en su URL de Mailtrap: `…/inboxes/<número>/messages`) |
 | `Email__MailtrapApi__Token` | Un API token de Mailtrap con acceso a ese inbox (Settings › API Tokens) |
+
+Para entregar emails de verdad (producción), en lugar de las dos variables de Mailtrap: `Email__Provider` = `ResendApi`, `Email__ResendApi__ApiKey` = una API key de Resend con permiso de envío, y `Email__From` = `Pinta <ola@olapinta.pt>`, con `olapinta.pt` verificado en Resend (sus registros DNS van en Cloudflare). Ver `docs/integrations.md`.
 | `Web__BaseUrl` | `https://${{web.RAILWAY_PUBLIC_DOMAIN}}` (enlaces de los emails) |
 | `Seed__DemoPassword` | Contraseña común de las cuentas de demo; **no** la de local, porque la URL es pública |
 | `Stripe__SecretKey` | `sk_test_…` |

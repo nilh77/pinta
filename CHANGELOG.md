@@ -6,6 +6,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Email real con Resend
+
+#### Añadido
+
+- Nuevo proveedor de email `ResendApi` para entregar los correos de verdad en producción, por la API HTTPS de Resend, ya que Railway bloquea el SMTP. Se activa con `Email__Provider=ResendApi`, `Email__ResendApi__ApiKey` y `Email__From` (`Pinta <ola@olapinta.pt>`), con el dominio verificado en Resend mediante registros DNS en Cloudflare. Mailtrap sigue disponible para el entorno Demo (`docs/integrations.md`, `docs/deploy-railway.md`).
+
 ### Protocolo de trabajo y entrega
 
 - Al aceptar una oferta se genera un PDF de Pinta con el trabajo acordado, las firmas iniciales y la lista de comprobación y firmas de entrega. El pintor puede subirlo una vez firmado o entregarlo en persona para que administración confirme su recepción. El documento funciona de forma independiente al cierre y al cobro.
