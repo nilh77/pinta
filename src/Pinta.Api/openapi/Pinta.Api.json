@@ -75,6 +75,47 @@
         }
       }
     },
+    "/api/jobs/{id}/protocol": {
+      "get": {
+        "tags": [
+          "Client jobs"
+        ],
+        "operationId": "GetClientJobProtocol",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientJobProtocol"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/jobs/{id}/payments": {
       "get": {
         "tags": [
@@ -2362,6 +2403,13 @@
             }
           },
           {
+            "name": "missingProtocol",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -2444,6 +2492,13 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "missingProtocol",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -4042,6 +4097,13 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4146,6 +4208,13 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -4216,6 +4285,13 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -6204,7 +6280,8 @@
           "createdAt",
           "updatedAt",
           "painterOffered",
-          "lastActivityAt"
+          "lastActivityAt",
+          "protocolMissing"
         ],
         "type": "object",
         "properties": {
@@ -6268,6 +6345,9 @@
           "lastActivityAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "protocolMissing": {
+            "type": "boolean"
           }
         }
       },
@@ -7018,6 +7098,21 @@
           }
         }
       },
+      "ClientJobProtocol": {
+        "required": [
+          "start",
+          "delivery"
+        ],
+        "type": "object",
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/ClientProtocolSignature"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/ClientProtocolSignature"
+          }
+        }
+      },
       "ClientPainter": {
         "required": [
           "firstName"
@@ -7026,6 +7121,32 @@
         "properties": {
           "firstName": {
             "type": "string"
+          }
+        }
+      },
+      "ClientProtocolSignature": {
+        "required": [
+          "status",
+          "receivedAt",
+          "files"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ProtocolStatus"
+          },
+          "receivedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredFile"
+            }
           }
         }
       },
@@ -8165,7 +8286,9 @@
           "receivedAt",
           "receivedBy",
           "canReceive",
-          "files"
+          "missing",
+          "files",
+          "start"
         ],
         "type": "object",
         "properties": {
@@ -8188,11 +8311,17 @@
           "canReceive": {
             "type": "boolean"
           },
+          "missing": {
+            "type": "boolean"
+          },
           "files": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/StoredFile"
             }
+          },
+          "start": {
+            "$ref": "#/components/schemas/ProtocolSignature"
           }
         }
       },
@@ -8648,7 +8777,9 @@
           "payout_paid",
           "account_deletion_requested",
           "reviews_overdue",
-          "painter_documents_expiring"
+          "painter_documents_expiring",
+          "protocol_start_missing",
+          "protocol_delivery_missing"
         ]
       },
       "Occupancy": {
@@ -10115,6 +10246,47 @@
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          }
+        }
+      },
+      "ProtocolSignature": {
+        "required": [
+          "status",
+          "receivedAt",
+          "receivedBy",
+          "canReceive",
+          "missing",
+          "files"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ProtocolStatus"
+          },
+          "receivedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "receivedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "canReceive": {
+            "type": "boolean"
+          },
+          "missing": {
+            "type": "boolean"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredFile"
             }
           }
         }
@@ -12009,6 +12181,9 @@
     },
     {
       "name": "Quotes"
+    },
+    {
+      "name": "Client jobs"
     },
     {
       "name": "Admin jobs"

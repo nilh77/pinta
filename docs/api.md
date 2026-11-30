@@ -309,10 +309,11 @@ Todas las respuestas incluyen `traceId` para cruzarlas con los logs de Serilog.
 
 | Método | Ruta | Uso |
 | --- | --- | --- |
-| GET | `/api/{admin o painter}/jobs/{id}/protocol` | Estado `pending`, `uploaded` o `received_in_person`, momento, responsable y URLs temporales de los archivos. |
+| GET | `/api/{admin o painter}/jobs/{id}/protocol` | Firma de entrega: estado `pending`, `uploaded` o `received_in_person`, momento, responsable, URLs temporales de los archivos, `canReceive` y `missing`. El objeto `start` tiene la misma forma para la firma de inicio (P2.3). |
+| GET | `/api/jobs/{id}/protocol` | El cliente dueño del trabajo: para `start` y `delivery`, estado, fecha y URLs temporales de los archivos subidos. Sin responsable ni acciones. |
 | GET | `/api/{admin o painter}/jobs/{id}/protocol/pdf` | PDF A4 generado al aceptar la oferta. |
-| POST | `/api/painter/jobs/{id}/protocol/upload-url` | Sube por URL firmada con `contentType` y `sizeBytes`. Admite PDF, JPEG, PNG y WebP de hasta 10 MB por archivo. |
+| POST | `/api/painter/jobs/{id}/protocol/upload-url?stage=start` | `stage` es `start` o `delivery` (por defecto) en este y en los dos POST siguientes. Sube por URL firmada con `contentType` y `sizeBytes`. Admite PDF, JPEG, PNG y WebP de hasta 10 MB por archivo. |
 | POST | `/api/painter/jobs/{id}/protocol/submit` | Registra `fileIds` propios del trabajo. Admite un PDF o hasta cuatro fotos. |
 | POST | `/api/admin/jobs/{id}/protocol/receive-in-person` | Registra la recepción presencial. |
 
-El protocolo y sus archivos son privados para el pintor asignado y administración. Los trabajos sin protocolo devuelven 404. Solo se registra la recepción en trabajos terminados o cerrados. Un canal distinto al registrado devuelve 409 `concurrency_conflict`.
+El protocolo y sus archivos son del pintor asignado, de administración y, solo para ver los archivos firmados, del cliente dueño del trabajo. Los trabajos sin protocolo devuelven 404. La firma de inicio se registra desde «Programado» y la de entrega desde «En curso» (P2.3); antes, `409 invalid_transition`. Ninguna bloquea el trabajo. Un canal distinto al registrado devuelve 409 `concurrency_conflict`.

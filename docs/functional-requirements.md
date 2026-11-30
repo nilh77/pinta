@@ -179,7 +179,7 @@ La numeración de C3–C4 se ha revisado respecto a la Fase 3, porque la estimac
 
 **A3.1 · Lista y tablero.** Como admin quiero ver todos los trabajos.
 
-- Entonces puede alternar entre lista paginada y tablero por estado, filtrar por estado, fechas, concelho, pintor y Premium, y buscar por código, nombre o email del cliente.
+- Entonces puede alternar entre lista paginada y tablero por estado, filtrar por estado, fechas, concelho, pintor, Premium y «Sin protocolo» (P2.3), y buscar por código, nombre o email del cliente.
 
 **A3.2 · Asignar y programar.** Dado un trabajo "Señal pagada", cuando elige un pintor activo cuya zona incluye el concelho y una fecha, entonces se crea una asignación "pendiente" y el pintor recibe el email. Cuando el pintor acepta, el trabajo pasa a "Programado" y el cliente recibe el email. Si rechaza, el admin recibe aviso y puede asignar a otro. Solo puede haber una oferta abierta por trabajo: mientras el pintor no responda, el admin no puede enviar otra, pero puede retirarla (el pintor recibe el aviso y deja de verla) y entonces ofrecerlo de nuevo (decisión de 2026-11-17).
 
@@ -219,6 +219,15 @@ La numeración de C3–C4 se ha revisado respecto a la Fase 3, porque la estimac
 **P2.1 · Empezar.** Dado un trabajo "Programado" asignado a él, cuando pulsa "Empezar trabajo", entonces pasa a "En curso". Solo es posible desde el día programado.
 
 **P2.2 · Finalizar.** Dado un trabajo "En curso", cuando sube al menos 3 fotos del resultado y pulsa "Marcar como finalizado", entonces pasa a "Finalizado" y el cliente recibe el email para pagar el resto. Con menos de 3, ve el error.
+
+**P2.3 · Protocolo firmado al empezar y al entregar.** Como pintor quiero dejar constancia firmada de lo acordado y de la conformidad del cliente (decisión de 2026-11-30: papel firmado y foto; obligatorio, pero solo con avisos, nunca bloquea).
+
+- Dado un trabajo con protocolo (generado al aceptar la oferta), cuando está "Programado" o después, entonces puede subir la foto de la firma de inicio (un PDF o hasta cuatro fotos). Desde "En curso", la de entrega. Las dos son independientes y un admin puede marcar cualquiera como «Recibido en persona».
+- Cuando pulsa "Empezar trabajo" sin la firma de inicio subida, entonces un diálogo le recuerda descargarla y subirla, y le deja empezar igualmente. Mientras falte, su trabajo muestra una banda ámbar.
+- Cuando pulsa "Marcar como finalizado" sin la firma de entrega, entonces el diálogo de confirmación se lo recuerda y le deja terminar.
+- Si el trabajo empieza sin la firma de inicio, o termina sin la de entrega, entonces el pintor y los admins reciben un aviso. En Trabajos (A3.1), el filtro «Sin protocolo» y una insignia muestran los trabajos con alguna firma pendiente.
+- El cliente ve en su trabajo las fotos o el PDF de las dos firmas cuando están subidas.
+- Los trabajos programados a mano por el admin no tienen protocolo y no cuentan como pendientes.
 
 **P3.1 · Visita técnica.** Dada una visita asignada, cuando registra medidas reales por estancia, marca trabajos extra detectados, sube fotos y escribe observaciones y pulsa Enviar, entonces el trabajo vuelve a "En revisión" con la información visible para el admin, que la usa para la nueva versión de cotización.
 

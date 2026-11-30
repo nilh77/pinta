@@ -154,6 +154,8 @@ Desde 2026-11-17, además de los emails, cada evento importante crea un **aviso*
 | `account_deletion_requested` | ✓ | | | Un cliente pide la supresión de su cuenta |
 | `reviews_overdue` | ✓ | | | Hay solicitudes con el plazo de revisión vencido |
 | `painter_documents_expiring` | ✓ | | | Documentos de pintor que caducan en 30 días |
+| `protocol_start_missing` | ✓ | ✓ | | El trabajo empieza sin la firma de inicio del protocolo subida (P2.3) |
+| `protocol_delivery_missing` | ✓ | ✓ | | El trabajo termina sin la firma de entrega del protocolo subida (P2.3) |
 
 ## Tareas programadas y observabilidad
 
