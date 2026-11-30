@@ -36,6 +36,8 @@ public enum NotificationKind
     AccountDeletionRequested,
     ReviewsOverdue,
     PainterDocumentsExpiring,
+    ReviewRequested,
+    ReviewReceived,
     ProtocolStartMissing,
     ProtocolDeliveryMissing,
 }

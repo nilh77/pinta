@@ -2,11 +2,15 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Pinta.Modules.Jobs.Contracts;
 using Pinta.Modules.Jobs.Data;
+using Pinta.Modules.Identity.Contracts;
 using Pinta.Modules.Jobs.Domain;
+using Pinta.Modules.Notifications.Contracts;
+using Pinta.Modules.Painters.Contracts;
 using Pinta.Modules.Payments.Contracts;
 using Pinta.Modules.Quoting.Contracts;
 using Pinta.SharedKernel;
 using Pinta.SharedKernel.Events;
+using Pinta.SharedKernel.Http;
 
 namespace Pinta.Modules.Jobs.Features.Payments;
 
@@ -33,7 +37,9 @@ internal sealed class PayableJobs(JobsDbContext db, IQuoteVersions quotes) : IPa
 /// "Señal pagada", the balance takes a finished job to "Cerrado" (and the painter's payout is due). A site visit payment
 /// changes no state.
 /// </summary>
-internal sealed class MoveJobWhenPaid(JobsDbContext db, IEventPublisher events, TimeProvider clock, ILogger<MoveJobWhenPaid> logger)
+internal sealed class MoveJobWhenPaid(
+    JobsDbContext db, IEventPublisher events, TimeProvider clock, IEmailQueue emails, IUserDirectory users, IPainterDirectory painters,
+    WebLinks links, ILogger<MoveJobWhenPaid> logger)
     : IIntegrationEventHandler<PaymentSucceeded>
 {
     public async Task HandleAsync(PaymentSucceeded paid, CancellationToken cancellationToken)
@@ -56,15 +62,34 @@ internal sealed class MoveJobWhenPaid(JobsDbContext db, IEventPublisher events, 
             return;
         }
 
-        job.TransitionTo(to.Value, JobActor.System, null, null, clock.GetUtcNow());
+        var now = clock.GetUtcNow();
+        job.TransitionTo(to.Value, JobActor.System, null, null, now);
+        var assignment = to == JobStatus.Closed
+            ? await db.Assignments.AsNoTracking()
+                .Where(a => a.JobId == job.Id && (a.Status == AssignmentStatus.Completed || a.Status == AssignmentStatus.Accepted))
+                .OrderByDescending(a => a.OfferedAt).FirstOrDefaultAsync(cancellationToken)
+            : null;
+        // C5.9: closing with a painter opens the client's one-time rating link, saved with the transition.
+        var review = assignment is null || await db.Reviews.AnyAsync(r => r.JobId == job.Id, cancellationToken)
+            ? null
+            : new Domain.Review { JobId = job.Id, PainterId = assignment.PainterId, ClientId = job.ClientId, CreatedAt = now };
+        if (review is not null)
+        {
+            db.Reviews.Add(review);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
         if (to == JobStatus.Closed)
         {
-            var assignment = await db.Assignments.AsNoTracking()
-                .Where(a => a.JobId == job.Id && (a.Status == AssignmentStatus.Completed || a.Status == AssignmentStatus.Accepted))
-                .OrderByDescending(a => a.OfferedAt).FirstOrDefaultAsync(cancellationToken);
             await events.PublishAsync(
                 new JobClosed(job.Id, job.Code, assignment?.PainterId, assignment is null ? 0 : Money.ToCents(assignment.PainterPay)), cancellationToken);
+        }
+
+        if (review is not null && await users.FindAsync(job.ClientId, cancellationToken) is { } client
+            && await painters.FindAsync(review.PainterId, cancellationToken) is { } painter)
+        {
+            await emails.EnqueueAsync(new ReviewRequestedEmail(client.Email, client.Locale, client.Name, job.Code,
+                Assignments.AssignmentEndpoints.FirstName(painter.Name), links.Review(review.Token, client.Locale)) { JobId = job.Id }, cancellationToken);
         }
     }
 }

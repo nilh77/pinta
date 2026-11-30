@@ -893,6 +893,16 @@
         },
         "markLater": "Marcar como pagado llega con Finanzas."
       },
+      "reviews": {
+        "title": "Valoraciones de clientes",
+        "empty": "Todavía sin valoraciones.",
+        "summary": "{average} ★ · {count, plural, one {# valoración} other {# valoraciones}}",
+        "hide": "Ocultar comentario",
+        "show": "Mostrar comentario",
+        "hidden": "Comentario oculto",
+        "noComment": "Sin comentario",
+        "meta": "{client} · {code} · {date}"
+      },
       "compliance": {
         "title": "Para estar en regla",
         "summary": "{ok} de {total} al día",
@@ -1573,7 +1583,13 @@
       "resultPhotos": "Fotos del resultado",
       "resultPhoto": "Foto del resultado {n}",
       "progressPhotos": "Fotos de avance",
-      "progressPhoto": "Foto de avance {n}"
+      "progressPhoto": "Foto de avance {n}",
+      "rate": "Valorar a {name}",
+      "rating": {
+        "summary": "{average} ★ · {count, plural, one {# valoración} other {# valoraciones}}",
+        "comments": "Comentarios sobre {name}",
+        "by": "{name} · {rating} ★"
+      }
     }
   },
   "payment": {
@@ -1786,6 +1802,12 @@
         "submit": "Enviar incidencia",
         "cancel": "Volver",
         "sent": "Incidencia enviada a Pinta."
+      },
+      "askReview": {
+        "button": "Pedir valoración",
+        "body": "Comparte el enlace con el cliente para que valore el trabajo.",
+        "copied": "Enlace copiado.",
+        "shareText": "¿Qué tal el trabajo? Valóralo aquí:"
       },
       "startReminder": {
         "title": "¿Tienes la firma de inicio?",
@@ -2025,8 +2047,25 @@
       "accountDeletionRequested": "{name} pidió borrar su cuenta",
       "reviewsOverdue": "{count} solicitudes con la revisión vencida",
       "painterDocumentsExpiring": "{count} documentos de pintor caducan pronto",
+      "reviewRequested": "¿Qué tal el trabajo {code}? Valora a {name}",
+      "reviewReceived": "{name} valoró {code}",
       "protocolStartMissing": "{code}: falta la firma de inicio del protocolo",
       "protocolDeliveryMissing": "{code}: falta la firma de entrega del protocolo"
     }
+  },
+  "review": {
+    "title": "Valorar el trabajo",
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "invalid": "Este enlace no es válido. Abre el enlace del email o de tu trabajo.",
+    "question": "¿Qué tal el trabajo con {name}?",
+    "stars": "Tu nota",
+    "starLabel": "{count, plural, one {# estrella} other {# estrellas}}",
+    "comment": "Comentario (opcional)",
+    "commentHint": "Otros clientes lo verán junto al nombre del pintor.",
+    "submit": "Enviar valoración",
+    "thanks": "¡Gracias por tu valoración!",
+    "already": "Gracias, ya valoraste este trabajo.",
+    "myJobs": "Ir a mis trabajos"
   }
 }

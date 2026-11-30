@@ -893,6 +893,16 @@
         },
         "markLater": "Marcar como pago chega com Finanças."
       },
+      "reviews": {
+        "title": "Avaliações de clientes",
+        "empty": "Ainda sem avaliações.",
+        "summary": "{average} ★ · {count, plural, one {# avaliação} other {# avaliações}}",
+        "hide": "Ocultar comentário",
+        "show": "Mostrar comentário",
+        "hidden": "Comentário oculto",
+        "noComment": "Sem comentário",
+        "meta": "{client} · {code} · {date}"
+      },
       "compliance": {
         "title": "Para estar em regra",
         "summary": "{ok} de {total} em dia",
@@ -1573,7 +1583,13 @@
       "resultPhotos": "Fotos do resultado",
       "resultPhoto": "Foto do resultado {n}",
       "progressPhotos": "Fotos de avanço",
-      "progressPhoto": "Foto de avanço {n}"
+      "progressPhoto": "Foto de avanço {n}",
+      "rate": "Avaliar {name}",
+      "rating": {
+        "summary": "{average} ★ · {count, plural, one {# avaliação} other {# avaliações}}",
+        "comments": "Comentários sobre {name}",
+        "by": "{name} · {rating} ★"
+      }
     }
   },
   "payment": {
@@ -1786,6 +1802,12 @@
         "submit": "Enviar incidência",
         "cancel": "Voltar",
         "sent": "Incidência enviada à Pinta."
+      },
+      "askReview": {
+        "button": "Pedir avaliação",
+        "body": "Partilhe o link com o cliente para que avalie o trabalho.",
+        "copied": "Link copiado.",
+        "shareText": "Como correu o trabalho? Avalie aqui:"
       },
       "startReminder": {
         "title": "Já tens a assinatura de início?",
@@ -2025,8 +2047,25 @@
       "accountDeletionRequested": "{name} pediu para apagar a conta",
       "reviewsOverdue": "{count} pedidos com a revisão vencida",
       "painterDocumentsExpiring": "{count} documentos de pintores expiram em breve",
+      "reviewRequested": "Como correu o trabalho {code}? Avalie {name}",
+      "reviewReceived": "{name} avaliou {code}",
       "protocolStartMissing": "{code}: falta a assinatura de início do protocolo",
       "protocolDeliveryMissing": "{code}: falta a assinatura de entrega do protocolo"
     }
+  },
+  "review": {
+    "title": "Avaliar o trabalho",
+    "loading": "A carregar…",
+    "retry": "Tentar de novo",
+    "invalid": "Este link não é válido. Abra o link do email ou do seu trabalho.",
+    "question": "Como correu o trabalho com {name}?",
+    "stars": "A sua nota",
+    "starLabel": "{count, plural, one {# estrela} other {# estrelas}}",
+    "comment": "Comentário (opcional)",
+    "commentHint": "Outros clientes vão vê-lo junto ao nome do pintor.",
+    "submit": "Enviar avaliação",
+    "thanks": "Obrigado pela sua avaliação!",
+    "already": "Obrigado, já avaliou este trabalho.",
+    "myJobs": "Ir para os meus trabalhos"
   }
 }

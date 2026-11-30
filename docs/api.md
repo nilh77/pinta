@@ -307,6 +307,17 @@ Toda respuesta de error es ProblemDetails con un `code` estable. El frontend tra
 
 Todas las respuestas incluyen `traceId` para cruzarlas con los logs de Serilog.
 
+## Valoraciones
+
+| Método | Ruta | Uso |
+| --- | --- | --- |
+| GET | `/api/reviews/{token}` | Público. `{ painterFirstName, submitted }`; un token desconocido es 404 (C5.9). |
+| POST | `/api/reviews/{token}` | Público. `{ rating: 1..5, comment? (≤500) }` → 204. Ya valorado: `409 concurrency_conflict`. |
+| GET | `/api/admin/painter-reviews?painterId=` | Admin. Valoraciones de un pintor con media, cliente, trabajo, comentario y si está oculto (A4.4). |
+| POST | `/api/admin/painter-reviews/{id}/hide` y `/show` | Admin. Oculta o vuelve a mostrar el comentario; la nota sigue contando. |
+
+`GET /api/jobs/{id}` añade `reviewUrl` (mientras no esté valorado) y en `painter` la media, el número y los últimos cinco comentarios visibles. `GET /api/painter/jobs/{id}` añade `reviewUrl` en trabajos cerrados sin valorar (P2.4).
+
 ## Protocolo de trabajo y entrega
 
 | Método | Ruta | Uso |

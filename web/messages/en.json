@@ -893,6 +893,16 @@
         },
         "markLater": "Marking as paid arrives with Finance."
       },
+      "reviews": {
+        "title": "Client ratings",
+        "empty": "No ratings yet.",
+        "summary": "{average} ★ · {count, plural, one {# rating} other {# ratings}}",
+        "hide": "Hide comment",
+        "show": "Show comment",
+        "hidden": "Comment hidden",
+        "noComment": "No comment",
+        "meta": "{client} · {code} · {date}"
+      },
       "compliance": {
         "title": "Compliance",
         "summary": "{ok} of {total} up to date",
@@ -1573,7 +1583,13 @@
       "resultPhotos": "Result photos",
       "resultPhoto": "Result photo {n}",
       "progressPhotos": "Progress photos",
-      "progressPhoto": "Progress photo {n}"
+      "progressPhoto": "Progress photo {n}",
+      "rate": "Rate {name}",
+      "rating": {
+        "summary": "{average} ★ · {count, plural, one {# rating} other {# ratings}}",
+        "comments": "Comments about {name}",
+        "by": "{name} · {rating} ★"
+      }
     }
   },
   "payment": {
@@ -1786,6 +1802,12 @@
         "submit": "Send incident",
         "cancel": "Back",
         "sent": "Incident sent to Pinta."
+      },
+      "askReview": {
+        "button": "Ask for a rating",
+        "body": "Share the link with the client so they can rate the job.",
+        "copied": "Link copied.",
+        "shareText": "How did the job go? Rate it here:"
       },
       "startReminder": {
         "title": "Do you have the start signature?",
@@ -2025,8 +2047,25 @@
       "accountDeletionRequested": "{name} asked to delete their account",
       "reviewsOverdue": "{count} requests past their review deadline",
       "painterDocumentsExpiring": "{count} painter documents expire soon",
+      "reviewRequested": "How did job {code} go? Rate {name}",
+      "reviewReceived": "{name} rated {code}",
       "protocolStartMissing": "{code}: the protocol's start signature is missing",
       "protocolDeliveryMissing": "{code}: the protocol's delivery signature is missing"
     }
+  },
+  "review": {
+    "title": "Rate the job",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "invalid": "This link is not valid. Open the link from the email or from your job.",
+    "question": "How did the job with {name} go?",
+    "stars": "Your rating",
+    "starLabel": "{count, plural, one {# star} other {# stars}}",
+    "comment": "Comment (optional)",
+    "commentHint": "Other clients will see it next to the painter's name.",
+    "submit": "Send rating",
+    "thanks": "Thank you for your rating!",
+    "already": "Thanks, you already rated this job.",
+    "myJobs": "Go to my jobs"
   }
 }

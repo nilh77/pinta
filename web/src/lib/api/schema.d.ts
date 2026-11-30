@@ -1396,6 +1396,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reviews/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetReview"];
+        put?: never;
+        post: operations["SubmitReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/painter-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListPainterReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/painter-reviews/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HideReviewComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/painter-reviews/{id}/show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ShowReviewComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/painters": {
         parameters: {
             query?: never;
@@ -1965,6 +2029,13 @@ export interface components {
             lastActivityAt: string;
             protocolMissing: boolean;
         };
+        AdminPainterReviews: {
+            /** Format: double */
+            average: null | number;
+            /** Format: int32 */
+            count: number;
+            items: components["schemas"]["AdminReview"][];
+        };
         AdminQuote: {
             /** Format: uuid */
             id: string;
@@ -1989,6 +2060,20 @@ export interface components {
             /** Format: date-time */
             confirmedAt: null | string;
             breakdown: components["schemas"]["QuoteBreakdownDto"];
+        };
+        AdminReview: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            jobId: string;
+            jobCode: string;
+            clientName: string;
+            /** Format: int32 */
+            rating: number;
+            comment: null | string;
+            /** Format: date-time */
+            submittedAt: string;
+            commentHidden: boolean;
         };
         AntiforgeryTokenResponse: {
             token: string;
@@ -2141,6 +2226,7 @@ export interface components {
             timeline: components["schemas"]["ClientTimelineEntry"][];
             canCancel: boolean;
             canRequote: boolean;
+            reviewUrl: null | string;
         };
         ClientJobForDeletion: {
             /** Format: uuid */
@@ -2184,6 +2270,7 @@ export interface components {
         };
         ClientPainter: {
             firstName: string;
+            rating: components["schemas"]["PainterRating"];
         };
         ClientProtocolSignature: {
             status: components["schemas"]["ProtocolStatus"];
@@ -2616,7 +2703,7 @@ export interface components {
             readAt: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "request_received" | "client_question" | "quote_confirmed" | "quote_rejected" | "quote_expiring" | "quote_expired" | "request_rejected" | "site_visit_scheduled" | "site_visit_assigned" | "site_visit_reported" | "multibanco_reference" | "payment_received" | "deposit_paid" | "balance_paid" | "offer_received" | "offer_withdrawn" | "offer_accepted" | "offer_declined" | "offer_unanswered" | "job_scheduled" | "job_started" | "progress_photos" | "incident_reported" | "job_finished" | "balance_due" | "job_cancelled" | "refund_issued" | "refund_completed" | "payment_dispute" | "payout_paid" | "account_deletion_requested" | "reviews_overdue" | "painter_documents_expiring" | "protocol_start_missing" | "protocol_delivery_missing";
+        NotificationKind: "request_received" | "client_question" | "quote_confirmed" | "quote_rejected" | "quote_expiring" | "quote_expired" | "request_rejected" | "site_visit_scheduled" | "site_visit_assigned" | "site_visit_reported" | "multibanco_reference" | "payment_received" | "deposit_paid" | "balance_paid" | "offer_received" | "offer_withdrawn" | "offer_accepted" | "offer_declined" | "offer_unanswered" | "job_scheduled" | "job_started" | "progress_photos" | "incident_reported" | "job_finished" | "balance_due" | "job_cancelled" | "refund_issued" | "refund_completed" | "payment_dispute" | "payout_paid" | "account_deletion_requested" | "reviews_overdue" | "painter_documents_expiring" | "review_requested" | "review_received" | "protocol_start_missing" | "protocol_delivery_missing";
         /** @enum {unknown} */
         Occupancy: "empty" | "furnished" | "inhabited";
         OfferJobRequest: {
@@ -2786,6 +2873,7 @@ export interface components {
             canStart: boolean;
             /** Format: int32 */
             minResultPhotos: number;
+            reviewUrl: null | string;
         };
         PainterJobItem: {
             /** Format: uuid */
@@ -2847,6 +2935,13 @@ export interface components {
             ibanMasked: null | string;
             status: components["schemas"]["PainterStatus"];
             availableMunicipalities: string[];
+        };
+        PainterRating: {
+            /** Format: double */
+            average: null | number;
+            /** Format: int32 */
+            count: number;
+            comments: components["schemas"]["ReviewComment"][];
         };
         /** @enum {unknown} */
         PainterStatus: "invited" | "active" | "inactive";
@@ -3015,6 +3110,10 @@ export interface components {
             contentType: string;
             /** Format: int64 */
             sizeBytes: number;
+        };
+        PublicReview: {
+            painterFirstName: string;
+            submitted: boolean;
         };
         PushPublicKey: {
             publicKey: string;
@@ -3186,6 +3285,14 @@ export interface components {
             /** Format: int64 */
             sizeBytes: number;
             context?: null | components["schemas"]["MediaContext"];
+        };
+        ReviewComment: {
+            /** Format: int32 */
+            rating: number;
+            comment: string;
+            clientFirstName: string;
+            /** Format: date-time */
+            submittedAt: string;
         };
         ReviewItem: {
             /** Format: uuid */
@@ -3411,6 +3518,11 @@ export interface components {
             id: string;
             code: string;
             status: components["schemas"]["JobStatus"];
+        };
+        SubmitReviewRequest: {
+            /** Format: int32 */
+            rating: number;
+            comment: null | string;
         };
         SurfaceTypeDto: {
             /** Format: uuid */
@@ -6998,6 +7110,168 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicReview"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SubmitReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ListPainterReviews: {
+        parameters: {
+            query: {
+                painterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPainterReviews"];
+                };
+            };
+        };
+    };
+    HideReviewComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ShowReviewComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

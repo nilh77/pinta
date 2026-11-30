@@ -42,8 +42,11 @@ public sealed record ClientTimelineEntry(JobStatus Status, DateTimeOffset At, st
 
 public sealed record ClientSiteVisit(DateTimeOffset At, string VisitorName, long PriceCents);
 
-/// <summary>The painter who accepted the job (C5.4): first name only; every Pinta painter is vetted.</summary>
-public sealed record ClientPainter(string FirstName);
+/// <summary>
+/// The painter who accepted the job (C5.4): first name only; every Pinta painter is vetted. <see cref="Rating"/>: what
+/// other clients said (C5.9).
+/// </summary>
+public sealed record ClientPainter(string FirstName, Reviews.PainterRating Rating);
 
 /// <summary>
 /// GET /api/jobs/{id} (screens 8 and 10). Estimate fields (<see cref="AreaM2"/>, range) come from the client's estimate;
@@ -73,7 +76,9 @@ public sealed record ClientJobDetail(
     IReadOnlyList<JobFile> ProgressPhotos,
     IReadOnlyList<ClientTimelineEntry> Timeline,
     bool CanCancel,
-    bool CanRequote);
+    bool CanRequote,
+    /// <summary>C5.9: the one-time link to rate the painter while the closed job is not rated.</summary>
+    string? ReviewUrl);
 
 public sealed record RejectQuoteRequest(string? Reason);
 
@@ -146,7 +151,7 @@ internal static class ClientJobEndpoints
 
     private static async Task<Results<Ok<ClientJobDetail>, ProblemHttpResult>> DetailAsync(
         Guid id, HttpContext http, JobsDbContext db, IQuoteVersions quotes, IUserDirectory users, IPainterDirectory painters, IMediaService media,
-        CancellationToken cancellationToken)
+        WebLinks links, CancellationToken cancellationToken)
     {
         var job = await FindAsync(db, http, id, tracked: false, cancellationToken);
         if (job is null)
@@ -188,14 +193,25 @@ internal static class ClientJobEndpoints
             job.ScheduledOn,
             confirmed,
             job.SiteVisitAt is { } at ? new ClientSiteVisit(at, visitor?.Name ?? "", Money.ToCents(job.SiteVisitPrice ?? 0)) : null,
-            painter is null ? null : new ClientPainter(Assignments.AssignmentEndpoints.FirstName(painter.Name)),
+            painter is null ? null : new ClientPainter(
+                Assignments.AssignmentEndpoints.FirstName(painter.Name), await Reviews.ReviewEndpoints.RatingAsync(db, users, painter.Id, cancellationToken)),
             resultPhotos,
             [.. painterFiles.Where(f => f.Context == MediaContext.Progress)],
             [.. job.History.OrderBy(h => h.ChangedAt).Select(h => new ClientTimelineEntry(
                 h.To, h.ChangedAt, h.To is JobStatus.Rejected or JobStatus.Cancelled ? h.Reason : null))],
             JobStateMachine.CancellableFrom.Contains(job.Status),
-            job.Status == JobStatus.Expired));
+            job.Status == JobStatus.Expired,
+            job.Status == JobStatus.Closed
+                ? await Reviews.ReviewEndpoints.PendingLinkAsync(db, links, job.Id, LocaleOf(CultureInfo.CurrentUICulture), cancellationToken)
+                : null));
     }
+
+    private static Locale LocaleOf(CultureInfo culture) => culture.TwoLetterISOLanguageName switch
+    {
+        "es" => Locale.Es,
+        "en" => Locale.En,
+        _ => Locale.Pt,
+    };
 
     private static async Task<Results<NoContent, ProblemHttpResult>> RejectQuoteAsync(
         Guid id, RejectQuoteRequest request, HttpContext http, JobsDbContext db, IUserDirectory users, IEmailQueue emails, WebLinks links,

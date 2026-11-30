@@ -20,6 +20,7 @@ const ALL_KINDS: components["schemas"]["NotificationKind"][] = [
   "balance_paid", "offer_received", "offer_withdrawn", "offer_accepted", "offer_declined", "offer_unanswered", "job_scheduled",
   "job_started", "progress_photos", "incident_reported", "job_finished", "balance_due", "job_cancelled", "refund_issued",
   "refund_completed", "payment_dispute", "payout_paid", "account_deletion_requested", "reviews_overdue", "painter_documents_expiring",
+  "review_requested", "review_received",
   "protocol_start_missing", "protocol_delivery_missing",
 ];
 

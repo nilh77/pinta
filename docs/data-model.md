@@ -318,6 +318,10 @@ Esta tabla es la especificación de la máquina de estados: cualquier transició
 
 Cada transición escribe una fila en el historial (quién, cuándo, motivo) y publica un evento interno que dispara emails y pagos.
 
+## Valoraciones
+
+`jobs.reviews` (C5.9): una fila por trabajo cerrado con pintor, creada al cerrarse. Guarda `job_id` (único), `painter_id`, `client_id`, `token` (aleatorio de 32 bytes en base64url, único), `created_at`, y al valorar `rating` (1–5), `comment` (≤500) y `submitted_at`. La moderación guarda `comment_hidden_at` y `comment_hidden_by`. La media de un pintor cuenta todas las notas, también las de comentarios ocultos.
+
 ## Protocolo de trabajo y entrega
 
 `jobs.job_protocols` guarda un PDF por trabajo, asociado al pintor que aceptó la oferta. El original se genera junto con la aceptación y permanece fijo. La recepción guarda el usuario, su nombre en ese momento, la fecha y los identificadores de los archivos cuando hay entrega por la app. Los archivos se guardan en Media con el contexto privado `signed_protocol`. La primera recepción queda registrada y un reintento de la misma operación devuelve el registro existente. La firma de inicio (P2.3) se guarda igual en `start_received_at`, `start_received_by_user_id`, `start_received_by` y `start_file_ids` (`uuid[]`, vacío por defecto); las columnas sin prefijo son la de entrega.

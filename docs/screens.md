@@ -146,6 +146,13 @@ Requiere sesión con rol `client`. Sin sesión, redirige a `/{locale}/entrar?nex
 - **Validaciones**: la cancelación exige confirmación escribiendo el código o marcando una casilla. En el diálogo, el importe que se devuelve es lo primero y lo más grande (cifra destacada sobre fondo de color), con la regla aplicada debajo;
 - **Estados**: `quote_expired` → «El precio caducó» con «Pedir revisión de nuevo». Se refresca cada 30 s mientras esté en primer plano en estados que esperan al admin.
 
+### Valorar (C5.9, no dibujado)
+
+- **Ruta**: `/{locale}/valorar/{token}`, pública, sin sesión y sin indexar.
+- **Datos**: `GET /api/reviews/{token}`: nombre de pila del pintor y si ya está valorado.
+- **Acciones**: cinco estrellas (botones con `aria-pressed`, 44 px), comentario opcional (500 caracteres, contador) y «Enviar valoración» (`POST /api/reviews/{token}`).
+- **Estados**: cargando; enlace no válido (404); ya valorado (agradecimiento); enviado (agradecimiento con enlace a Mis trabajos).
+
 ### 11 · Pago
 
 - **Ruta y board**: `/{locale}/mis-trabajos/{id}/pagar?tipo=deposit|balance|site_visit` · Pago.dc.html. \[C5.3, C5.5\]
@@ -187,6 +194,8 @@ Zona `/{locale}/pintor`, rol `painter`. El pintor ve su remuneración y puede de
 - **Acciones**: «Empezar trabajo» (solo desde el día programado; `POST /api/painter/jobs/{id}/start`); subir fotos del resultado; «Marcar como terminado» con un mínimo de 3 fotos de resultado (`/finish`). Desde H8, mientras está en curso, «Fotos de avance» (`POST …/progress`; el cliente las ve en la pantalla 10) y, programado o en curso, «Reportar incidencia» con texto y fotos (`POST …/incidents`), que avisa a los admins por email y se ve en el trabajo del admin. Orden en pantalla (decisión de 2026-11-17): fotos de avance e incidencias primero y el bloque «Fotos del resultado» con «Marcar como terminado» al final, para no confundirlos. Los botones de enviar fotos son primarios (color de la marca). Cada bloque de fotos ofrece «Hacer foto» (cámara) y «Elegir archivos».
 - **Validaciones**: terminar exige las fotos de resultado; no se puede empezar antes de la fecha.
 - **Estados**: tras terminar queda en solo lectura con «Pendiente de cierre por Pinta».
+
+En un trabajo "Cerrado" sin valorar, el pintor ve «Pedir valoración» (P2.4): abre la hoja de compartir del móvil con el enlace o, si no hay, lo copia.
 
 ### P3 · Visita técnica
 
@@ -234,7 +243,7 @@ Zona `/{locale}/admin`, rol `admin`, pensada para escritorio (usable en tablet).
 ### Pintores (no dibujado)
 
 - **Ruta**: `/{locale}/admin/pintores`. \[A4.1–A4.4\]
-- **Datos**: lista con estado (invitado, activo, inactivo), zonas, trabajos hechos, valoración media y pagos pendientes. Ficha con datos, documentos, IBAN enmascarado y su historial. Encima de los documentos, la lista «Para estar en regla» (A4.3): NIF, IBAN, identificación, seguro, alta de actividad, certidão de Finanças y certidão de Segurança Social, cada uno con «Al día», «Caduca pronto», «Caducado» o «Falta», y un resumen «N de 7 al día».
+- **Datos**: lista con estado (invitado, activo, inactivo), zonas, trabajos hechos, valoración media y pagos pendientes. Ficha con datos, documentos, IBAN enmascarado y su historial. Encima de los documentos, la lista «Para estar en regla» (A4.3): NIF, IBAN, identificación, seguro, alta de actividad, certidão de Finanças y certidão de Segurança Social, cada uno con «Al día», «Caduca pronto», «Caducado» o «Falta», y un resumen «N de 7 al día». Tarjeta «Valoraciones de clientes» (A4.4): media, número y cada valoración con estrellas, comentario, cliente, trabajo y fecha, y «Ocultar comentario» / «Mostrar comentario».
 - **Acciones**: invitar (nombre y email; envía el enlace de alta), reenviar la invitación, activar o desactivar, editar zonas.
 
 ### Cobertura (no dibujado)

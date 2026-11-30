@@ -87,6 +87,9 @@
   <data name="JobFinished.Body" xml:space="preserve"><value>O pintor terminou o trabalho. Veja as fotos do resultado e pague o restante para o fecharmos.</value></data>
   <data name="JobFinished.Balance" xml:space="preserve"><value>Restante a pagar</value></data>
   <data name="JobFinished.Button" xml:space="preserve"><value>Ver fotos e pagar</value></data>
+  <data name="ReviewRequested.Subject" xml:space="preserve"><value>Como correu o trabalho com {0}?</value></data>
+  <data name="ReviewRequested.Body" xml:space="preserve"><value>O seu trabalho está fechado. Diga-nos como correu com {0}: são só uns segundos e ajuda outros clientes a escolher.</value></data>
+  <data name="ReviewRequested.Button" xml:space="preserve"><value>Avaliar o trabalho</value></data>
   <data name="SiteVisitAssigned.Subject" xml:space="preserve"><value>Visita técnica {0}</value></data>
   <data name="SiteVisitAssigned.Body" xml:space="preserve"><value>Atribuímos-lhe uma visita técnica. Confirme as medidas reais, tire fotos e envie o relatório na app.</value></data>
   <data name="SiteVisitAssigned.When" xml:space="preserve"><value>Quando</value></data>
