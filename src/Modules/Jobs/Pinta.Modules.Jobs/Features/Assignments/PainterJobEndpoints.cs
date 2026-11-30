@@ -61,7 +61,9 @@ public sealed record PainterJobDetail(
     IReadOnlyList<JobFile> ProgressFiles,
     IReadOnlyList<PainterIncident> Incidents,
     bool CanStart,
-    int MinResultPhotos);
+    int MinResultPhotos,
+    /// <summary>P2.4: the client's rating link to share, in the client's language, while a closed job is not rated.</summary>
+    string? ReviewUrl);
 
 /// <summary>
 /// A photo of the job: <see cref="Context"/> <c>result</c> (the default), <c>progress</c> or <c>incident</c>. The site visit
@@ -118,7 +120,7 @@ internal static class PainterJobEndpoints
 
     private static async Task<Results<Ok<PainterJobDetail>, ProblemHttpResult>> DetailAsync(
         Guid id, HttpContext http, JobsDbContext db, IPainterDirectory painters, IQuoteVersions quotes, IUserDirectory users,
-        IRequestSettings settings, IMediaService media, TimeProvider clock, CancellationToken cancellationToken)
+        IRequestSettings settings, IMediaService media, WebLinks links, TimeProvider clock, CancellationToken cancellationToken)
     {
         var (job, assignment) = await FindOwnAsync(id, http, db, painters, tracked: false, cancellationToken);
         if (job is null)
@@ -160,7 +162,10 @@ internal static class PainterJobEndpoints
             [.. (await db.Incidents.AsNoTracking().Where(i => i.JobId == job.Id).OrderBy(i => i.CreatedAt).ToListAsync(cancellationToken))
                 .Select(i => new PainterIncident(i.Id, i.Text, i.CreatedAt))],
             CanStart(job, clock),
-            MinResultPhotos));
+            MinResultPhotos,
+            job.Status == JobStatus.Closed
+                ? await Reviews.ReviewEndpoints.PendingLinkAsync(db, links, job.Id, client?.Locale ?? Locale.Pt, cancellationToken)
+                : null));
     }
 
     private static async Task<Results<Ok<SignedUpload>, ProblemHttpResult>> UploadAsync(

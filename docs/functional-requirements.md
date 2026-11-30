@@ -126,6 +126,13 @@ La numeración de C3–C4 se ha revisado respecto a la Fase 3, porque la estimac
 
 **C5.5 · Final del trabajo.** Dado un trabajo "Finalizado", entonces ve las fotos del resultado y el botón para pagar el resto.
 
+**C5.9 · Valorar al pintor.** Como cliente quiero valorar el trabajo del pintor (decisión de 2026-11-30).
+
+- Cuando el trabajo pasa a "Cerrado", entonces se crea una invitación con un enlace de un solo uso (`/{locale}/valorar/{token}`) que le llega por email y como aviso, y que también ve en su trabajo.
+- Cuando abre el enlace, sin necesidad de iniciar sesión, entonces elige de 1 a 5 estrellas y puede escribir un comentario de hasta 500 caracteres. Una sola valoración por trabajo: el enlace ya usado muestra «Gracias, ya valoraste este trabajo».
+- Dado un trabajo con pintor asignado, entonces ve junto a su nombre la media y el número de valoraciones, y los últimos comentarios visibles de otros clientes (solo el nombre de pila de quien valora).
+- La valoración interna de 1 a 5 del admin (A4.4) es aparte y nunca se muestra al cliente.
+
 **C5.6 · Cancelación.** Como cliente quiero poder cancelar antes de que empiece.
 
 - Dado un trabajo antes de "En curso", cuando pulsa Cancelar, entonces ve el importe que se le devolverá según la política antes de confirmar.
@@ -197,6 +204,8 @@ La numeración de C3–C4 se ha revisado respecto a la Fase 3, porque la estimac
 
 **A4.4 · Ficha del pintor.** Entonces ve sus trabajos, su valoración interna (1 a 5, solo admin) y sus pagos pendientes y pagados.
 
+- También ve las valoraciones de los clientes (C5.9) con la media, y puede **ocultar** un comentario ofensivo y volver a mostrarlo. La nota de un comentario oculto sigue contando en la media. Cada valoración nueva le llega como aviso.
+
 **A5.1 · Panel de finanzas.** Dado un periodo (mes por defecto), entonces ve ingresos sin IVA de trabajos cerrados, material, pagos a pintores, margen bruto, costes de operación, beneficio y la parte de cada socio (50/50).
 
 **A5.2 · Costes de operación.** Cuando registra un coste con fecha, categoría de la lista cerrada, descripción e importe, entonces se suma al periodo. No se pueden añadir costes a un mes cerrado.
@@ -219,6 +228,8 @@ La numeración de C3–C4 se ha revisado respecto a la Fase 3, porque la estimac
 **P2.1 · Empezar.** Dado un trabajo "Programado" asignado a él, cuando pulsa "Empezar trabajo", entonces pasa a "En curso". Solo es posible desde el día programado.
 
 **P2.2 · Finalizar.** Dado un trabajo "En curso", cuando sube al menos 3 fotos del resultado y pulsa "Marcar como finalizado", entonces pasa a "Finalizado" y el cliente recibe el email para pagar el resto. Con menos de 3, ve el error.
+
+**P2.4 · Pedir valoración.** Dado un trabajo "Cerrado" sin valorar, cuando pulsa «Pedir valoración», entonces comparte el enlace de C5.9 con la hoja de compartir del móvil (WhatsApp, SMS…) o lo copia. Cuando el cliente valora, recibe un aviso.
 
 **P3.1 · Visita técnica.** Dada una visita asignada, cuando registra medidas reales por estancia, marca trabajos extra detectados, sube fotos y escribe observaciones y pulsa Enviar, entonces el trabajo vuelve a "En revisión" con la información visible para el admin, que la usa para la nueva versión de cotización.
 

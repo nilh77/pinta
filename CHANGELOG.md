@@ -6,6 +6,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Valoraciones de los clientes
+
+#### Añadido
+
+- Los clientes valoran al pintor de 1 a 5 estrellas con un comentario opcional (C5.9). Al cerrarse el trabajo se crea un enlace de un solo uso `/{locale}/valorar/{token}`, sin necesidad de iniciar sesión, que llega por email (`ReviewRequestedEmail`), como aviso (`review_requested`) y como botón «Valorar» en el trabajo.
+- El pintor tiene «Pedir valoración» en sus trabajos cerrados sin valorar: comparte el enlace con la hoja de compartir del móvil o lo copia (P2.4). Cuando el cliente valora, el pintor y los admins reciben `review_received`.
+- Los clientes ven junto al pintor asignado su media, el número de valoraciones y los últimos cinco comentarios visibles.
+- En la ficha del pintor, la tarjeta «Valoraciones de clientes» con la media y cada valoración; el admin puede ocultar un comentario ofensivo y volver a mostrarlo, y su nota sigue contando (A4.4).
+- API: `GET`/`POST /api/reviews/{token}` (públicos), `GET /api/admin/painter-reviews?painterId=` y `POST /api/admin/painter-reviews/{id}/hide|show`; `reviewUrl` en los detalles del trabajo del cliente y del pintor. Migración `AddReviews` (`jobs.reviews`).
+
 ### Protocolo de trabajo y entrega
 
 - Al aceptar una oferta se genera un PDF de Pinta con el trabajo acordado, las firmas iniciales y la lista de comprobación y firmas de entrega. El pintor puede subirlo una vez firmado o entregarlo en persona para que administración confirme su recepción. El documento funciona de forma independiente al cierre y al cobro.

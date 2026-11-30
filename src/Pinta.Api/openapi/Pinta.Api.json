@@ -4253,6 +4253,206 @@
         }
       }
     },
+    "/api/reviews/{token}": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "operationId": "GetReview",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicReview"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Reviews"
+        ],
+        "operationId": "SubmitReview",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/painter-reviews": {
+      "get": {
+        "tags": [
+          "Admin painters"
+        ],
+        "operationId": "ListPainterReviews",
+        "parameters": [
+          {
+            "name": "painterId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPainterReviews"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/painter-reviews/{id}/hide": {
+      "post": {
+        "tags": [
+          "Admin painters"
+        ],
+        "operationId": "HideReviewComment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/painter-reviews/{id}/show": {
+      "post": {
+        "tags": [
+          "Admin painters"
+        ],
+        "operationId": "ShowReviewComment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/painters": {
       "get": {
         "tags": [
@@ -6271,6 +6471,33 @@
           }
         }
       },
+      "AdminPainterReviews": {
+        "required": [
+          "average",
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "average": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReview"
+            }
+          }
+        }
+      },
       "AdminQuote": {
         "required": [
           "id",
@@ -6370,6 +6597,52 @@
           },
           "breakdown": {
             "$ref": "#/components/schemas/QuoteBreakdownDto"
+          }
+        }
+      },
+      "AdminReview": {
+        "required": [
+          "id",
+          "jobId",
+          "jobCode",
+          "clientName",
+          "rating",
+          "comment",
+          "submittedAt",
+          "commentHidden"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobCode": {
+            "type": "string"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "commentHidden": {
+            "type": "boolean"
           }
         }
       },
@@ -6766,7 +7039,8 @@
           "progressPhotos",
           "timeline",
           "canCancel",
-          "canRequote"
+          "canRequote",
+          "reviewUrl"
         ],
         "type": "object",
         "properties": {
@@ -6891,6 +7165,12 @@
           },
           "canRequote": {
             "type": "boolean"
+          },
+          "reviewUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -7020,12 +7300,16 @@
       },
       "ClientPainter": {
         "required": [
-          "firstName"
+          "firstName",
+          "rating"
         ],
         "type": "object",
         "properties": {
           "firstName": {
             "type": "string"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/PainterRating"
           }
         }
       },
@@ -8648,7 +8932,9 @@
           "payout_paid",
           "account_deletion_requested",
           "reviews_overdue",
-          "painter_documents_expiring"
+          "painter_documents_expiring",
+          "review_requested",
+          "review_received"
         ]
       },
       "Occupancy": {
@@ -9183,7 +9469,8 @@
           "progressFiles",
           "incidents",
           "canStart",
-          "minResultPhotos"
+          "minResultPhotos",
+          "reviewUrl"
         ],
         "type": "object",
         "properties": {
@@ -9300,6 +9587,12 @@
           "minResultPhotos": {
             "type": "integer",
             "format": "int32"
+          },
+          "reviewUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -9550,6 +9843,33 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          }
+        }
+      },
+      "PainterRating": {
+        "required": [
+          "average",
+          "count",
+          "comments"
+        ],
+        "type": "object",
+        "properties": {
+          "average": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewComment"
             }
           }
         }
@@ -10154,6 +10474,21 @@
           "sizeBytes": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "PublicReview": {
+        "required": [
+          "painterFirstName",
+          "submitted"
+        ],
+        "type": "object",
+        "properties": {
+          "painterFirstName": {
+            "type": "string"
+          },
+          "submitted": {
+            "type": "boolean"
           }
         }
       },
@@ -10807,6 +11142,31 @@
                 "$ref": "#/components/schemas/MediaContext"
               }
             ]
+          }
+        }
+      },
+      "ReviewComment": {
+        "required": [
+          "rating",
+          "comment",
+          "clientFirstName",
+          "submittedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "clientFirstName": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -11564,6 +11924,25 @@
           }
         }
       },
+      "SubmitReviewRequest": {
+        "required": [
+          "rating",
+          "comment"
+        ],
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "SurfaceTypeDto": {
         "required": [
           "id",
@@ -12039,6 +12418,9 @@
     },
     {
       "name": "Painter"
+    },
+    {
+      "name": "Reviews"
     },
     {
       "name": "Admin painters"

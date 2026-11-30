@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CircleCheck, Clock, Loader2, MapPin, Navigation, Phone, Play, TriangleAlert } from "lucide-react";
+import { ArrowLeft, CircleCheck, Clock, Loader2, MapPin, Navigation, Phone, Play, Star, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { toast } from "@/lib/toast";
@@ -301,11 +301,43 @@ function Actions({ job }: { job: PainterJobDetail }) {
             {t(job.status === "finished" ? "pendingClose" : "closed")}
           </p>
           {job.resultFiles.length > 0 && <FileGrid files={job.resultFiles} />}
+          {job.reviewUrl && <AskReview url={job.reviewUrl} />}
         </section>
       );
     default:
       return null;
   }
+}
+
+/** P2.4: the client's rating link through the phone's share sheet (WhatsApp, SMS…), or copied where there is none. */
+function AskReview({ url }: { url: string }) {
+  const t = useTranslations("painter.job.askReview");
+  const share = async () => {
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ text: t("shareText"), url });
+        return;
+      } catch (error) {
+        // Closing the share sheet is not an error; anything else falls back to copying.
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(t("copied"));
+    } catch {
+      window.prompt(t("body"), url);
+    }
+  };
+  return (
+    <div className="flex flex-col gap-2 border-t border-border pt-3">
+      <p className="text-sm text-muted-foreground">{t("body")}</p>
+      <Button variant="outline" className="self-start" onClick={() => void share()}>
+        <Star aria-hidden="true" />
+        {t("button")}
+      </Button>
+    </div>
+  );
 }
 
 /** P2: progress photos while the work runs; the client sees them on their job. */

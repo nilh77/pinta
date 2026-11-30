@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BadgeCheck, CalendarClock, CircleAlert, CircleCheck, Clock, Loader2, MessageCircleQuestion } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CalendarClock, CircleAlert, CircleCheck, Clock, Loader2, MessageCircleQuestion, Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { toast } from "@/lib/toast";
@@ -170,6 +170,7 @@ function StatusSection({ job, payments }: { job: ClientJobDetail; payments: Paym
               </span>
             </p>
           )}
+          {job.painter && <PainterRating rating={job.painter.rating} name={job.painter.firstName} />}
           {job.status === "in_progress" && <Photos photos={job.progressPhotos} label={t("progressPhotos")} photoLabel="progressPhoto" />}
           {job.quote && <p className="mt-3 text-sm">{t("balanceDue", { amount: formatCents(locale, job.quote.balanceCents) })}</p>}
         </Notice>
@@ -189,6 +190,14 @@ function StatusSection({ job, payments }: { job: ClientJobDetail; payments: Paym
       return (
         <Notice icon={<CircleCheck aria-hidden="true" />} title={t("closed.title")} body={t("closed.body")}>
           <Photos photos={job.resultPhotos} label={t("resultPhotos")} photoLabel="resultPhoto" />
+          {job.reviewUrl && (
+            <Button asChild size="lg" className="mt-4">
+              <a href={job.reviewUrl}>
+                <Star aria-hidden="true" />
+                {t("rate", { name: job.painter?.firstName ?? "" })}
+              </a>
+            </Button>
+          )}
         </Notice>
       );
     case "expired":
@@ -200,6 +209,33 @@ function StatusSection({ job, payments }: { job: ClientJobDetail; payments: Paym
     default:
       return null;
   }
+}
+
+type PainterRatingDto = NonNullable<ClientJobDetail["painter"]>["rating"];
+
+/** C5.9: what clients said about the painter; nothing until the first rating. */
+function PainterRating({ rating, name }: { rating: PainterRatingDto; name: string }) {
+  const t = useTranslations("myJobs.detail.rating");
+  const locale = useLocale();
+  if (rating.count === 0 || rating.average == null) return null;
+  return (
+    <div className="mt-3 flex flex-col gap-2">
+      <p className="flex items-center gap-1.5 text-sm font-semibold">
+        <Star aria-hidden="true" className="size-4 fill-accent text-accent" />
+        {t("summary", { average: Number(rating.average).toLocaleString(locale, { minimumFractionDigits: 1 }), count: rating.count })}
+      </p>
+      {rating.comments.length > 0 && (
+        <ul aria-label={t("comments", { name })} className="flex flex-col gap-2">
+          {rating.comments.map((c) => (
+            <li key={`${c.clientFirstName}-${c.submittedAt}`} className="rounded-xl bg-primary-soft/50 px-3 py-2 text-sm">
+              <p>“{c.comment}”</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("by", { name: c.clientFirstName, rating: c.rating })}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 /** The painter's photos (progress while it runs, C5.5 results when finished), each opening full size. */

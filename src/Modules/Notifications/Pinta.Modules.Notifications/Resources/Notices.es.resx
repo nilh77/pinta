@@ -37,4 +37,6 @@
   <data name="AccountDeletionRequested" xml:space="preserve"><value>{name} pidió borrar su cuenta</value></data>
   <data name="ReviewsOverdue" xml:space="preserve"><value>{count} solicitudes con la revisión vencida</value></data>
   <data name="PainterDocumentsExpiring" xml:space="preserve"><value>{count} documentos de pintor caducan pronto</value></data>
+  <data name="ReviewRequested" xml:space="preserve"><value>¿Qué tal el trabajo {code}? Valora a {name}</value></data>
+  <data name="ReviewReceived" xml:space="preserve"><value>{name} valoró {code}</value></data>
 </root>

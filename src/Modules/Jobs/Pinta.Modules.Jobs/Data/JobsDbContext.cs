@@ -19,6 +19,8 @@ public sealed class JobsDbContext(DbContextOptions<JobsDbContext> options) : DbC
 
     public DbSet<JobActivity> Activity => Set<JobActivity>();
 
+    public DbSet<Review> Reviews => Set<Review>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -29,6 +31,17 @@ public sealed class JobsDbContext(DbContextOptions<JobsDbContext> options) : DbC
             activity.Property(a => a.JobId).ValueGeneratedNever();
             activity.HasIndex(a => a.LastActivityAt);
             activity.HasOne<Job>().WithOne().HasForeignKey<JobActivity>(a => a.JobId);
+        });
+        modelBuilder.Entity<Review>(review =>
+        {
+            review.ToTable("reviews");
+            review.Property(r => r.Id).ValueGeneratedNever();
+            review.Property(r => r.Token).HasMaxLength(64);
+            review.Property(r => r.Comment).HasMaxLength(Review.MaxComment);
+            review.HasIndex(r => r.JobId).IsUnique();
+            review.HasIndex(r => r.Token).IsUnique();
+            review.HasIndex(r => r.PainterId);
+            review.HasOne<Job>().WithMany().HasForeignKey(r => r.JobId);
         });
         modelBuilder.Entity<JobIncident>(incident =>
         {
