@@ -6,6 +6,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Documentos del pintor en regla
+
+#### Añadido
+
+- Tres tipos nuevos de documento del pintor (A4.3): **identificación** (Cartão de Cidadão o pasaporte), **certidão de não dívida de Finanças** y **certidão de não dívida de Segurança Social**. Las alertas semanales de caducidad ya los incluyen.
+- En la ficha del pintor, la lista **«Para estar en regla»**: NIF, IBAN, identificación, seguro, alta de actividad y las dos certidões, cada uno «Al día», «Caduca pronto» (30 días o menos), «Caducado» o «Falta», con el resumen «N de 7 al día». Es informativa: no bloquea la activación ni las ofertas.
+- Migración `WidenPainterDocumentKind`: la columna `painters.documents.kind` pasa a 40 caracteres para el tipo más largo.
+
 ### Protocolo de trabajo y entrega
 
 - Al aceptar una oferta se genera un PDF de Pinta con el trabajo acordado, las firmas iniciales y la lista de comprobación y firmas de entrega. El pintor puede subirlo una vez firmado o entregarlo en persona para que administración confirme su recepción. El documento funciona de forma independiente al cierre y al cobro.

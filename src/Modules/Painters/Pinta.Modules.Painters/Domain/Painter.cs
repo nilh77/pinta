@@ -44,6 +44,12 @@ public enum PainterDocumentKind
     Activity,
     Contract,
     Other,
+    /// <summary>Cartão de Cidadão or passport.</summary>
+    Identification,
+    /// <summary>Certidão de não dívida from Finanças.</summary>
+    TaxClearance,
+    /// <summary>Certidão de não dívida from Segurança Social.</summary>
+    SocialSecurityClearance,
 }
 
 /// <summary>An informative document with an optional expiry; it never blocks activation (A4.3).</summary>

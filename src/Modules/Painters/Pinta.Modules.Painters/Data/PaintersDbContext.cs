@@ -36,7 +36,7 @@ public sealed class PaintersDbContext(DbContextOptions<PaintersDbContext> option
         {
             document.ToTable("documents");
             document.Property(d => d.Id).ValueGeneratedNever();
-            document.Property(d => d.Kind).HasSnakeCaseConversion(20);
+            document.Property(d => d.Kind).HasSnakeCaseConversion(40);
         });
     }
 }

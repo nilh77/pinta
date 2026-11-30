@@ -2627,7 +2627,7 @@ export interface components {
             file: null | components["schemas"]["StoredFile"];
         };
         /** @enum {unknown} */
-        PainterDocumentKind: "insurance" | "activity" | "contract" | "other";
+        PainterDocumentKind: "insurance" | "activity" | "contract" | "other" | "identification" | "tax_clearance" | "social_security_clearance";
         PainterElement: {
             /** Format: uuid */
             id: string;

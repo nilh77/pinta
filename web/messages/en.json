@@ -852,7 +852,10 @@
           "insurance": "Insurance",
           "activity": "Business registration",
           "contract": "Contract",
-          "other": "Other"
+          "other": "Other",
+          "identification": "ID (citizen card or passport)",
+          "tax_clearance": "Tax clearance certificate (Finanças)",
+          "social_security_clearance": "Social security clearance certificate"
         }
       },
       "jobs": {
@@ -870,6 +873,26 @@
           "paid": "Paid"
         },
         "markLater": "Marking as paid arrives with Finance."
+      },
+      "compliance": {
+        "title": "Compliance",
+        "summary": "{ok} of {total} up to date",
+        "items": {
+          "tax_id": "NIF",
+          "iban": "IBAN",
+          "identification": "ID",
+          "insurance": "Insurance",
+          "activity": "Activity registration",
+          "tax_clearance": "Tax clearance (Finanças)",
+          "social_security_clearance": "Social security clearance"
+        },
+        "states": {
+          "ok": "Up to date",
+          "expiring": "Expires soon",
+          "expired": "Expired",
+          "missing": "Missing"
+        },
+        "note": "Informative: it does not stop you activating the painter or sending offers."
       }
     },
     "finance": {

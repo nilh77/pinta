@@ -234,7 +234,7 @@ Zona `/{locale}/admin`, rol `admin`, pensada para escritorio (usable en tablet).
 ### Pintores (no dibujado)
 
 - **Ruta**: `/{locale}/admin/pintores`. \[A4.1–A4.4\]
-- **Datos**: lista con estado (invitado, activo, inactivo), zonas, trabajos hechos, valoración media y pagos pendientes. Ficha con datos, documentos, IBAN enmascarado y su historial.
+- **Datos**: lista con estado (invitado, activo, inactivo), zonas, trabajos hechos, valoración media y pagos pendientes. Ficha con datos, documentos, IBAN enmascarado y su historial. Encima de los documentos, la lista «Para estar en regla» (A4.3): NIF, IBAN, identificación, seguro, alta de actividad, certidão de Finanças y certidão de Segurança Social, cada uno con «Al día», «Caduca pronto», «Caducado» o «Falta», y un resumen «N de 7 al día».
 - **Acciones**: invitar (nombre y email; envía el enlace de alta), reenviar la invitación, activar o desactivar, editar zonas.
 
 ### Cobertura (no dibujado)
