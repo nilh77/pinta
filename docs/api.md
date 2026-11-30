@@ -27,13 +27,20 @@ Contrato HTTP de la API de Pinta: convenciones comunes, todos los endpoints por 
 | --- | --- | --- | --- | --- |
 | GET | `/api/auth/antiforgery` | Público | Obtiene el token antiforgery | S1 |
 | POST | `/api/auth/register` | Público | Alta con email. `sendConfirmationEmail: false` en el flujo de cotización, donde el email de la solicitud lleva el enlace | C4.3 |
-| POST | `/api/auth/login` | Público | Inicio de sesión | S1 |
+| POST | `/api/auth/login` | Público | Inicio de sesión. Con la verificación en dos pasos activa, una contraseña correcta responde `401 two_factor_required` y guarda el paso pendiente (5 min) en una cookie aparte; se sigue con `login/2fa` | S1 |
+| POST | `/api/auth/login/2fa` | Público (tras `two_factor_required`) | `{ code }`: 6 dígitos de la app o un código de recuperación (se gasta). Abre la sesión y responde como `login`. Código incorrecto → `401 invalid_two_factor_code`; sin paso pendiente → `401 unauthenticated` | S1, SEC-08 |
+| POST | `/api/auth/reauthenticate` | Sesión | `{ password }` o `{ code }` (app o recuperación): confirma la identidad para las operaciones sensibles de los 10 minutos siguientes (204). Los fallos cuentan para el bloqueo; error → `422 validation_failed` | S1, SEC-08 |
+| GET | `/api/auth/2fa` | Admin (también sin 2FA) | `{ enabled, recoveryCodesLeft }` | S1, SEC-08 |
+| POST | `/api/auth/2fa/setup` | Admin sin 2FA, reautenticado | Clave nueva: `{ sharedKey, authenticatorUri, qrCodeSvg }` (la clave en grupos de 4 para escribirla a mano). Ya activa → `409 invalid_transition` | S1, SEC-08 |
+| POST | `/api/auth/2fa/enable` | Admin sin 2FA, reautenticado | `{ code }` de la app: activa la verificación y devuelve `{ recoveryCodes }` (10, solo esta vez). Código incorrecto → `422 validation_failed` en `code` | S1, SEC-08 |
+| POST | `/api/auth/2fa/recovery-codes` | Admin con 2FA, reautenticado | Sustituye los códigos de recuperación por 10 nuevos y los devuelve | S1, SEC-08 |
 | POST | `/api/auth/logout` | Sesión | Cierre de sesión | C5.8 |
 | GET | `/api/auth/providers` | Público | Si el login con Google está configurado | C4.3 |
 | GET | `/api/auth/google?returnUrl=` | Público | Inicia el login con Google (404 si no hay credenciales) | C4.3 |
 | GET | `/api/auth/google/callback` | Público | Vuelta de Google | C4.3 |
-| GET | `/api/auth/me` | Sesión | Usuario actual, rol e idioma | S1 |
+| GET | `/api/auth/me` | Sesión | Usuario actual, rol, idioma y `twoFactorEnabled` | S1 |
 | POST | `/api/auth/confirm-email` | Público | Confirma el email con token | C4.5 |
+| POST | `/api/auth/confirm-email-change` | Público | `{ userId, email, token }` del enlace enviado al email nuevo: lo pone como email de la cuenta (ya confirmado) y cierra las demás sesiones (204). Token caducado o de otro email → `422 validation_failed`; email ocupado entretanto → `409 email_taken` | C5.8, SEC-08 |
 | POST | `/api/auth/resend-confirmation` | Sesión | Reenvía el email de confirmación | C4.5 |
 | POST | `/api/auth/forgot-password` | Público | Pide enlace de recuperación | S1 |
 | POST | `/api/auth/reset-password` | Público | Fija nueva contraseña con token | S1 |
@@ -58,7 +65,7 @@ Contrato HTTP de la API de Pinta: convenciones comunes, todos los endpoints por 
 | GET | `/api/jobs/{id}/payments` | Cliente dueño | Pagos del trabajo y su estado | C5.3 |
 | GET | `/api/jobs/{id}/payments/{paymentId}/receipt` | Cliente dueño o admin | Justificante PDF simulado de un pago hecho | C5.3 |
 | GET | `/api/media/{fileId}/url` | Admin, o el cliente del trabajo solo para sus fotos y las de avance y resultado (nunca incidencias, visitas, documentos ni capturas de soporte) | URL firmada de lectura | C5.5, SEC-04 |
-| GET / PUT | `/api/me` | Cliente | Ver y editar nombre, email (cambiarlo pide confirmarlo de nuevo), teléfono, idioma, NIF y razón social por defecto y avisos | C5.8 |
+| GET / PUT | `/api/me` | Cliente | Ver y editar nombre, email, teléfono, idioma, NIF y razón social por defecto y avisos. Un email distinto exige `currentPassword` (`422` en ese campo si falta o no es correcta, o si la cuenta no tiene contraseña) y no cambia el email: queda en `newEmail` hasta que se confirma con el enlace enviado a esa dirección, y el email actual recibe un aviso. Volver a enviar el email actual descarta el cambio pendiente | C5.8, SEC-08 |
 | POST | `/api/me/password` | Cliente | Cambia la contraseña con la actual | C5.8 |
 | POST | `/api/me/delete-request` | Cliente | Pide la supresión de la cuenta; avisa a los admins por email | C5.8 |
 | POST | `/api/webhooks/stripe` | Stripe (firma) | Eventos de pago | S4 |
@@ -102,7 +109,7 @@ Exigen sesión; cada usuario ve y marca solo sus avisos (otro id responde 404). 
 
 ## Admin
 
-Todas las rutas exigen rol Admin.
+Todas las rutas exigen rol Admin con la verificación en dos pasos activa; sin ella, `403 two_factor_setup_required` (SEC-08). Las marcadas con **(reautenticación)** exigen además contraseña o código dados en los últimos 10 minutos; si no, `403 reauthentication_required`.
 
 | Método | Ruta | Uso | Historia |
 | --- | --- | --- | --- |
@@ -115,7 +122,7 @@ Todas las rutas exigen rol Admin.
 | GET / PUT | `/api/admin/settings` | Configuración global, incluidos los datos de la empresa para los justificantes (nombre, NIF y dirección) | A1.6 |
 | GET / POST / PUT | `/api/admin/coverage[/{id}]` | Zonas de cobertura | A1.7 |
 | GET | `/api/admin/catalog/export` | El catálogo de precios entero en un JSON `{ format: 1, exportedAt, paints, surfaceTypes, roomTypes, modifiers, extraItems, coverageAreas, settings }`; sin ids ni versiones, cada elemento por su `key` y la pintura sugerida por `suggestedPaintKey` | A1.9 |
-| POST | `/api/admin/catalog/import` | Recibe ese mismo JSON: crea o actualiza por `key` (cobertura por `postalPrefix`), sobrescribe la configuración y no borra nada, todo en una transacción. Responde `{ created, updated }`; un archivo inválido es `422 validation_failed` con campos como `paints[0].coats` y no guarda nada. No aplica las comprobaciones de la edición una a una (desactivar una pintura sugerida o una superficie de estancia): el archivo se trata como un catálogo completo | A1.9 |
+| POST | `/api/admin/catalog/import` | **(reautenticación)** Recibe ese mismo JSON: crea o actualiza por `key` (cobertura por `postalPrefix`), sobrescribe la configuración y no borra nada, todo en una transacción. Responde `{ created, updated }`; un archivo inválido es `422 validation_failed` con campos como `paints[0].coats` y no guarda nada. No aplica las comprobaciones de la edición una a una (desactivar una pintura sugerida o una superficie de estancia): el archivo se trata como un catálogo completo | A1.9 |
 | POST | `/api/admin/quotes/simulate` | Simulador con desglose completo | A1.8 |
 | GET | `/api/admin/reviews` | Bandeja de revisión con semáforo | A2.1 |
 | GET | `/api/admin/jobs` | Lista o tablero con filtros (`status` repetible en `snake_case`, `from`, `to`, `municipality`, `premium`) y búsqueda `q` por código, nombre o email | A3.1 |
@@ -130,10 +137,10 @@ Todas las rutas exigen rol Admin.
 | POST | `/api/admin/jobs/{id}/site-visit/complete` | Visita hecha: vuelve a revisión; el siguiente borrador tiene origen `site_visit` | A2.6 |
 | POST | `/api/admin/jobs/{id}/assignments` | Ofrece el trabajo a un pintor activo que cubre el concelho, con fecha `scheduledOn`. Con una oferta abierta responde 409 `offer_open` | A3.2 |
 | POST | `/api/admin/jobs/{id}/assignments/{assignmentId}/withdraw` | Retira la oferta abierta antes de que el pintor responda (204); si ya respondió, 409 `assignment_taken` | A3.2 |
-| POST | `/api/admin/jobs/{id}/transition` | Cambio de estado manual con motivo. `quoted` y `site_visit` usan su propia acción (422); `scheduled` exige `scheduledOn` (hoy o después) | A3.3 |
+| POST | `/api/admin/jobs/{id}/transition` | Cambio de estado manual con motivo. A `cancelled` con reembolso, **(reautenticación)**. `quoted` y `site_visit` usan su propia acción (422); `scheduled` exige `scheduledOn` (hoy o después) | A3.3 |
 | GET | `/api/admin/jobs/{id}/payments` | Pagos, reembolsos y referencias Multibanco del trabajo | A3.5 |
 | GET | `/api/admin/jobs/{id}/cancellation-preview` | Reembolso calculado | A3.4 |
-| POST | `/api/admin/jobs/{id}/cancel` | Cancela, con opción de reembolso total y motivo | A3.4 |
+| POST | `/api/admin/jobs/{id}/cancel` | Cancela, con opción de reembolso total y motivo. Con reembolso, **(reautenticación)** | A3.4 |
 | GET / POST | `/api/admin/painters` | Listar y dar de alta | A4.1 |
 | GET / PUT | `/api/admin/painters/{id}` | Ficha y edición; activar o desactivar | A4.1–A4.4 |
 | POST | `/api/admin/painters/{id}/invite` | Enviar o reenviar invitación | A4.2 |
@@ -142,12 +149,12 @@ Todas las rutas exigen rol Admin.
 | GET / POST / PUT / DELETE | `/api/admin/finance/costs[/{id}]` | Costes de operación; en un mes cerrado, 422 `period_closed` | A5.2 |
 | POST | `/api/admin/finance/closings` | `{ month }`: cierra un mes ya terminado y congela sus cifras (una vez) | A5.3 |
 | GET | `/api/admin/finance/export?month=AAAA-MM` | CSV (UTF-8) del mes: trabajos, costes y totales | A5.1 |
-| POST | `/api/admin/demo/reset` | Solo en Development y Demo (en los demás entornos, 404): restablece los datos de demo con fechas relativas a hoy (los dos admins se conservan) | — |
+| POST | `/api/admin/demo/reset` | **(reautenticación)** Solo en Development y Demo (en los demás entornos, 404): restablece los datos de demo con fechas relativas a hoy (los dos admins se conservan) | — |
 | GET | `/api/admin/deletion-requests` | Clientes que pidieron la supresión de su cuenta | C5.8 |
-| POST | `/api/admin/deletion-requests/{userId}/execute` | Anonimiza al cliente, cancela sus trabajos activos con la política y conserva la contabilidad | C5.8 |
+| POST | `/api/admin/deletion-requests/{userId}/execute` | **(reautenticación)** Anonimiza al cliente, cancela sus trabajos activos con la política y conserva la contabilidad | C5.8 |
 | GET | `/api/admin/payouts?painterId=&status=` | Pagos a pintores (solo lectura desde H6b) | A5.4 |
-| POST | `/api/admin/payouts/{id}/mark-paid` | `{ paidOn, reference }`: marca pagado con fecha (hoy o antes) y referencia de transferencia; ya pagado → 409 `invalid_transition`. Se permite aunque el mes esté cerrado (es caja) | A5.4 |
-| GET | `/hangfire` | Panel de tareas (no es API) | — |
+| POST | `/api/admin/payouts/{id}/mark-paid` | **(reautenticación)** `{ paidOn, reference }`: marca pagado con fecha (hoy o antes) y referencia de transferencia; ya pagado → 409 `invalid_transition`. Se permite aunque el mes esté cerrado (es caja) | A5.4 |
+| GET | `/hangfire` | Panel de tareas (no es API); también exige la verificación en dos pasos activa | — |
 
 ## Ejemplos
 
@@ -280,9 +287,13 @@ Toda respuesta de error es ProblemDetails con un `code` estable. El frontend tra
 | 400 | `idempotency_key_required` | Falta `Idempotency-Key` en un POST que la exige |
 | 401 | `unauthenticated` | Sin sesión o sesión caducada |
 | 401 | `invalid_credentials` | Email o contraseña incorrectos (mensaje genérico) |
+| 401 | `two_factor_required` | Contraseña correcta; falta el código de la verificación en dos pasos (`POST /api/auth/login/2fa`) |
+| 401 | `invalid_two_factor_code` | Código de la app o de recuperación incorrecto, o cuenta bloqueada (mensaje genérico) |
 | 403 | `forbidden` | Rol sin permiso o recurso de otro usuario |
 | 403 | `email_not_confirmed` | Acción que exige email confirmado |
 | 403 | `antiforgery_failed` | Falta o no coincide `X-XSRF-TOKEN` |
+| 403 | `two_factor_setup_required` | Admin sin la verificación en dos pasos activa: solo puede configurarla |
+| 403 | `reauthentication_required` | Operación sensible sin contraseña ni código en los últimos 10 minutos (`POST /api/auth/reauthenticate`) |
 | 404 | `not_found` | Recurso inexistente o no visible para el usuario |
 | 409 | `invalid_transition` | Acción no permitida en el estado actual del trabajo |
 | 409 | `concurrency_conflict` | Otro usuario modificó el recurso (versión distinta) |
