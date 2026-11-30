@@ -6,6 +6,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Un solo entorno en Railway
+
+#### Cambiado
+
+- El entorno de Railway de la Demo pasa a ser producción, con `Postgres` y `minio` nuevos y vacíos; la Demo pública se retira hasta que haya ingresos para un staging (`docs/deploy-production.md`, `docs/deploy-railway.md`).
+
 ### Textos legales
 
 #### Añadido

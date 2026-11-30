@@ -1,6 +1,8 @@
 # Pinta — Entorno Demo en Railway
 
-El entorno **Demo** es la demo de `docs/plan.md` accesible en internet: la misma app que en local, con datos de demo, Stripe en modo test y los emails en un buzón de pruebas. No es producción: nada se cobra ni se entrega a nadie de verdad. Con la salida a producción vive en `demo.olapinta.pt`; producción, en `olapinta.pt`, tiene su propia guía: `docs/deploy-production.md`.
+> **Retirado el 2026-11-30.** Para no pagar dos entornos, este entorno de Railway pasa a ser producción, con base y almacenamiento nuevos (`docs/deploy-production.md`). Esta guía queda como referencia de cómo están montados los servicios y para crear un entorno de staging cuando haya ingresos.
+
+El entorno **Demo** era la demo de `docs/plan.md` accesible en internet: la misma app que en local, con datos de demo, Stripe en modo test y los emails en un buzón de pruebas. No era producción: nada se cobraba ni se entregaba a nadie de verdad.
 
 ## Servicios
 
