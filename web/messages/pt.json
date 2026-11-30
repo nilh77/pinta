@@ -871,7 +871,10 @@
           "insurance": "Seguro",
           "activity": "Início de atividade",
           "contract": "Contrato",
-          "other": "Outro"
+          "other": "Outro",
+          "identification": "Identificação (CC ou passaporte)",
+          "tax_clearance": "Certidão de não dívida (Finanças)",
+          "social_security_clearance": "Certidão de não dívida (Segurança Social)"
         }
       },
       "jobs": {
@@ -889,6 +892,26 @@
           "paid": "Pago"
         },
         "markLater": "Marcar como pago chega com Finanças."
+      },
+      "compliance": {
+        "title": "Para estar em regra",
+        "summary": "{ok} de {total} em dia",
+        "items": {
+          "tax_id": "NIF",
+          "iban": "IBAN",
+          "identification": "Identificação",
+          "insurance": "Seguro",
+          "activity": "Início de atividade",
+          "tax_clearance": "Certidão de Finanças",
+          "social_security_clearance": "Certidão de Segurança Social"
+        },
+        "states": {
+          "ok": "Em dia",
+          "expiring": "Expira em breve",
+          "expired": "Expirado",
+          "missing": "Falta"
+        },
+        "note": "Informativo: não impede ativar o pintor nem enviar-lhe ofertas."
       }
     },
     "finance": {

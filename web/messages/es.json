@@ -871,7 +871,10 @@
           "insurance": "Seguro",
           "activity": "Alta de actividad",
           "contract": "Contrato",
-          "other": "Otro"
+          "other": "Otro",
+          "identification": "Identificación (CC o pasaporte)",
+          "tax_clearance": "Certidão de não dívida (Finanças)",
+          "social_security_clearance": "Certidão de não dívida (Segurança Social)"
         }
       },
       "jobs": {
@@ -889,6 +892,26 @@
           "paid": "Pagado"
         },
         "markLater": "Marcar como pagado llega con Finanzas."
+      },
+      "compliance": {
+        "title": "Para estar en regla",
+        "summary": "{ok} de {total} al día",
+        "items": {
+          "tax_id": "NIF",
+          "iban": "IBAN",
+          "identification": "Identificación",
+          "insurance": "Seguro",
+          "activity": "Alta de actividad",
+          "tax_clearance": "Certidão de Finanças",
+          "social_security_clearance": "Certidão de Segurança Social"
+        },
+        "states": {
+          "ok": "Al día",
+          "expiring": "Caduca pronto",
+          "expired": "Caducado",
+          "missing": "Falta"
+        },
+        "note": "Informativo: no impide activar al pintor ni enviarle ofertas."
       }
     },
     "finance": {

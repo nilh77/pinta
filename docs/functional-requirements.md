@@ -199,7 +199,10 @@ La numeración de C3–C4 se ha revisado respecto a la Fase 3, porque la estimac
 
 **A4.2 · Invitación y activación.** Cuando el pintor abre la invitación (válida 72 h) y fija su contraseña, entonces su cuenta queda activa con rol Pintor. El admin puede reenviar la invitación y desactivar o reactivar pintores; uno desactivado no recibe asignaciones ni puede entrar.
 
-**A4.3 · Documentos.** Cuando sube un documento (seguro, actividad, contrato) con fecha de caducidad, entonces queda en la ficha; son informativos y no bloquean la activación.
+**A4.3 · Documentos.** Cuando sube un documento (identificación, seguro, actividad, certidão de não dívida de Finanças, certidão de não dívida de Segurança Social, contrato u otro) con fecha de caducidad, entonces queda en la ficha; son informativos y no bloquean la activación.
+
+- La ficha muestra «Para estar en regla» (decisión de 2026-11-30): NIF, IBAN, identificación (Cartão de Cidadão o pasaporte), seguro, alta de actividad y las dos certidões. Cada uno aparece como «Al día», «Caduca pronto» (30 días o menos), «Caducado» o «Falta». Es informativa: no bloquea la activación ni las ofertas.
+- Un documento sin fecha de caducidad cuenta como al día.
 
 **A4.4 · Ficha del pintor.** Entonces ve sus trabajos, su valoración interna (1 a 5, solo admin) y sus pagos pendientes y pagados.
 

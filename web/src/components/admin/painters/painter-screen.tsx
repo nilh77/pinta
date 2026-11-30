@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, FileText, Loader2, Mail, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, CircleAlert, CircleCheck, CircleDashed, Clock, FileText, Loader2, Mail, Trash2, Upload } from "lucide-react";
+import { compliance, type ComplianceState } from "@/lib/painter/compliance";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "@/lib/toast";
@@ -75,6 +76,7 @@ export function PainterScreen({ id }: { id: string }) {
           <EditForm key={data.version} painter={data} />
         </section>
         <div className="flex flex-col gap-5">
+          <Compliance painter={data} />
           <Documents painter={data} />
           <Jobs painter={data} />
           <Payouts painterId={data.id} />
@@ -160,7 +162,47 @@ function StatusActions({ painter }: { painter: PainterDetail }) {
   );
 }
 
-/** A4.3: insurance, activity and contract with expiry; expired ones stand out. */
+const STATE_STYLE: Record<ComplianceState, { icon: typeof CircleCheck; className: string }> = {
+  ok: { icon: CircleCheck, className: "text-primary" },
+  expiring: { icon: Clock, className: "text-accent-ink" },
+  expired: { icon: CircleAlert, className: "text-destructive" },
+  missing: { icon: CircleDashed, className: "text-muted-foreground" },
+};
+
+/** A4.3: «Para estar en regla», informative; it never blocks activation or offers. */
+function Compliance({ painter }: { painter: PainterDetail }) {
+  const t = useTranslations("admin.painters.compliance");
+  const [today] = useState(() => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Lisbon" }));
+  const items = compliance(painter, today);
+  const ok = items.filter((i) => i.state === "ok").length;
+  return (
+    <section aria-labelledby="compliance-title" className="rounded-[20px] border border-border bg-card p-4">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="compliance-title" className="font-bold">
+          {t("title")}
+        </h2>
+        <span className="text-sm font-semibold text-muted-foreground tabular-nums">{t("summary", { ok, total: items.length })}</span>
+      </div>
+      <ul className="flex flex-col gap-1.5">
+        {items.map(({ item, state }) => {
+          const { icon: Icon, className } = STATE_STYLE[state];
+          return (
+            <li key={item} className="flex items-center justify-between gap-2 text-sm">
+              <span>{t(`items.${item}`)}</span>
+              <span className={`inline-flex shrink-0 items-center gap-1.5 font-semibold ${className}`}>
+                <Icon aria-hidden="true" className="size-4" />
+                {t(`states.${state}`)}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 text-xs text-muted-foreground">{t("note")}</p>
+    </section>
+  );
+}
+
+/** A4.3: identification, insurance, activity, certidões and contract with expiry; expired ones stand out. */
 function Documents({ painter }: { painter: PainterDetail }) {
   const t = useTranslations("admin.painters.documents");
   const locale = useLocale();

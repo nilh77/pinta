@@ -9250,7 +9250,10 @@
           "insurance",
           "activity",
           "contract",
-          "other"
+          "other",
+          "identification",
+          "tax_clearance",
+          "social_security_clearance"
         ]
       },
       "PainterElement": {
