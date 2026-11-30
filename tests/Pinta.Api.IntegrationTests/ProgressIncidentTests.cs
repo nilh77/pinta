@@ -63,5 +63,9 @@ public class ProgressIncidentTests(PintaApiFactory factory)
         Assert.DoesNotContain(photo.ToString(), client);
         var painter = await (await s.Painter.GetAsync($"/api/painter/jobs/{s.Job.JobId}")).ReadJsonAsync();
         Assert.Single(painter.GetProperty("incidents").EnumerateArray());
+
+        // SEC-04: even knowing the id, the client cannot read it through the generic read URL; the admins can.
+        Assert.Equal(HttpStatusCode.NotFound, (await s.Job.Client.GetAsync($"/api/media/{photo}/url")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await s.Admin.GetAsync($"/api/media/{photo}/url")).StatusCode);
     }
 }

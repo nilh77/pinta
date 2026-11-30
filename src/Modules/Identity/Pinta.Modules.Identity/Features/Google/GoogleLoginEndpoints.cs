@@ -59,7 +59,13 @@ internal static class GoogleLoginEndpoints
             return TypedResults.Redirect($"{webUrl}{target}{(target.Contains('?') ? '&' : '?')}login=failed");
         }
 
-        var user = await users.FindByLoginAsync(info.LoginProvider, info.ProviderKey) ?? await users.FindByEmailAsync(email);
+        var linked = await users.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
+        var user = linked ?? await users.FindByEmailAsync(email);
+        if (linked is null && user is not null && !await GoogleAccountLink.PrepareAsync(users, user))
+        {
+            return TypedResults.Redirect($"{webUrl}{target}{(target.Contains('?') ? '&' : '?')}login=failed");
+        }
+
         if (user is null)
         {
             var now = clock.GetUtcNow();
@@ -105,4 +111,36 @@ internal static class GoogleLoginEndpoints
         "en" => Locale.En,
         _ => Locale.Pt,
     };
+}
+
+/// <summary>Linking a Google identity to an existing account (SEC-02).</summary>
+public static class GoogleAccountLink
+{
+    /// <summary>
+    /// SEC-02: whether a Google sign-in may be linked to the existing account with the same email, and what has to be
+    /// dropped first. Admin accounts are never linked: the partners sign in with their password. An account whose email
+    /// was never confirmed may have been registered by someone else with this address; Google has just proved who owns
+    /// it, so that account's password and sessions are dropped before linking.
+    /// </summary>
+    public static async Task<bool> PrepareAsync(UserManager<User> users, User user)
+    {
+        if (await users.IsInRoleAsync(user, RoleNames.Admin))
+        {
+            return false;
+        }
+
+        if (!user.EmailConfirmed)
+        {
+            if (await users.HasPasswordAsync(user))
+            {
+                await users.RemovePasswordAsync(user);
+            }
+
+            user.EmailConfirmed = true;
+            await users.UpdateAsync(user);
+            await users.UpdateSecurityStampAsync(user);
+        }
+
+        return true;
+    }
 }

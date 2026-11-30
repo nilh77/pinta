@@ -175,6 +175,7 @@ erDiagram
     text contexto
     text tipo
     text clave_storage
+    text sha256
     bool confirmado
   }
   PINTOR {
@@ -324,6 +325,10 @@ Esquema `support` (módulo Support, T1.1–A6.1):
 
 - `support.tickets`: `id`, `user_id` (referencia a Identity, sin FK), `role` (`client` o `painter` al enviarlo), `status` (`open`, `closed`), `page` (≤500), `user_agent` (≤500), `screenshot_file_id` (Media, sin FK), `created_at`, `updated_at`, `closed_at`. Índices por `status, created_at` y por `user_id, created_at` (límite diario).
 - `support.ticket_messages`: `id`, `ticket_id` (FK), `author_id`, `from_staff` (bool), `text` (≤2000), `created_at`. El primer mensaje es la descripción del usuario.
+
+## Archivos confirmados
+
+Al confirmar una subida propia (fotos del pintor, documentos, protocolo, capturas de soporte), el servidor copia el archivo a `sealed/…`, una clave que ninguna URL de subida cubre, borra el original y guarda su SHA-256 en `media.files.sha256` (SEC-03). Así nadie puede sustituir el contenido con la URL de subida mientras siga vigente, y el hash permite comprobar después que es el mismo. Un archivo del protocolo solo cuenta para una de sus dos firmas.
 
 ## Valoraciones
 

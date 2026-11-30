@@ -79,7 +79,11 @@ internal sealed class MediaService(MediaDbContext db, ObjectStorage storage, Tim
                     continue;
                 }
 
-                file.SizeBytes = stored.SizeBytes;
+                // SEC-03: from now on the file lives where no signed upload can overwrite it, with its hash on record.
+                var (sealedKey, sha256, size) = await storage.SealAsync(file.StorageKey, file.ContentType, cancellationToken);
+                file.StorageKey = sealedKey;
+                file.Sha256 = sha256;
+                file.SizeBytes = size;
                 file.Confirmed = true;
                 file.ConfirmedAt = clock.GetUtcNow();
             }

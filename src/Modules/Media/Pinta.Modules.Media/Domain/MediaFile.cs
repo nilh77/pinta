@@ -32,7 +32,10 @@ public sealed class MediaFile
 
     public long SizeBytes { get; set; }
 
-    public required string StorageKey { get; init; }
+    public required string StorageKey { get; set; }
+
+    /// <summary>SEC-03: SHA-256 of the content when it was confirmed (owned uploads); null for older or anonymous files.</summary>
+    public string? Sha256 { get; set; }
 
     public bool Confirmed { get; set; }
 

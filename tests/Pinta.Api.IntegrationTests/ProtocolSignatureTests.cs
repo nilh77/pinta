@@ -91,6 +91,41 @@ public class ProtocolSignatureTests(PintaApiFactory factory)
     }
 
     [Fact]
+    public async Task SEC_03_a_confirmed_signature_cannot_be_replaced_nor_reused_for_the_other_stage()
+    {
+        var setup = await TestAssignments.ScheduledAsync(factory);
+        var id = setup.Job.JobId;
+        var protocol = $"/api/painter/jobs/{id}/protocol";
+        var original = Enumerable.Repeat((byte)7, 2048).ToArray();
+        var uploadResponse = await setup.Painter.PostAsJsonAsync($"{protocol}/upload-url?stage=start",
+            new { contentType = "image/jpeg", sizeBytes = original.Length }, ApiClient.Json);
+        var upload = await uploadResponse.ReadJsonAsync();
+        (await MediaTests.UploadToStorageAsync(upload, original, "image/jpeg")).EnsureSuccessStatusCode();
+        var fileId = upload.GetProperty("fileId").GetGuid();
+        Assert.Equal(HttpStatusCode.OK,
+            (await setup.Painter.PostAsJsonAsync($"{protocol}/submit?stage=start", new { fileIds = new[] { fileId } }, ApiClient.Json)).StatusCode);
+
+        // The signed upload is still valid for a few minutes, but the confirmed file no longer lives at its key.
+        (await MediaTests.UploadToStorageAsync(upload, Enumerable.Repeat((byte)9, 2048).ToArray(), "image/jpeg")).EnsureSuccessStatusCode();
+        var receipt = await (await setup.Admin.GetAsync($"/api/admin/jobs/{id}/protocol")).ReadJsonAsync();
+        var url = Assert.Single(receipt.GetProperty("start").GetProperty("files").EnumerateArray()).GetProperty("url").GetString()!;
+        using var http = new HttpClient();
+        Assert.Equal(original, await http.GetByteArrayAsync(url));
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var file = await scope.ServiceProvider.GetRequiredService<Pinta.Modules.Media.Data.MediaDbContext>().Files.AsNoTracking().SingleAsync(f => f.Id == fileId);
+            Assert.StartsWith("sealed/", file.StorageKey);
+            Assert.Equal(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(original)), file.Sha256);
+        }
+
+        // The same file never counts as the delivery signature too.
+        (await setup.Painter.PostAsJsonAsync($"/api/painter/jobs/{id}/start", new { }, ApiClient.Json)).EnsureSuccessStatusCode();
+        var reused = await setup.Painter.PostAsJsonAsync($"{protocol}/submit?stage=delivery", new { fileIds = new[] { fileId } }, ApiClient.Json);
+        var problem = await ProblemAssert.HasCodeAsync(reused, HttpStatusCode.UnprocessableEntity, "validation_failed");
+        Assert.True(problem.GetProperty("errors").TryGetProperty("fileIds", out _));
+    }
+
+    [Fact]
     public async Task P2_3_starting_and_finishing_without_signatures_warns_but_never_blocks()
     {
         var setup = await TestAssignments.ScheduledAsync(factory);

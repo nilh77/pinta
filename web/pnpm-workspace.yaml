@@ -3,3 +3,9 @@ allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
   unrs-resolver: false
+
+# SEC-10: development-only transitive tools (through shadcn) with published fixes inside their major version.
+overrides:
+  body-parser: ">=2.4.0 <3"
+  hono: ">=4.13.16 <5"
+  "@hono/node-server": ">=2.1.6 <3"

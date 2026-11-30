@@ -32,7 +32,8 @@ export function useReportProblem() {
       }
       return orThrow(
         await api.POST("/api/support/tickets", {
-          body: { message: message.trim(), page: window.location.href.slice(0, 500), userAgent: navigator.userAgent.slice(0, 500), screenshotFileId },
+          // SEC-07: the path only; a query string may carry tokens.
+          body: { message: message.trim(), page: `${window.location.origin}${window.location.pathname}`.slice(0, 500), userAgent: navigator.userAgent.slice(0, 500), screenshotFileId },
         }),
       );
     },

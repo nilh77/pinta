@@ -57,7 +57,7 @@ Contrato HTTP de la API de Pinta: convenciones comunes, todos los endpoints por 
 | POST | `/api/jobs/{id}/payments` | Cliente dueño | Crea (o reutiliza si sigue abierto) el pago `deposit`, `balance` o `site_visit`; el importe lo calcula el servidor. Devuelve `clientSecret`, la clave publicable y los métodos permitidos por importe | C5.3 |
 | GET | `/api/jobs/{id}/payments` | Cliente dueño | Pagos del trabajo y su estado | C5.3 |
 | GET | `/api/jobs/{id}/payments/{paymentId}/receipt` | Cliente dueño o admin | Justificante PDF simulado de un pago hecho | C5.3 |
-| GET | `/api/media/{fileId}/url` | Con acceso al trabajo | URL firmada de lectura | C5.5 |
+| GET | `/api/media/{fileId}/url` | Admin, o el cliente del trabajo solo para sus fotos y las de avance y resultado (nunca incidencias, visitas, documentos ni capturas de soporte) | URL firmada de lectura | C5.5, SEC-04 |
 | GET / PUT | `/api/me` | Cliente | Ver y editar nombre, email (cambiarlo pide confirmarlo de nuevo), teléfono, idioma, NIF y razón social por defecto y avisos | C5.8 |
 | POST | `/api/me/password` | Cliente | Cambia la contraseña con la actual | C5.8 |
 | POST | `/api/me/delete-request` | Cliente | Pide la supresión de la cuenta; avisa a los admins por email | C5.8 |
