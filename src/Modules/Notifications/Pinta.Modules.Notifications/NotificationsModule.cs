@@ -23,7 +23,16 @@ public static class NotificationsModule
             .ValidateOnStart();
         builder.Services.AddScoped<EmailRenderer>();
         builder.Services.AddScoped<IEmailQueue, HangfireEmailQueue>();
-        if (MailtrapApiOptions.IsSelected(builder.Configuration))
+        if (ResendApiOptions.IsSelected(builder.Configuration))
+        {
+            builder.Services.AddOptions<ResendApiOptions>()
+                .Bind(builder.Configuration.GetSection("Email:ResendApi"))
+                .Validate(o => !string.IsNullOrEmpty(o.ApiKey), "Email:ResendApi:ApiKey is required.")
+                .ValidateOnStart();
+            builder.Services.AddHttpClient<IMailTransport, ResendApiEmailSender>((services, http) =>
+                http.Timeout = services.GetRequiredService<IOptions<ResendApiOptions>>().Value.Timeout);
+        }
+        else if (MailtrapApiOptions.IsSelected(builder.Configuration))
         {
             builder.Services.AddOptions<MailtrapApiOptions>()
                 .Bind(builder.Configuration.GetSection("Email:MailtrapApi"))
