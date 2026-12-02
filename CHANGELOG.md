@@ -6,6 +6,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Despliegue de producción
+
+#### Corregido
+
+- La API ya no registra cada consulta SQL de Npgsql: al arrancar sobre una base vacía superaba el límite de 500 logs/s de Railway y se perdían mensajes.
+- `docs/deploy-production.md`: variables de `minio` necesarias (`PORT`, `RAILWAY_RUN_UID`, región) y las de `Bootstrap__Admins` como dos variables (nombre y email).
+
 ### Un solo entorno en Railway
 
 #### Cambiado
