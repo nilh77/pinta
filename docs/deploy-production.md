@@ -29,7 +29,7 @@ El mismo entorno de Railway que servía la Demo (`docs/deploy-railway.md`), con 
 | Servicio | Cambio |
 | --- | --- |
 | `Postgres` | **Nuevo y vacío**: se crea uno nuevo con la plantilla de Railway y se borra el de la Demo cuando producción funcione. Copias de seguridad: abajo |
-| `minio` | **Nuevo**, con volumen nuevo y credenciales nuevas (`MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`); el de la Demo se borra después |
+| `minio` | **Nuevo** (`minio-prod`), con los ajustes y variables de `docs/deploy-railway.md`: raíz `/deploy/minio`, región `europe-west4`, volumen nuevo en `/data`, dominio público al puerto 9000 y `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD` (nuevas), `MINIO_BROWSER=off`, `PORT=9000` (sin ella falla el healthcheck) y `RAILWAY_RUN_UID=0` (sin ella no puede escribir en el volumen). El de la Demo se borra después |
 | `api` | Se conserva; variables de abajo; rama `main` |
 | `web` | Se conserva, con `olapinta.pt` y `www.olapinta.pt`; `API_URL` sin cambios |
 
@@ -47,7 +47,7 @@ Los valores secretos los pega un socio en Railway; nunca van al repositorio ni a
 | `ConnectionStrings__minio` | La de `minio` de este entorno |
 | `Storage__PublicEndpoint` | `https://${{minio.RAILWAY_PUBLIC_DOMAIN}}` |
 | `Web__BaseUrl` | `https://olapinta.pt` |
-| `Bootstrap__Admins__0__Name` / `__Email` | Nombre y email del primer socio |
+| `Bootstrap__Admins__0__Name` y `Bootstrap__Admins__0__Email` | Nombre y email del primer socio: **dos variables**; sin la de email la cuenta no se crea y «¿Olvidaste tu contraseña?» no envía nada |
 | `Bootstrap__Admins__1__Name` / `__Email` | Nombre y email del segundo socio |
 | `Email__Provider` | `ResendApi` |
 | `Email__ResendApi__ApiKey` | API key de Resend con permiso de envío |
