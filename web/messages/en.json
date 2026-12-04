@@ -1550,7 +1550,10 @@
         "daysLeft": "{days, plural, =0 {last day} one {# day left} other {# days left}}",
         "acceptAndPay": "Accept and pay the deposit",
         "policy": "You can cancel until work starts: we refund the whole deposit 7 or more days before the scheduled date, and half after that.",
-        "seeMultibanco": "See the Multibanco reference"
+        "seeMultibanco": "See the Multibanco reference",
+        "payToday": "Today you only pay the deposit",
+        "payTodayRest": "The rest ({amount}) is paid when the painter finishes the job.",
+        "acceptAndPayAmount": "Accept and pay the deposit · {amount}"
       },
       "quote": {
         "work": "Painting {count, plural, one {# element} other {# elements}} · {area}",

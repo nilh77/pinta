@@ -16,7 +16,7 @@ import { DecimalInput } from "./decimal-input";
 
 const SAVE_DELAY_MS = 700;
 const selectClass =
-  "h-10 w-full min-w-0 rounded-lg border-[1.5px] border-input bg-card px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:bg-background";
+  "h-10 w-full min-w-0 rounded-lg border-[1.5px] border-input bg-card px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive disabled:bg-background";
 
 /**
  * The review draft (A2.3–A2.7): every change is saved as the draft and repriced on the server a moment later, so the
@@ -65,7 +65,9 @@ export function DraftEditor({ jobId, quote, readOnly }: { jobId: string; quote: 
     room: Object.fromEntries((catalog.data?.roomTypes ?? []).map((r) => [r.id, r.name])),
     surface: Object.fromEntries((catalog.data?.surfaceTypes ?? []).map((s) => [s.id, s.name])),
   };
-  const errorEntries = Object.entries(errors);
+  // Errors with a field of their own show under it (Adjustments); the rest go to the notice, message only.
+  const fieldErrors = { adjustmentReason: errors.adjustmentReason?.join(" "), manualSubtotal: errors.manualSubtotalCents?.join(" ") };
+  const errorEntries = Object.entries(errors).filter(([path]) => !ADJUSTMENT_FIELDS.includes(path));
 
   return (
     <div className="@container">
@@ -104,10 +106,7 @@ export function DraftEditor({ jobId, quote, readOnly }: { jobId: string; quote: 
           {errorEntries.length > 0 && (
             <ul role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
               {errorEntries.map(([path, messages]) => (
-                <li key={path}>
-                  {path && <span className="font-semibold">{path}: </span>}
-                  {messages.join(" ")}
-                </li>
+                <li key={path}>{messages.join(" ")}</li>
               ))}
             </ul>
           )}
@@ -156,7 +155,7 @@ export function DraftEditor({ jobId, quote, readOnly }: { jobId: string; quote: 
           )}
 
           <Extras request={request} onChange={change} readOnly={readOnly} />
-          <Adjustments request={request} onChange={change} />
+          <Adjustments request={request} onChange={change} errors={fieldErrors} />
         </fieldset>
 
         <div className="@4xl:sticky @4xl:top-4 @4xl:self-start">
@@ -487,8 +486,18 @@ function PriceToSet({ painterPayCents, readOnly, onSet }: { painterPayCents: num
   );
 }
 
-/** A2.5 Premium by hand and A2.7 manual subtotal with its reason. */
-function Adjustments({ request, onChange }: { request: DraftQuoteRequest; onChange: (next: DraftQuoteRequest) => void }) {
+const ADJUSTMENT_FIELDS = ["adjustmentReason", "manualSubtotalCents"];
+
+/** A2.5 Premium by hand and A2.7 manual subtotal with its reason; their server errors show under each field. */
+function Adjustments({
+  request,
+  onChange,
+  errors,
+}: {
+  request: DraftQuoteRequest;
+  onChange: (next: DraftQuoteRequest) => void;
+  errors: { adjustmentReason?: string; manualSubtotal?: string };
+}) {
   const t = useTranslations("admin.job.draft");
   const id = useId();
   const [manualText, setManualText] = useState(request.manualSubtotalCents != null ? (request.manualSubtotalCents / 100).toFixed(2).replace(".", ",") : "");
@@ -533,13 +542,19 @@ function Adjustments({ request, onChange }: { request: DraftQuoteRequest; onChan
               className={selectClass}
               inputMode="decimal"
               value={manualText.trim()}
-              aria-invalid={manualText.trim() !== "" && parseEurosToCents(manualText) === null ? true : undefined}
+              aria-invalid={(manualText.trim() !== "" && parseEurosToCents(manualText) === null) || errors.manualSubtotal ? true : undefined}
+              aria-describedby={errors.manualSubtotal ? `${id}-subtotal-error` : undefined}
               onChange={(e) => {
                 setManualText(e.target.value);
                 const cents = parseEurosToCents(e.target.value);
                 if (cents !== null) onChange({ ...request, manualSubtotalCents: cents });
               }}
             />
+            {errors.manualSubtotal && (
+              <span id={`${id}-subtotal-error`} className="font-medium text-destructive">
+                {errors.manualSubtotal}
+              </span>
+            )}
           </label>
           <label className="flex flex-col gap-1 text-xs font-semibold">
             {t("adjustmentReason")}
@@ -547,8 +562,15 @@ function Adjustments({ request, onChange }: { request: DraftQuoteRequest; onChan
               className={selectClass}
               maxLength={500}
               value={request.adjustmentReason ?? ""}
+              aria-invalid={errors.adjustmentReason ? true : undefined}
+              aria-describedby={errors.adjustmentReason ? `${id}-reason-error` : undefined}
               onChange={(e) => onChange({ ...request, adjustmentReason: e.target.value })}
             />
+            {errors.adjustmentReason && (
+              <span id={`${id}-reason-error`} className="font-medium text-destructive">
+                {errors.adjustmentReason}
+              </span>
+            )}
           </label>
         </div>
       )}

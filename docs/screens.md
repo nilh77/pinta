@@ -148,7 +148,7 @@ Requiere sesión con rol `client`. Sin sesión, redirige a `/{locale}/entrar?nex
 - **Datos**: `GET /api/jobs/{id}`. Cabecera con estado y línea de progreso (Revisión → Precio → Señal → Agenda → Ejecución → Terminado). Según el estado:
   - `in_review`: rango estimado y plazo de revisión.
   - `site_visit`: fecha propuesta, precio de la visita (0 € por defecto) y nombre del pintor.
-  - `quoted`: precio cerrado frente a estimación; desglose para el cliente como en el board Trabajo y el documento 6.3: una línea «Pintura de N elementos · m²» y una por partida extra, con IVA incluido, más total, señal y resto (nunca material desglosado, tarifas, pago al pintor ni margen); validez con cuenta atrás y notas del revisor.
+  - `quoted`: precio cerrado frente a estimación; desglose para el cliente como en el board Trabajo y el documento 6.3: una línea «Pintura de N elementos · m²» y una por partida extra, con IVA incluido, más total, señal y resto (nunca material desglosado, tarifas, pago al pintor ni margen); validez con cuenta atrás y notas del revisor. Justo encima del botón de pago, un bloque destacado deja claro que ahora solo se paga la señal: «Hoje paga só o sinal» con su importe en grande y debajo «O resto (X €) paga-se quando o pintor terminar»; el botón también lleva el importe («Aceitar e pagar o sinal · 1,85 €»). Así nadie confunde el total con lo que paga hoy (decisión de 2026-12-04).
   - `deposit_paid` y `scheduled`: fecha, pintor asignado (nombre, foto y teléfono si el ajuste lo permite) y saldo pendiente.
   - `in_progress`: fotos de avance del pintor (no las incidencias, que son internas).
   - `finished`: fotos del resultado y pago del saldo.
@@ -243,7 +243,7 @@ Zona `/{locale}/admin`, rol `admin`, pensada para escritorio (usable en tablet).
 - **Ruta y board**: `/{locale}/admin/revision` y `/{locale}/admin/trabajos/{id}` · AdminRevision.dc.html. \[A2.1–A2.9\]
 - **Datos**: cola de trabajos `in_review` ordenada por antigüedad, con semáforo del plazo de 2 días laborables. Detalle: datos del cliente, dirección, ocupación, fechas, elementos con fotos y vídeos (visor a pantalla completa), descripción y borrador de cotización con desglose interno (material, mano de obra, pago al pintor, margen y % con alerta por debajo del 20%).
 - **Acciones**: ajustar elementos; añadir partidas extra (importe al cliente y al pintor); marcar Premium a mano; guardar borrador (`PUT …/draft-quote`); confirmar el precio y enviarlo al cliente (`POST …/confirm-quote`); pedir visita técnica eligiendo socio o pintor activo que cubra el concelho, fecha y precio (`POST …/site-visit`); ver el informe de la visita del pintor (notas, fotos) junto al borrador que crea, con las partidas libres por poner precio; rechazar con motivo (`POST …/reject`); nota interna.
-- **Validaciones**: confirmar con margen < 20% pide confirmación explícita; motivo obligatorio al rechazar.
+- **Validaciones**: confirmar con margen < 20% pide confirmación explícita; motivo obligatorio al rechazar y al fijar el subtotal a mano. Los errores del borrador salen debajo de su campo (por ejemplo, el del motivo del ajuste); los que no tienen campo visible, en un aviso arriba con solo el mensaje, nunca el nombre técnico del campo (decisión de 2026-12-04).
 - **Estados**: cola vacía → «Todo revisado».
 
 ### Tablero de trabajos (no dibujado)

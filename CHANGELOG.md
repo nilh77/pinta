@@ -6,6 +6,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Ajustes tras el primer pago real
+
+#### Cambiado
+
+- Pantalla 10, precio confirmado (C5.2): un bloque destacado «Hoje paga só o sinal» con el importe de la señal y el resto, y el botón lleva el importe («Aceitar e pagar o sinal · 1,85 €»), para que el total no se lea como lo que se paga hoy.
+
+#### Corregido
+
+- Borrador del admin (A2.7): el error del motivo del ajuste manual (y del subtotal) sale debajo de su campo, no arriba con el nombre técnico `adjustmentReason`.
+
 ### Despliegue de producción
 
 #### Corregido
