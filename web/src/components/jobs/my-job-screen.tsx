@@ -297,10 +297,26 @@ function QuotedSection({ job, payments }: { job: ClientJobDetail; payments: Paym
         )}
       </div>
       <QuoteCard job={job} />
+      {job.quote && (
+        // Only the deposit is paid now: said right above the button, so the total is never read as today's amount.
+        <div className="flex items-center justify-between gap-3 rounded-[20px] border-2 border-primary bg-primary-soft p-4">
+          <div className="min-w-0">
+            <p className="font-bold text-primary-ink">{t("payToday")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("payTodayRest", { amount: formatCents(locale, job.quote.balanceCents) })}
+            </p>
+          </div>
+          <p className="shrink-0 text-2xl font-extrabold text-primary-ink">{formatCents(locale, job.quote.depositCents)}</p>
+        </div>
+      )}
       <div className="flex flex-col gap-2">
         <Button asChild size="lg" className="w-full">
           <Link href={`/mis-trabajos/${job.id}/pagar?tipo=deposit`}>
-            {payments.some((p) => p.type === "deposit" && p.status === "requires_action") ? t("seeMultibanco") : t("acceptAndPay")}
+            {payments.some((p) => p.type === "deposit" && p.status === "requires_action")
+              ? t("seeMultibanco")
+              : job.quote
+                ? t("acceptAndPayAmount", { amount: formatCents(locale, job.quote.depositCents) })
+                : t("acceptAndPay")}
           </Link>
         </Button>
         <div className="grid gap-2 sm:grid-cols-2">

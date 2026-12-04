@@ -1550,7 +1550,10 @@
         "daysLeft": "{days, plural, =0 {último dia} one {falta # dia} other {faltam # dias}}",
         "acceptAndPay": "Aceitar e pagar o sinal",
         "policy": "Pode cancelar até ao início dos trabalhos: devolvemos todo o sinal se faltarem 7 dias ou mais para a data marcada e metade se faltarem menos.",
-        "seeMultibanco": "Ver a referência Multibanco"
+        "seeMultibanco": "Ver a referência Multibanco",
+        "payToday": "Hoje paga só o sinal",
+        "payTodayRest": "O resto ({amount}) paga-se quando o pintor terminar o trabalho.",
+        "acceptAndPayAmount": "Aceitar e pagar o sinal · {amount}"
       },
       "quote": {
         "work": "Pintura de {count, plural, one {# elemento} other {# elementos}} · {area}",
