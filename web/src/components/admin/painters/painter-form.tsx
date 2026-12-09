@@ -91,6 +91,8 @@ export function PainterForm({
     const message = server?.[field]?.[0];
     return message ? { type: "server", message } : undefined;
   };
+  // One account has one role: an email already used by a client, admin or painter cannot be invited (A4.1).
+  const emailTaken = error instanceof ApiError && error.code === "email_taken";
 
   const submit = form.handleSubmit((v) =>
     onSubmit({
@@ -109,7 +111,7 @@ export function PainterForm({
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-      {!server && <FormError error={error} />}
+      {!server && !emailTaken && <FormError error={error} />}
       <div className="grid gap-4 md:grid-cols-2">
         <FormField id="name" label={t("name")} error={errors.name ?? serverError("name")} {...form.register("name")} />
         {creating ? (
@@ -118,7 +120,7 @@ export function PainterForm({
             type="email"
             spellCheck={false}
             label={t("email")}
-            error={errors.email ?? serverError("email")}
+            error={errors.email ?? serverError("email") ?? (emailTaken ? { type: "server", message: t("emailTaken") } : undefined)}
             {...form.register("email")}
           />
         ) : (

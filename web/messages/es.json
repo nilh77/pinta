@@ -838,6 +838,7 @@
       "form": {
         "name": "Nombre",
         "email": "Email",
+        "emailTaken": "Este email ya tiene una cuenta en Pinta (de cliente, admin o pintor). Usa otro email o elimina antes esa cuenta.",
         "locale": "Idioma de los emails",
         "phone": "Teléfono",
         "phoneHint": "Con prefijo, por ejemplo +351 912 345 678.",

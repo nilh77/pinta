@@ -838,6 +838,7 @@
       "form": {
         "name": "Name",
         "email": "Email",
+        "emailTaken": "This email already has a Pinta account (client, admin or painter). Use another email or delete that account first.",
         "locale": "Email language",
         "phone": "Phone",
         "phoneHint": "With country code, e.g. +351 912 345 678.",
