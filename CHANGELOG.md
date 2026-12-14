@@ -6,6 +6,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Paquetes de .NET
+
+#### Corregido
+
+- Paquetes de ASP.NET Core, Identity y EF Core de 10.0.13 a 10.0.16 por los avisos de seguridad GHSA-47j5-f64q-w7xc y GHSA-fq9x-gv3c-8fxr: con ellos el build fallaba en CI, porque NuGet trata los avisos como errores.
+
 ### Analítica de visitas
 
 #### Añadido
