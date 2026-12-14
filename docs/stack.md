@@ -69,3 +69,5 @@ Aspire y Sentry no compiten: cubren momentos distintos y son complementarios.
 | Cuándo | Desde el primer día | Al desplegar para el piloto |
 
 **Decisión:** Aspire desde la Fase 6. Sentry (o una alternativa equivalente) se añade al desplegar; la demo local no lo necesita. Como Aspire usa OpenTelemetry, la instrumentación ya estará hecha cuando llegue ese momento.
+
+**Visitas:** Umami, alojado en Railway con su propia base y sin cookies (decisión de 2026-12-14; `docs/integrations.md`, «Analítica de visitas»). Se descartó Google Analytics porque obliga a pedir consentimiento de cookies, y Plausible alojado por su cuota mensual.
