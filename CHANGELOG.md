@@ -6,6 +6,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Alta de pintor con un email ya usado
+
+#### Corregido
+
+- Invitar pintor (A4.1): si el email ya tiene una cuenta (de cliente, admin o pintor), el aviso sale debajo del email y explica que hay que usar otro o eliminar antes esa cuenta, en lugar del genérico «Este email já está registado» (`docs/screens.md`, «Pintores»).
+
 ### Ajustes tras el primer pago real
 
 #### Cambiado
