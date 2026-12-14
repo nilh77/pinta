@@ -359,7 +359,7 @@ Zona `/{locale}/admin`, rol `admin`, pensada para escritorio (usable en tablet).
   - Los textos se envían sin espacios al principio ni al final (email, nombre, teléfono, NIF, dirección, referencias…), y la API los recorta también. Las descripciones largas conservan sus saltos de línea interiores.
   - Fechas con un calendario propio con el estilo de Pinta (en lugar del selector nativo del navegador): campo con la fecha escrita en el idioma, y un panel con el mes, flechas y días; respeta mínimo y máximo, y se maneja con teclado (flechas, Re Pág/Av Pág, Inicio/Fin, Escape).
 - **Tema**: el del sistema por defecto. El botón de la cabecera pasa al contrario del que se ve (claro ↔ oscuro) y esa elección se guarda en el navegador de ese dispositivo (`localStorage`, no es una cookie). La página se pinta ya en el tema elegido, sin destello. El manifiesto PWA y los emails siguen en claro. Paleta y contrastes en `plans/011-dark-mode.md` y `web/src/app/globals.css`.
-- **Cookies**: solo técnicas en el MVP (sesión, antiforgery e idioma); banner informativo sin opciones de seguimiento.
+- **Cookies**: solo técnicas en el MVP (sesión, antiforgery e idioma); banner informativo sin opciones de seguimiento. Las visitas se cuentan con Umami, sin cookies ni IP (decisión de 2026-12-14), por eso no hace falta pedir consentimiento: `docs/integrations.md`, «Analítica de visitas».
 
 ## Protocolo de trabajo y entrega
 

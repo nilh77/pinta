@@ -189,6 +189,16 @@ Desde 2026-11-17, además de los emails, cada evento importante crea un **aviso*
 - Panel de Hangfire, solo para admin, para ver tareas fallidas.
 - En local, el panel de Aspire reúne logs y trazas. En producción se añade Sentry para errores y alertas (ver [Fase 5.1](https://claude.ai/artifact/RZqFKj34TBu1z85af6DUei)).
 
+## Analítica de visitas
+
+Decisión de 2026-12-14: saber cuánta gente entra en la web, sin cookies y sin llenar la base de Pinta.
+
+- **Umami**, alojado en el mismo entorno de Railway con **su propia base** Postgres. No usa cookies ni guarda la IP, así que no hace falta consentimiento y la política de cookies sigue diciendo «solo técnicas».
+- La web lo carga solo si se compila con `UMAMI_SCRIPT_URL` y `UMAMI_WEBSITE_ID` (`web/src/components/analytics.tsx`).
+- El seguimiento automático está desactivado. Cada vista manda la ruta limpia: sin parámetros (los enlaces de restablecer y confirmar llevan el token ahí), y con el token de valoración, los códigos de trabajo y los IDs sustituidos (`web/src/lib/analytics/page-path.ts`). El referente solo se envía si es de otra web.
+- Se ven páginas vistas, visitantes, país, dispositivo y procedencia. No sustituye a un registro de auditoría de quién hace qué.
+- Puesta en marcha: `docs/deploy-production.md`, «Analítica de visitas».
+
 ## Fuentes
 
 Consultadas el 22 de octubre de 2026.
