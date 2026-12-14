@@ -75,6 +75,20 @@ Opcional, recomendado cuando se haya comprobado (SEC-06): `ForwardedHeaders__Kno
 8. **Textos legales.** Desde 2026-11-30, `web/src/content/legal/index.ts` lleva un borrador de Termos, Privacidade y Cookies en pt, es y en (contacto `ola@olapinta.pt`, RAL: CACCL Lisboa, garantía legal, retención de 2 años). El asesor de los socios lo revisa y los cambios se pegan ahí. La morada y el NIPC no van en los textos: los toma el pie de Admin › Precios › Empresa, así que basta con rellenarlos allí cuando existan.
 9. **Comprobar** (abajo).
 
+## Analítica de visitas (Umami)
+
+Para saber cuánta gente entra en la web: páginas vistas, visitantes por día, país, dispositivo y desde dónde llegan. Umami no usa cookies ni guarda la IP, así que la política de cookies sigue sin pedir consentimiento. Sus datos van en **su propia base**, no en la de Pinta. Es opcional: sin las dos variables de `web`, no se carga ningún script.
+
+1. **Servicio.** En el entorno de producción: + New › Template › **Umami**. La plantilla crea el servicio `umami` y su propio Postgres. Región `europe-west4`.
+2. **Dominio.** En `umami` › Settings › Networking, un dominio propio `stats.olapinta.pt`: un CNAME en Cloudflare › DNS con el proxy **desactivado** (nube gris). Un dominio propio lo bloquean menos los bloqueadores de anuncios que `*.up.railway.app`.
+3. **Cuenta.** Entrar en `https://stats.olapinta.pt` con `admin` / `umami` y **cambiar la contraseña en el acto** (Settings › Profile). Crear un usuario por socio si hace falta.
+4. **Sitio.** Settings › Websites › Add website: nombre `Pinta`, dominio `olapinta.pt`. Copiar su **Website ID**.
+5. **Variables de `web`.** `UMAMI_SCRIPT_URL` = `https://stats.olapinta.pt/script.js` y `UMAMI_WEBSITE_ID` = el ID del paso 4. Next.js las fija al compilar (como `API_URL`), así que hay que **redesplegar `web`**.
+6. **Comprobar.** Abrir `https://olapinta.pt/pt` y ver la visita en el panel de Umami (Realtime).
+7. **No contarse a uno mismo.** En cada navegador de los socios, en la consola de `olapinta.pt`: `localStorage.setItem("umami.disabled", "1")`.
+
+Qué se envía: solo la ruta de la página, sin parámetros, con el token de `/valorar/{token}` sustituido y los IDs agrupados (`/pt/mis-trabajos/[id]`), además del referente externo (`web/src/components/analytics.tsx`). Los textos de Privacidad y Cookies ya lo explican.
+
 ## Copias de seguridad
 
 - **Railway:** en el servicio `Postgres` de producción, pestaña Backups, activar las copias automáticas diarias (según el plan de Railway) y comprobar que aparece la primera.

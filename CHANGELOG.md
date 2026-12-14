@@ -6,6 +6,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). S
 
 ## Sin publicar
 
+### Analítica de visitas
+
+#### Añadido
+
+- Visitas a la web con Umami, alojado en Railway con su propia base: páginas vistas, visitantes, país, dispositivo y procedencia, sin cookies ni IP. Se activa con `UMAMI_SCRIPT_URL` y `UMAMI_WEBSITE_ID` en `web`; solo se envía la ruta limpia, sin parámetros ni el token de `/valorar` (`docs/deploy-production.md`, «Analítica de visitas»).
+- Privacidad y Cookies explican las estadísticas de visitas en pt, es y en.
+
 ### Alta de pintor con un email ya usado
 
 #### Corregido

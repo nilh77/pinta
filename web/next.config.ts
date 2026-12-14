@@ -8,6 +8,9 @@ const apiUrl = process.env.API_URL ?? "http://localhost:5080";
  * SEC-11: defensive headers on every page. The CSP is report-only for now: Stripe, Next.js and the signed storage URLs
  * are checked in the browser console before it is enforced (docs/deploy-production.md).
  */
+// Visit analytics (Umami, docs/deploy-production.md): its script comes from its own Railway domain.
+const umamiOrigin = process.env.UMAMI_SCRIPT_URL ? new URL(process.env.UMAMI_SCRIPT_URL).origin : "";
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -18,7 +21,7 @@ const securityHeaders = [
     key: "Content-Security-Policy-Report-Only",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://js.stripe.com",
+      `script-src 'self' 'unsafe-inline' https://js.stripe.com${umamiOrigin ? ` ${umamiOrigin}` : ""}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",

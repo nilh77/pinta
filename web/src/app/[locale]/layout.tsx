@@ -3,6 +3,7 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { Analytics } from "@/components/analytics";
 import { Providers } from "@/components/providers";
 import { themeScript } from "@/lib/theme-script";
 import { pageLocale } from "@/i18n/page-locale";
@@ -16,6 +17,10 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   display: "swap",
 });
+
+// Read at build time, like API_URL (Dockerfile): without both, no analytics script is loaded.
+const umamiScriptUrl = process.env.UMAMI_SCRIPT_URL;
+const umamiWebsiteId = process.env.UMAMI_WEBSITE_ID;
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 
@@ -57,6 +62,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         <NextIntlClientProvider>
           <Providers locale={locale}>{children}</Providers>
         </NextIntlClientProvider>
+        {umamiScriptUrl && umamiWebsiteId && <Analytics scriptUrl={umamiScriptUrl} websiteId={umamiWebsiteId} />}
       </body>
     </html>
   );

@@ -183,11 +183,13 @@ O responsável pelo tratamento dos seus dados é a Pinta (em constituição, NIP
 - Pagamentos: montantes, estado e referências. Os dados do cartão são tratados apenas pela Stripe.
 - Comunicações: emails enviados, avisos da app, pedidos de suporte e as capturas que anexar, avaliações.
 - Dados técnicos: registos de acesso e de segurança (incluindo o endereço IP) e, se ativar as notificações, o identificador do seu dispositivo.
+- Estatísticas de visitas, sem cookies: páginas vistas, país, tipo de dispositivo e site de onde chegou. O endereço IP não é guardado e não se identifica quem visita.
 
 ## 3. Para que os usamos e com que fundamento
 - Preparar o preço, executar o trabalho, receber pagamentos e dar suporte: execução do contrato e diligências pré-contratuais.
 - Emitir faturas e guardar a contabilidade: obrigação legal.
 - Proteger a conta e o site, prevenir fraude e resolver litígios: interesse legítimo da Pinta.
+- Contar as visitas e melhorar o site: interesse legítimo da Pinta.
 - Enviar novidades e promoções por email e notificações push: consentimento, que pode retirar a qualquer momento.
 
 O preço automático é apenas uma estimativa; o preço final é sempre confirmado por uma pessoa. Não tomamos decisões só automatizadas com efeitos jurídicos sobre si.
@@ -229,11 +231,13 @@ El responsable del tratamiento de sus datos es Pinta (en constitución, NIPC en 
 - Pagos: importes, estado y referencias. Los datos de la tarjeta solo los trata Stripe.
 - Comunicaciones: emails enviados, avisos de la app, solicitudes de soporte y las capturas que adjunte, valoraciones.
 - Datos técnicos: registros de acceso y de seguridad (incluida la dirección IP) y, si activa las notificaciones, el identificador de su dispositivo.
+- Estadísticas de visitas, sin cookies: páginas vistas, país, tipo de dispositivo y web desde la que llegó. La dirección IP no se guarda y no se identifica a quien visita.
 
 ## 3. Para qué los usamos y con qué base
 - Preparar el precio, ejecutar el trabajo, cobrar y dar soporte: ejecución del contrato y medidas precontractuales.
 - Emitir facturas y llevar la contabilidad: obligación legal.
 - Proteger la cuenta y la web, prevenir el fraude y resolver litigios: interés legítimo de Pinta.
+- Contar las visitas y mejorar la web: interés legítimo de Pinta.
 - Enviar novedades y promociones por email y notificaciones push: consentimiento, que puede retirar cuando quiera.
 
 El precio automático es solo una estimación; el precio final lo confirma siempre una persona. No tomamos decisiones únicamente automatizadas con efectos jurídicos sobre usted.
@@ -275,11 +279,13 @@ The controller of your data is Pinta (being incorporated, company number pending
 - Payments: amounts, status and references. Card details are handled only by Stripe.
 - Communications: emails sent, in-app notices, support requests and the screenshots you attach, reviews.
 - Technical data: access and security logs (including the IP address) and, if you turn on notifications, your device's identifier.
+- Visit statistics, without cookies: pages viewed, country, device type and the site you came from. The IP address is not stored and visitors are not identified.
 
 ## 3. Why we use it and on what basis
 - Pricing, doing the job, taking payments and support: performance of the contract and pre-contract steps.
 - Issuing invoices and keeping the accounts: legal obligation.
 - Protecting the account and the site, preventing fraud and handling disputes: Pinta's legitimate interest.
+- Counting visits and improving the site: Pinta's legitimate interest.
 - Sending news and offers by email and push notifications: consent, which you can withdraw at any time.
 
 The automatic price is only an estimate; the final price is always confirmed by a person. We do not make solely automated decisions with legal effects on you.
@@ -317,6 +323,8 @@ We may update this policy. The version in force is the one on this page; if a ch
 ## O que usamos
 A Pinta usa apenas cookies e armazenamento técnicos, necessários para o site funcionar. Não usamos cookies de publicidade nem de análise, e não seguimos a sua navegação noutros sites. Por isso não pedimos consentimento: mostramos apenas um aviso informativo.
 
+Para contar as visitas usamos o Umami, alojado pela própria Pinta, que funciona sem cookies e sem guardar o endereço IP.
+
 ## Cookies da Pinta
 - pinta.session: mantém a sua sessão iniciada. Dura 14 dias, renovados com o uso (12 horas nas contas de administração).
 - pinta.2fa: guarda o passo pendente do início de sessão em dois passos. Dura 5 minutos.
@@ -337,6 +345,8 @@ Pode apagar ou bloquear cookies nas definições do seu navegador. Se bloquear o
 ## Qué usamos
 Pinta usa solo cookies y almacenamiento técnicos, necesarios para que la web funcione. No usamos cookies de publicidad ni de análisis, y no seguimos su navegación en otras webs. Por eso no pedimos consentimiento: solo mostramos un aviso informativo.
 
+Para contar las visitas usamos Umami, alojado por la propia Pinta, que funciona sin cookies y sin guardar la dirección IP.
+
 ## Cookies de Pinta
 - pinta.session: mantiene su sesión iniciada. Dura 14 días, que se renuevan con el uso (12 horas en las cuentas de administración).
 - pinta.2fa: guarda el paso pendiente del inicio de sesión en dos pasos. Dura 5 minutos.
@@ -356,6 +366,8 @@ Puede borrar o bloquear cookies en los ajustes de su navegador. Si bloquea las c
     en: `
 ## What we use
 Pinta uses only technical cookies and storage, needed for the site to work. We do not use advertising or analytics cookies, and we do not track you on other sites. That is why we do not ask for consent: we only show an information notice.
+
+To count visits we use Umami, hosted by Pinta itself, which works without cookies and without storing the IP address.
 
 ## Pinta's cookies
 - pinta.session: keeps you signed in. Lasts 14 days, renewed as you use the site (12 hours for administration accounts).
